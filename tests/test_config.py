@@ -63,9 +63,20 @@ def test_split_fractions_sum_to_one(config):
 def test_sweep_axes_are_fixed_except_beta_kl(config):
     """beta_kl must be the only varying model hyperparameter in the sweep."""
     assert isinstance(config["models"]["latent_dim"], int)
-    assert len(config["models"]["vae"]["beta_kl_values"]) == 6
     assert config["models"]["pca"]["n_components"] == config["models"]["latent_dim"]
     assert len(config["seeds"]["model"]) == 3
+
+    # The grid must span weak to strong regularisation and be strictly
+    # increasing.  The count is NOT asserted: Stage 3 extended it from the
+    # originally specified 6 values to 9 after finding that beta_kl = 10 does
+    # not reach posterior collapse.  Pinning the length here would make that
+    # kind of evidence-driven change fail a test for no good reason.
+    values = config["models"]["vae"]["beta_kl_values"]
+    assert len(values) >= 6
+    assert values == sorted(values)
+    assert len(set(values)) == len(values)
+    assert values[0] <= 0.01, "grid must reach the weakly-regularised, AE-like end"
+    assert values[-1] >= 30.0, "grid must reach posterior collapse (>= 30 at L=16)"
 
 
 def test_derive_seed_is_deterministic_and_label_independent():
