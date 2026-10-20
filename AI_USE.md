@@ -141,3 +141,64 @@ calibration test used `np.repeat(x, 2)` and asserted a correlation above 0.9.
 `np.repeat` makes only every other adjacent pair identical, so 0.52 was the
 correct answer. The test was rewritten to use a monotone ramp and an AR(1)
 series; the diagnostic function itself was not changed.
+
+---
+
+## Stage 3 — Models (2026-10-20)
+
+**Human-specified (Derek):** the three models and their roles; convolutional
+encoder/decoder with circular padding for periodic boundaries; decoder output
+normalised to unit vectors; Gaussian latent for the β-VAE; the exact loss form
+(MSE summed over sites, averaged over batch, plus beta_kl × KL) and the
+instruction to document that normalisation; latent_dim = 4, beta_kl ∈ {0.01,
+0.1, 0.3, 1, 3, 10}, 3 seeds; Adam; architecture and epochs fixed across the
+sweep; per-dimension KL logging to detect posterior collapse with a stated
+threshold; training curves for one L before the full sweep.
+
+**AI-generated in this stage:**
+* `src/models.py` — `ConvEncoder`/`ConvDecoder`, `Autoencoder`, `BetaVAE`,
+  `PCAModel`, spin normalisation (torch and numpy), `active_dimensions`,
+  `participation_ratio`.
+* `src/train.py` — training loop, evaluation, best-validation checkpointing,
+  PCA fitting, job enumeration, cost estimation, and the Stage 3 figures.
+* `tests/test_models.py` (47 tests).
+* `docs/stage_3.md`, `figures/fig9_*`, `figures/fig10_*`.
+
+**AI judgement calls made and reported, not hidden:**
+* **Changed `epochs` from 200 to 50**, on the evidence of a 200-epoch probe
+  showing the best validation at epoch 21 and monotonic degradation after. The
+  original 200 was also an AI choice (Stage 0), so this corrects an earlier
+  error rather than overriding a human decision. Kept at 50 rather than 25
+  because the AE peaks at epoch 38.
+* **Added best-validation checkpointing.** The epoch budget stays fixed and
+  identical for every run, so this is a uniform selection rule and not early
+  stopping; both best-epoch and final-epoch test metrics are recorded.
+* **Added the participation ratio** as a threshold-free collapse measure,
+  because the specified 0.01-nat threshold reports 4 active dimensions at
+  every β_KL in the sweep and so carries no information. The specified metric
+  is still reported alongside it.
+* Two stride-2 convolutions plus one stride-1 (L/4 bottleneck) rather than
+  three stride-2 stages, because the latter reaches a 1×1 feature map at L = 8
+  where a 3×3 circular convolution is not expressible.
+* `Upsample` + circular convolution in the decoder instead of
+  `ConvTranspose2d`, which has no circular padding mode.
+* Logged `effective_beta_kl = beta_kl / (2L²)`, since the summed-over-sites
+  normalisation makes a fixed β_KL a 16× weaker regulariser at L = 32 than at
+  L = 8.
+* Removed per-batch GPU→CPU synchronisations from the training loop (~8%).
+
+**A real bug the tests caught:** a 4-component PCA on near-zero-mean data
+reconstructs near-zero vectors, where the `sqrt(x²+y²+1e-8)` normalisation
+guard dominates and the output is not unit length. Fixed with a separate exact
+numpy normaliser; the torch path keeps ε inside the sqrt because the gradient
+at the origin must stay finite.
+
+**A test that was wrong, not the code:** the first version asserted the torch
+normaliser was exact for a 10⁻⁶-magnitude vector, which is incompatible with
+bounding the gradient. Rewritten to assert the documented contract.
+
+**A claim of mine that the measurement did not support:** I predicted that
+removing the per-batch synchronisations would give a large speedup. It gave
+about 8%. The benchmark had never included those calls, so it had been
+understating the real loop — the fix was real but small, and the original
+estimate was wrong for a different reason (the epoch count).

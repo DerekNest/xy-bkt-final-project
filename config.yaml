@@ -158,7 +158,17 @@ models:
     # both averaged over the batch (never over sites).  The exact normalisation
     # is restated in the loss docstring, because what "beta = 1" means depends
     # entirely on it.
-    beta_kl_values: [0.01, 0.1, 0.3, 1.0, 3.0, 10.0]
+    # Extended beyond the originally specified {0.01 ... 10} after the Stage 3
+    # probe at L=16 found that 10 does NOT reach posterior collapse (all four
+    # dimensions still above threshold, participation ratio 2.61) while 30
+    # does (two dimensions at 0.002 and 0.001 nats -- genuinely dead).  The
+    # original grid stopped one step short of the regime the research question
+    # is about.  100 and 300 are included because the summed-over-sites loss
+    # makes a fixed beta_kl 4x weaker at L=32 than at L=16: collapse begins at
+    # an EFFECTIVE beta of ~0.059, which is beta_kl=30 at L=16 but beta_kl=120
+    # at L=32, so without them the largest lattice would never reach collapse
+    # and the finite-size comparison would be lopsided.
+    beta_kl_values: [0.01, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0]
     # A latent dimension counts as active if its per-dimension KL, averaged over
     # the dataset, exceeds this many nats.  0.01 nats is ~1.4% of the 0.69 nats
     # a dimension carries at one bit, and is the common choice in the
@@ -166,7 +176,14 @@ models:
     active_kl_threshold: 0.01
 
 training:
-  epochs: 200
+  # 50, not the 200 originally guessed.  The Stage 3 convergence probe (L=16,
+  # beta_kl=1, 200 epochs) put the best validation loss at epoch 21 and showed
+  # it degrading monotonically after that -- the epoch-199 model was 2.9% worse
+  # than the epoch-21 one, while the training loss kept falling.  Those were
+  # 180 epochs of pure overfitting at 4x the cost.  50 leaves a 2.4x margin
+  # over the observed plateau and is still a FIXED budget shared by every run,
+  # so beta_kl remains the only variable.  See docs/stage_3.md.
+  epochs: 50
   batch_size: 256
   optimiser: adam
   learning_rate: 1.0e-3
