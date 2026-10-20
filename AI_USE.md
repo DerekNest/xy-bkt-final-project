@@ -98,3 +98,46 @@ T_BKT = 0.9001 ± 0.0023 sits 0.8% above the literature 0.8929 — roughly 3σ i
 terms of the *statistical* error alone. `docs/stage_1.md` §5 explains why the
 statistical error is not the dominant uncertainty and what the defensible claim
 actually is. This was not smoothed over or re-tuned.
+
+---
+
+## Stage 2 — Data pipeline (2026-10-20)
+
+**Human-specified (Derek):** the two-channel `(cos θ, sin θ)` encoding of shape
+`(2, L, L)`; storing e, |m|, ρ_v and T alongside each configuration; the
+requirement of a fixed, seeded train/val/test split identical for every model;
+showing dataset sizes and sample configurations with vortices marked.
+
+**AI-generated in this stage:**
+* `src/dataset.py` — consolidation of the 128 chains into per-L memory-mappable
+  arrays, split assignment, the `XYDataset` reader and its torch wrapper,
+  encode/decode, the leakage diagnostics, and the sample-configuration figure.
+* `tests/test_dataset.py` (21 tests).
+* `docs/stage_2.md`, `figures/fig8_samples_L*.png`.
+* New `config.yaml` keys: `split_mode`, `split_gap`, `processed_subdir`.
+
+**AI judgement calls made and reported, not hidden:**
+* **Chose a blocked split over a random one**, and added the config switch plus
+  the diagnostics to justify it. Stored configurations are 2τ apart and so
+  still ~13.5% correlated; a random split would put ~46% of adjacent pairs on
+  opposite sides of a split boundary, versus 0.1% for blocked. The trade-off
+  (blocking is more exposed to slow drift) is stated in `docs/stage_2.md` §3.
+* Stored only `theta` and derive the two channels on access, rather than
+  writing the encoded array to disk.
+* Memory-mapped rather than loaded the angle arrays.
+* Added `src/dataset.py`, a module not in the specified repo layout, rather
+  than putting pipeline code in `models.py`.
+* Chose the cyclic `twilight` colormap for the sample figure, because a
+  non-cyclic map puts a false seam through a smooth angle field.
+
+**Measurement worth noting:** the measured lag-1 correlation between stored
+configurations is 0.136–0.155 across the four lattice sizes, against the e⁻²
+≈ 0.135 predicted for a 2τ spacing with an exponential autocorrelation. This
+was not tuned for; it is independent confirmation that the Stage 1 τ estimates
+are right.
+
+**A test that was wrong, not the code:** the first version of the leakage
+calibration test used `np.repeat(x, 2)` and asserted a correlation above 0.9.
+`np.repeat` makes only every other adjacent pair identical, so 0.52 was the
+correct answer. The test was rewritten to use a monotone ramp and an AR(1)
+series; the diagnostic function itself was not changed.

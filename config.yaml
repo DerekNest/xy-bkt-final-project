@@ -109,6 +109,30 @@ dataset:
   # some temperatures nearly absent from the validation set.
   stratify_by_temperature: true
 
+  # How configurations within one (L, T) chain are divided.
+  #
+  #   blocked -- the first 70% of the chain (in Markov time) is train, the next
+  #              15% val, the last 15% test.
+  #   random  -- a seeded random permutation within the chain.
+  #
+  # blocked is the default because stored configurations are only 2*tau_int
+  # apart, so neighbours still share roughly exp(-2) ~ 14% of their
+  # correlation.  A random split scatters train and test configurations
+  # directly next to each other in Markov time, which leaks a little
+  # information into the test set; a blocked split confines that to the two
+  # block boundaries.  Stage 2 measures the leftover cross-split correlation
+  # and reports it rather than assuming it is zero.
+  split_mode: blocked
+  # Configurations discarded on each side of a block boundary.  0 keeps all the
+  # data; raising it buys extra independence at the cost of sample count.
+  split_gap: 0
+
+  # Consolidated per-L arrays are written here as a memory-mappable .npy of
+  # angles plus a small .npz of labels and split assignments.  theta is stored
+  # rather than (cos, sin) because the two-channel encoding is exactly
+  # recoverable from it and half the size.
+  processed_subdir: processed
+
 # -----------------------------------------------------------------------------
 # Stage 3/4: models.  latent_dim, architecture, optimiser and epochs are held
 # fixed across the whole sweep so that beta_kl is the only variable.
