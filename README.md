@@ -36,6 +36,14 @@ Run the tests:
 .venv/bin/python -m pytest tests/ -q
 ```
 
+Regenerate the Stage 1 dataset and validation (about 30 s on 8 cores, 432 MB):
+
+```bash
+.venv/bin/python -m src.simulate --estimate   # print a time estimate first
+.venv/bin/python -m src.simulate              # generate 128 chains
+.venv/bin/python -m src.validate_mc           # checks + figures
+```
+
 ## Layout
 
 ```
@@ -44,10 +52,11 @@ requirements.txt        minimum versions;  requirements.lock.txt = exact freeze
 src/
   hardware.py           device + toolchain detection  (Stage 0)
   config_io.py          config loading, seeds, provenance stamping  (Stage 0)
-  xy_model.py           lattice, energy, Wolff cluster update  (Stage 1)
-  observables.py        e, |m|, C, rho_v, Upsilon  (Stage 1)
+  xy_model.py           lattice, energy, Wolff update, Metropolis reference
+  observables.py        e, |m|, C, rho_v, Upsilon, autocorrelation, jackknife
   simulate.py           CLI: generate datasets  (Stage 1)
   validate_mc.py        CLI: Stage 1 physics checks + plots
+  plotting.py           shared figure style
   models.py             PCA wrapper, AE, beta-VAE  (Stage 3)
   train.py              CLI: train over the beta_kl sweep and seeds  (Stage 3/4)
   analyze.py            CLI: latent vs physics, reconstructions, figures  (Stage 5)
@@ -78,7 +87,7 @@ AI_USE.md               disclosure log of AI-generated work
 | Stage | Content | Status |
 |-------|---------|--------|
 | 0 | Repo, config, hardware detection | **done** |
-| 1 | Wolff Monte Carlo + physics validation | not started |
+| 1 | Wolff Monte Carlo + physics validation | **done** — 6/6 checks pass, T_BKT = 0.9001 ± 0.0023 |
 | 2 | Data pipeline (2-channel encoding, splits) | not started |
 | 3 | PCA / AE / β-VAE models | not started |
 | 4 | Full (L, model, beta_kl, seed) sweep | not started |
