@@ -1,0 +1,16 @@
+# Monte Carlo datasets and raw run output are large and regenerable from
+# config.yaml + seed, so they are never committed.
+data/
+results/*
+!results/.gitkeep
+
+# Final figures ARE committed (they are the deliverable); scratch plots are not.
+figures/scratch/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+.ipynb_checkpoints/

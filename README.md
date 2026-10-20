@@ -1,0 +1,85 @@
+# β-VAE compression and the BKT transition in the 2D XY model
+
+Physics 4080 final project (Derek Nester, WashU).
+
+**Research question.** As a β-VAE compresses Monte Carlo configurations of the
+2D XY model more aggressively (larger weight on the KL term), does the latent
+code keep or discard the vortex physics behind the Berezinskii–Kosterlitz–
+Thouless transition?
+
+**Baselines.** PCA and a plain convolutional autoencoder.
+**Ground truth.** Vortex density ρ_v, magnetisation |m|, helicity modulus Υ,
+and the known T_BKT ≈ 0.893 (J = k_B = 1).
+
+## Setup
+
+Python **3.12** is required: `numba` has no wheels for 3.13/3.14, and the Stage 1
+Wolff sampler depends on it. The repo ships a 3.12 virtual environment recipe:
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+`requirements.txt` holds minimum versions; `requirements.lock.txt` is the exact
+`pip freeze` of the environment the results were produced in.
+
+Check the toolchain and the selected compute device:
+
+```bash
+.venv/bin/python -m src.hardware
+```
+
+Run the tests:
+
+```bash
+.venv/bin/python -m pytest tests/ -q
+```
+
+## Layout
+
+```
+config.yaml             every parameter, for every stage, in one file
+requirements.txt        minimum versions;  requirements.lock.txt = exact freeze
+src/
+  hardware.py           device + toolchain detection  (Stage 0)
+  config_io.py          config loading, seeds, provenance stamping  (Stage 0)
+  xy_model.py           lattice, energy, Wolff cluster update  (Stage 1)
+  observables.py        e, |m|, C, rho_v, Upsilon  (Stage 1)
+  simulate.py           CLI: generate datasets  (Stage 1)
+  validate_mc.py        CLI: Stage 1 physics checks + plots
+  models.py             PCA wrapper, AE, beta-VAE  (Stage 3)
+  train.py              CLI: train over the beta_kl sweep and seeds  (Stage 3/4)
+  analyze.py            CLI: latent vs physics, reconstructions, figures  (Stage 5)
+tests/                  pytest suite, written stage by stage
+docs/                   stage_N.md -- plain-language explanation of each stage
+data/                   Monte Carlo datasets (gitignored, regenerable)
+results/                run output (gitignored)
+figures/                final publication-quality figures (committed)
+AI_USE.md               disclosure log of AI-generated work
+```
+
+## Conventions
+
+* **`temperature` vs `beta_kl`.** Inverse temperature and the VAE's KL weight
+  are both conventionally called β. In this code `temperature` (T) is always
+  the physical temperature and `beta_kl` is always the VAE weight. A bare
+  `beta` anywhere is a bug, and a test enforces this for `config.yaml`.
+* **Units.** J = k_B = 1. T is in units of J/k_B, energies in units of J.
+* **Reproducibility.** Every parameter lives in `config.yaml`; every CLI takes
+  a `--seed`; every output file embeds the config dict, its hash, the seed, the
+  git commit, and the device it ran on (`src/config_io.save_npz`).
+* **Seeds.** Per-chain seeds are a hash of `(master_seed, label)`, not a
+  sequential spawn, so adding one temperature to the grid cannot change the
+  data for any other temperature.
+
+## Stage status
+
+| Stage | Content | Status |
+|-------|---------|--------|
+| 0 | Repo, config, hardware detection | **done** |
+| 1 | Wolff Monte Carlo + physics validation | not started |
+| 2 | Data pipeline (2-channel encoding, splits) | not started |
+| 3 | PCA / AE / β-VAE models | not started |
+| 4 | Full (L, model, beta_kl, seed) sweep | not started |
+| 5 | Analysis and final figures | not started |

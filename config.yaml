@@ -1,0 +1,186 @@
+# =============================================================================
+# config.yaml -- the single source of truth for every parameter in this project.
+#
+# Nothing in src/ hard-codes a physics or training parameter: each CLI loads
+# this file, records the exact dict it used in every output file, and takes a
+# --seed on the command line.  If a number matters, it lives here.
+#
+# NAMING: inverse temperature (physics) and the VAE's KL weight are both
+# conventionally called "beta".  In this project `temperature` is always the
+# physical T and `beta_kl` is always the VAE weight.  A bare `beta` is a bug.
+#
+# Units: J = k_B = 1 throughout, so T is measured in units of J/k_B, energies
+# in units of J, and the BKT transition sits at T_BKT ~= 0.893.
+# =============================================================================
+
+project:
+  name: xy_bkt
+  # Literature value for the infinite-system BKT temperature of the 2D XY
+  # model with J = k_B = 1 (Hasenbusch 2005, J. Phys. A 38, 5869: 0.8929(1)).
+  # Used only as a reference line in plots and as the target of the Stage 1
+  # finite-size extrapolation -- never fed back into the simulation.
+  t_bkt_reference: 0.8929
+
+# -----------------------------------------------------------------------------
+# Reproducibility
+# -----------------------------------------------------------------------------
+seeds:
+  # Master seed for the Monte Carlo data generation.  Each (L, T) chain gets a
+  # distinct derived seed via numpy's SeedSequence(spawn_key=...) so that chains
+  # are statistically independent but the whole dataset is one function of this
+  # single integer.
+  mc_master: 20251020
+  # Seed for the train/val/test split.  Fixed and shared by every model so that
+  # PCA, AE and beta-VAE all see byte-identical splits.
+  split: 7
+  # Model-initialisation seeds.  Every (L, model, beta_kl) is trained once per
+  # seed, giving the error bars in the Stage 5 figures.
+  model: [0, 1, 2]
+
+# -----------------------------------------------------------------------------
+# Lattice and temperature grid
+# -----------------------------------------------------------------------------
+lattice:
+  sizes: [8, 16, 24, 32]        # L; N = L*L spins, periodic in both directions
+  coupling_j: 1.0               # J in H = -J sum_<ij> cos(theta_i - theta_j)
+
+# 32 temperatures from 0.5 to 1.5, deliberately denser through the transition
+# region 0.8 <= T <= 1.1 so that the Upsilon(T) = 2T/pi crossing and the rise
+# of the vortex density are both well resolved.  Built by simulate.py as the
+# concatenation of these three inclusive linspace segments (8 + 16 + 8 = 32).
+temperatures:
+  segments:
+    - {start: 0.50, stop: 0.78, num: 8}    # low-T spin-wave regime, dT = 0.04
+    - {start: 0.80, stop: 1.10, num: 16}   # transition region,      dT = 0.02
+    - {start: 1.15, stop: 1.50, num: 8}    # high-T disordered,      dT = 0.05
+  round_to: 6                   # decimals, so T values are exact dict keys
+
+# -----------------------------------------------------------------------------
+# Monte Carlo (Wolff single-cluster algorithm for the XY model)
+# -----------------------------------------------------------------------------
+# One "update" below means one Wolff cluster construction + reflection, not a
+# lattice sweep.  Cluster size varies strongly with T, so wall-clock per update
+# is not constant; the autocorrelation measurement below is what actually fixes
+# how far apart independent samples are.
+monte_carlo:
+  algorithm: wolff
+  therm_updates: 4000           # discarded cluster updates before any measuring
+  n_configs_target: 2000        # decorrelated configurations kept per (L, T)
+
+  # Pilot run used to estimate the integrated autocorrelation time tau_int of
+  # e and |m| at each (L, T) before the production run.
+  autocorr:
+    pilot_updates: 20000        # measurements taken every update during pilot
+    # Sokal's automatic windowing: truncate the sum of rho(t) at the first W
+    # with W >= c * tau_int(W).  c = 5 is the standard choice for a slowly
+    # decaying exponential autocorrelation function.
+    window_c: 5.0
+    tau_min: 1.0                # floor, in case the estimator returns < 1
+    tau_max: 500.0              # sanity cap; exceeding it is reported, not hidden
+
+  # Configurations are stored every max(1, ceil(sample_spacing_tau * tau_int))
+  # updates, with tau_int the larger of the energy and |m| estimates.
+  sample_spacing_tau: 2.0
+
+  # Storage: only theta is written to disk (float32).  The (cos, sin) two-channel
+  # encoding of Stage 2 is derived at load time -- it is exactly recoverable from
+  # theta and halves the dataset size.
+  store_dtype: float32
+
+# -----------------------------------------------------------------------------
+# Observables
+# -----------------------------------------------------------------------------
+observables:
+  # Plaquette winding numbers are computed from angle differences wrapped into
+  # (-pi, pi].  A winding of +-1 is a vortex / antivortex; rho_v = (1/N) sum |w|.
+  vortex_round_tol: 0.25        # |sum/2pi - round(sum/2pi)| above this is flagged
+  # Helicity modulus is averaged over the x and y bond directions.  See
+  # observables.py for the derivation of the fluctuation term.
+  helicity_average_directions: true
+
+# -----------------------------------------------------------------------------
+# Stage 2: dataset assembly
+# -----------------------------------------------------------------------------
+dataset:
+  channels: 2                   # (cos theta, sin theta) -> input shape (2, L, L)
+  split_fractions: {train: 0.70, val: 0.15, test: 0.15}
+  # The split is stratified by temperature so that every T is represented in
+  # the same proportion in train/val/test; otherwise a random split would leave
+  # some temperatures nearly absent from the validation set.
+  stratify_by_temperature: true
+
+# -----------------------------------------------------------------------------
+# Stage 3/4: models.  latent_dim, architecture, optimiser and epochs are held
+# fixed across the whole sweep so that beta_kl is the only variable.
+# -----------------------------------------------------------------------------
+models:
+  latent_dim: 4
+  # Convolutional encoder/decoder with circular padding, so the network sees the
+  # same periodic boundaries as the Hamiltonian does.
+  conv_channels: [32, 64, 128]
+  kernel_size: 3
+  padding_mode: circular
+  activation: gelu
+  # The decoder emits 2 channels which are normalised to unit vectors, making
+  # the output an angle field by construction rather than by penalty.
+  normalise_decoder_output: true
+
+  pca:
+    n_components: 4             # matched to latent_dim for a fair comparison
+
+  vae:
+    # beta_kl multiplies the KL term in
+    #     loss = sum_over_sites_and_channels MSE  +  beta_kl * KL
+    # both averaged over the batch (never over sites).  The exact normalisation
+    # is restated in the loss docstring, because what "beta = 1" means depends
+    # entirely on it.
+    beta_kl_values: [0.01, 0.1, 0.3, 1.0, 3.0, 10.0]
+    # A latent dimension counts as active if its per-dimension KL, averaged over
+    # the dataset, exceeds this many nats.  0.01 nats is ~1.4% of the 0.69 nats
+    # a dimension carries at one bit, and is the common choice in the
+    # posterior-collapse literature.
+    active_kl_threshold: 0.01
+
+training:
+  epochs: 200
+  batch_size: 256
+  optimiser: adam
+  learning_rate: 1.0e-3
+  weight_decay: 0.0
+  grad_clip_norm: 5.0
+  # Early stopping is deliberately OFF: a fixed epoch budget keeps every point
+  # in the beta_kl sweep comparable.
+  early_stopping: false
+  num_workers: 0                # MPS + fork-based workers is a known hazard
+  log_every_epoch: true         # per-dimension KL logged every epoch
+
+# -----------------------------------------------------------------------------
+# Stage 5: analysis
+# -----------------------------------------------------------------------------
+analysis:
+  mutual_info_neighbors: 3      # sklearn mutual_info_regression n_neighbors
+  mutual_info_seed: 0
+  correlation: pearson
+  reconstruction_vortex_subset: 2000   # configs per (L, T) used for rho_v plots
+
+# -----------------------------------------------------------------------------
+# Paths (relative to the repo root) and figure style
+# -----------------------------------------------------------------------------
+paths:
+  data: data
+  results: results
+  figures: figures
+
+figures:
+  dpi: 200
+  format: png
+  figsize: [6.0, 4.5]
+  font_size: 11
+  error_bars: seed_std          # error bars over model seeds = std across seeds
+
+compute:
+  # auto -> cuda if available, else Apple MPS, else CPU.  Reported at startup.
+  device: auto
+  # Wolff updates are numba-jitted and single-threaded per chain; distinct
+  # (L, T) chains are embarrassingly parallel across processes.
+  mc_processes: 8
