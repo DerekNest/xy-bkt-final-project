@@ -93,5 +93,5 @@ AI_USE.md               disclosure log of AI-generated work
 | 1 | Wolff Monte Carlo + physics validation | **done** — 6/6 checks pass, T_BKT = 0.9001 ± 0.0023 |
 | 2 | Data pipeline (2-channel encoding, splits) | **done** — 256,000 configs, 70/15/15 blocked split |
 | 3 | PCA / AE / β-VAE models | **done** — curves at L=16, epochs 200→50 |
-| 4 | Full (L, model, beta_kl, seed) sweep | not started |
+| 4 | Full (L, model, beta_kl, seed) sweep | **done** — 124 runs, 8.83 h, 0 failures |
 | 5 | Analysis and final figures | not started |

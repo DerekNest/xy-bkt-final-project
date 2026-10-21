@@ -202,3 +202,35 @@ removing the per-batch synchronisations would give a large speedup. It gave
 about 8%. The benchmark had never included those calls, so it had been
 understating the real loop — the fix was real but small, and the original
 estimate was wrong for a different reason (the epoch count).
+
+---
+
+## Stage 4 — Full sweep (2026-10-20 to 2026-10-21)
+
+**Human-specified (Derek):** run every (L, model, β_KL, seed) combination;
+give the time estimate first; approval to extend the β_KL grid given the
+Stage 3 evidence, with the cost stated in advance.
+
+**AI-generated in this stage:** the sweep execution and verification, the
+summary tables, `docs/stage_4.md`. No new source code.
+
+**AI judgement calls:**
+* Proposed extending the β_KL grid to 30, 100, 300 (+2.7 h) on the evidence
+  that β_KL = 10 does not reach collapse. Derek approved before launch. The
+  sweep confirmed this was necessary: at β_KL = 10, L=24 and L=32 still sit at
+  participation ratio 3.43 and 3.67 of 4.
+* Launched under `nohup caffeinate -i` so an idle laptop could not kill a
+  9-hour run.
+
+**Process failure, recorded:** the Stage 3 commit was pushed over a failing
+test. `pytest` was piped to `tail`, which masked its exit status, so the `&&`
+chain proceeded. The failure was benign (a Stage 0 test pinning the β_KL grid
+at exactly 6 values, broken by the approved extension) and was fixed in the
+following commit, but the check did not do its job and the pipeline was at
+fault, not the test.
+
+**Results that need caveats rather than celebration:** seed variance on the
+participation ratio reaches ±0.47 at β_KL ≥ 100 against ±0.01–0.04 at low
+β_KL; per-site reconstruction is non-monotonic between β_KL = 100 and 300 at
+L=16; and at L=8, β_KL = 300 some seeds end with zero active latent
+dimensions. All are documented in `docs/stage_4.md` §5 rather than smoothed.
