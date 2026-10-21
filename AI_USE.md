@@ -234,3 +234,51 @@ participation ratio reaches ±0.47 at β_KL ≥ 100 against ±0.01–0.04 at low
 β_KL; per-site reconstruction is non-monotonic between β_KL = 100 and 300 at
 L=16; and at L=8, β_KL = 300 some seeds end with zero active latent
 dimensions. All are documented in `docs/stage_4.md` §5 rather than smoothed.
+
+---
+
+## Stage 5 — Analysis (2026-10-21)
+
+**Human-specified (Derek):** all seven analyses (latent vs T; Pearson *and*
+mutual information against |m|, ρ_v and e; vortex preservation as the central
+result; reconstruction error vs T; active dimensions vs β_KL; comparison with
+PCA and AE; finite-size trends); publication-quality figures with labelled
+axes, units and error bars over seeds; a results summary that states negative
+results without overclaiming.
+
+**AI-generated in this stage:** `src/analyze.py` (per-run analysis, caching,
+nine figures, CLI), `tests/test_analyze.py` (21 tests), `docs/stage_5.md`,
+`docs/results_summary.md`.
+
+**AI judgement calls made and reported, not hidden:**
+* **Added the within-temperature control** (`residualise_by_temperature`),
+  which was not requested. ρ_v is a steep function of T, so any latent
+  encoding temperature appears to encode vortex density. The control changed a
+  conclusion: raw MI with ρ_v *rises* with β_KL (0.20 → 0.32 nats) and the raw
+  Pearson spikes to 0.41 at β_KL = 100, but within fixed T these are 0.03–0.06
+  and 0.054. Without it the report would have claimed compression improves the
+  latent's grasp of vortex physics.
+* **Added `fig18` and `fig19`**, neither in the plan. The summary statistics
+  said reconstructions contain no vortices; that needed showing directly and
+  explaining, not asserting from a table. `fig19` produced the central
+  mechanistic finding — the code spends 70–91% of its decodable content on the
+  O(2) orientation.
+* Reported three vortex statistics rather than one, because slope alone cannot
+  distinguish "preserved" from "right average, random placement".
+* Used |Pearson r| rather than signed r (latent sign is arbitrary), and
+  propagated NaN for collapsed dimensions rather than zero.
+* Analysed the posterior mean rather than a sample, and the best-validation
+  checkpoint rather than the final epoch.
+* Subsampled mutual information to 5,000 configurations with a fixed seed.
+
+**A bug the first run caught:** angles are float64 for the winding sum, but
+MPS has no float64 and the analysis crashed immediately. Fixed at the device
+boundary, with a regression test.
+
+**Results deliberately not overclaimed:** the β_KL = 100 rise in decodable
+|m|, T and ρ_v (R² ~0 → ~0.3) would make an attractive "compression forces the
+model to keep the physics" story, but the seed spread is ±0.18 and it reverses
+at β_KL = 300. It is recorded as suggestive only. Likewise the whole study
+cannot separate "the KL penalty discards vortices" from "4 dimensions cannot
+hold vortices", because latent_dim was held fixed by design; the evidence
+points at the latter and `results_summary.md` §9 says so explicitly.

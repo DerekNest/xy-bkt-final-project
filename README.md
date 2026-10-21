@@ -62,7 +62,7 @@ src/
   models.py             PCA, AE, beta-VAE (circular padding)  (Stage 3)
   models.py             PCA wrapper, AE, beta-VAE  (Stage 3)
   train.py              CLI: train over the beta_kl sweep and seeds  (Stage 3/4)
-  analyze.py            CLI: latent vs physics, reconstructions, figures  (Stage 5)
+  analyze.py            CLI: latent vs physics, vortex preservation, figures  (Stage 5)
 tests/                  pytest suite, written stage by stage
 docs/                   stage_N.md -- plain-language explanation of each stage
 data/                   Monte Carlo datasets (gitignored, regenerable)
@@ -94,4 +94,4 @@ AI_USE.md               disclosure log of AI-generated work
 | 2 | Data pipeline (2-channel encoding, splits) | **done** — 256,000 configs, 70/15/15 blocked split |
 | 3 | PCA / AE / β-VAE models | **done** — curves at L=16, epochs 200→50 |
 | 4 | Full (L, model, beta_kl, seed) sweep | **done** — 124 runs, 8.83 h, 0 failures |
-| 5 | Analysis and final figures | not started |
+| 5 | Analysis and final figures | **done** — see [docs/results_summary.md](docs/results_summary.md) |
