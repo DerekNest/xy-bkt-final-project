@@ -431,16 +431,21 @@ class PCAModel:
 # Construction from config
 # ---------------------------------------------------------------------------
 
-def build_model(kind: str, size: int, config: dict) -> Any:
+def build_model(kind: str, size: int, config: dict,
+                latent_dim: int | None = None) -> Any:
     """Instantiate a model from the ``models`` block of config.yaml.
 
     Every architectural parameter comes from the config, so the only thing that
     varies across the sweep is ``beta_kl`` (and the seed).
     """
     settings = config["models"]
+    # latent_dim may be overridden for the follow-up sweep.  Everything else --
+    # channels, kernel, activation, padding -- stays fixed, so latent_dim is
+    # the only variable, exactly as beta_kl was in the main sweep.
+    latent_dim = int(latent_dim if latent_dim is not None else settings["latent_dim"])
     common = dict(
         size=size,
-        latent_dim=settings["latent_dim"],
+        latent_dim=latent_dim,
         channels=list(settings["conv_channels"]),
         kernel_size=settings["kernel_size"],
         activation=settings["activation"],
@@ -451,7 +456,9 @@ def build_model(kind: str, size: int, config: dict) -> Any:
     if kind == "vae":
         return BetaVAE(**common)
     if kind == "pca":
-        return PCAModel(size, settings["pca"]["n_components"],
+        # PCA components always match the latent dimension being compared
+        # against, or the baseline would not be like for like.
+        return PCAModel(size, latent_dim,
                         normalise_output=settings["normalise_decoder_output"])
     raise ValueError(f"unknown model kind: {kind!r}")
 

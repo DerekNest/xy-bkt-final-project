@@ -302,3 +302,104 @@ def test_residualise_leaves_zero_mean_within_each_temperature():
     out = analyze.residualise_by_temperature(values, temperature)
     for t in np.unique(temperature):
         assert abs(out[temperature == t].mean()) < 1e-12
+
+
+# ---------------------------------------------------------------------------
+# latent_dim sweep: paths must not collide with the completed sweep
+# ---------------------------------------------------------------------------
+
+def test_run_paths_are_distinct_across_latent_dims(config):
+    """The bug this guards against is silent and severe: without the latent_dim
+    suffix, a latent_dim = 64 run would find the existing latent_dim = 4
+    history.json, skip training, and report the OLD result as if it were new.
+    """
+    from src.train import run_directory
+    paths = {ld: run_directory(config, 32, "vae", 1.0, 0, None, ld)
+             for ld in (4, 8, 16, 32, 64)}
+    assert len(set(paths.values())) == 5, "latent_dim must disambiguate run paths"
+
+    analyses = {ld: analyze.analysis_path(config, 32, "vae", 1.0, 0, None, ld)
+                for ld in (4, 8, 16, 32, 64)}
+    assert len(set(analyses.values())) == 5
+
+
+def test_default_latent_dim_keeps_the_existing_paths_byte_identical(config):
+    """Stage 3-5 results are already on disk.  Passing the default latent_dim
+    explicitly, or not at all, must resolve to exactly the same path."""
+    from src.train import run_directory
+    default = config["models"]["latent_dim"]
+    for kind, beta_kl in (("vae", 1.0), ("ae", 0.0), ("pca", 0.0)):
+        implicit = run_directory(config, 32, kind, beta_kl, 0)
+        explicit = run_directory(config, 32, kind, beta_kl, 0, None, default)
+        assert implicit == explicit
+        assert "_ld" not in implicit.name
+        assert analyze.analysis_path(config, 32, kind, beta_kl, 0) == \
+            analyze.analysis_path(config, 32, kind, beta_kl, 0, None, default)
+
+
+def test_non_default_latent_dim_is_marked_in_the_path(config):
+    from src.train import run_directory
+    path = run_directory(config, 32, "vae", 1.0, 0, None, 64)
+    assert path.name.endswith("_ld64")
+
+
+# ---------------------------------------------------------------------------
+# Capacity curve and MSE-indifference probe (added after external review)
+# ---------------------------------------------------------------------------
+
+def test_pca_capacity_curve_is_anchored_at_perfect_reconstruction(config):
+    """At k = 2N, PCA reconstructs exactly, so the slope must be 1.0 by
+    construction.  That anchor is what makes the curve a measurement of how
+    many dimensions vortices need, rather than an extrapolation."""
+    curve = analyze.pca_capacity_curve(config, 8, components=[4, 32, 128],
+                                       n_train=3000, n_test=800)
+    assert curve["n_features"] == 2 * 8 * 8
+    rows = {row["k"]: row for row in curve["rows"]}
+    assert rows[128]["slope"] == pytest.approx(1.0, abs=1e-6)
+    assert rows[128]["sse_per_site"] == pytest.approx(0.0, abs=1e-6)
+    assert rows[128]["vortex_recall"] == pytest.approx(1.0)
+
+
+def test_pca_capacity_curve_increases_with_components(config):
+    curve = analyze.pca_capacity_curve(config, 8, components=[4, 16, 64, 128],
+                                       n_train=3000, n_test=800)
+    slopes = [row["slope"] for row in curve["rows"]]
+    assert slopes == sorted(slopes), f"slope must be monotone in k, got {slopes}"
+    variance = [row["explained_variance"] for row in curve["rows"]]
+    assert variance == sorted(variance)
+
+
+def test_capacity_curve_samples_across_all_temperatures(config):
+    """Regression test for a mistake made while probing this by hand: the
+    splits are ordered by temperature, so taking the FIRST n configurations
+    samples only the coldest, which are nearly vortex-free, and every slope
+    comes out ~0."""
+    curve = analyze.pca_capacity_curve(config, 8, components=[4], n_train=2000,
+                                       n_test=1500)
+    # If the sample were the cold head of the split there would be almost no
+    # vortices to preserve and the ratio would be meaningless/NaN.
+    assert np.isfinite(curve["rows"][0]["ratio"])
+    assert curve["rows"][0]["vortex_n_original"] > 100
+
+
+def test_vortex_removal_cost_is_below_model_error(config):
+    """The direct test of MSE indifference: if deleting the vortices costs
+    less squared error than the trained models already incur, the objective
+    cannot be rewarding vortex reconstruction."""
+    result = analyze.vortex_removal_cost(config, 16, steps=(1, 10), n_test=1200)
+    by_steps = {row["steps"]: row for row in result["by_steps"]}
+    assert by_steps[10]["rho_remaining"] < 0.5 * result["rho_original"]
+    # Trained models at L=16 sit near 0.345 SSE per site.
+    assert by_steps[10]["sse_per_site"] < 0.345
+
+
+def test_vortex_removal_cost_rises_with_temperature(config):
+    """Physics check, and a correction to an earlier loose statement: a vortex
+    is not 'a single flipped plaquette'.  A bound pair below T_BKT is a local
+    distortion and cheap to remove; a free vortex above T_BKT distorts the
+    phase field over a long range and is not.  The cost must therefore rise
+    with temperature."""
+    result = analyze.vortex_removal_cost(config, 16, steps=(10,), n_test=3000)
+    bands = {row["band"]: row for row in result["by_band"]}
+    assert bands["below T_BKT"]["sse_per_site"] < bands["above T_BKT"]["sse_per_site"]
+    assert bands["below T_BKT"]["rho_original"] < bands["above T_BKT"]["rho_original"]

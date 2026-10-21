@@ -493,3 +493,35 @@ def test_participation_ratio_discriminates_where_the_threshold_does_not(config):
 
     assert models.participation_ratio(weak_regularisation) > 3.9
     assert models.participation_ratio(strong_regularisation) < 3.0
+
+
+# ---------------------------------------------------------------------------
+# latent_dim as a sweep axis (follow-up experiment)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("latent_dim", [4, 8, 16, 32, 64])
+def test_build_model_honours_a_latent_dim_override(config, latent_dim):
+    for kind in ("ae", "vae"):
+        model = models.build_model(kind, 16, config, latent_dim)
+        assert model.latent_dim == latent_dim
+        inputs = random_spins(2, 16, seed=40)
+        with torch.no_grad():
+            assert model.encode(inputs).shape == (2, latent_dim)
+            assert model.reconstruct(inputs).shape == inputs.shape
+    assert models.build_model("pca", 16, config, latent_dim).latent_dim == latent_dim
+
+
+def test_latent_dim_override_changes_only_the_bottleneck(config):
+    """The conv trunk must be identical across the latent_dim sweep, or the
+    sweep would confound capacity with architecture."""
+    small = models.build_model("vae", 16, config, 4)
+    large = models.build_model("vae", 16, config, 64)
+    shapes_small = [c.weight.shape for c in small.modules() if isinstance(c, torch.nn.Conv2d)]
+    shapes_large = [c.weight.shape for c in large.modules() if isinstance(c, torch.nn.Conv2d)]
+    assert shapes_small == shapes_large
+    assert models.count_parameters(large) > models.count_parameters(small)
+
+
+def test_default_latent_dim_is_unchanged_when_not_overridden(config):
+    assert models.build_model("vae", 16, config).latent_dim == config["models"]["latent_dim"]
+    assert models.build_model("vae", 16, config, None).latent_dim == config["models"]["latent_dim"]

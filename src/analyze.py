@@ -42,7 +42,8 @@ OBSERVABLES = ("magnetization", "vortex_density", "energy_per_spin")
 # ---------------------------------------------------------------------------
 
 def load_trained(kind: str, size: int, beta_kl: float, seed: int, config: dict,
-                 device: torch.device, results_dir: Path | None = None):
+                 device: torch.device, results_dir: Path | None = None,
+                 latent_dim: int | None = None):
     """Rebuild a trained model from its checkpoint.
 
     Loads the BEST-validation state, which is what ``train.py`` stores under
@@ -51,10 +52,10 @@ def load_trained(kind: str, size: int, beta_kl: float, seed: int, config: dict,
 
     Time complexity: O(P) in the parameter count.  Space: O(P).
     """
-    directory = run_directory(config, size, kind, beta_kl, seed, results_dir)
+    directory = run_directory(config, size, kind, beta_kl, seed, results_dir, latent_dim)
     if kind == "pca":
         stored = np.load(directory / "pca.npz")
-        model = models.build_model("pca", size, config)
+        model = models.build_model("pca", size, config, latent_dim)
         model.pca.components_ = stored["components"]
         model.pca.mean_ = stored["mean"]
         model.pca.explained_variance_ratio_ = stored["explained_variance_ratio"]
@@ -63,7 +64,7 @@ def load_trained(kind: str, size: int, beta_kl: float, seed: int, config: dict,
 
     checkpoint = torch.load(directory / "model.pt", map_location=device,
                             weights_only=True)
-    model = models.build_model(kind, size, config).to(device)
+    model = models.build_model(kind, size, config, latent_dim).to(device)
     model.load_state_dict(checkpoint["state_dict"])
     model.eval()
     return model
@@ -246,23 +247,28 @@ def vortex_preservation(original_rho: np.ndarray, reconstructed_rho: np.ndarray)
 # ---------------------------------------------------------------------------
 
 def analysis_path(config: dict, size: int, kind: str, beta_kl: float, seed: int,
-                  results_dir: Path | None = None) -> Path:
+                  results_dir: Path | None = None,
+                  latent_dim: int | None = None) -> Path:
+    """Cache path, mirroring run_directory's latent_dim suffix rule."""
     base = Path(results_dir or config_io.REPO_ROOT / config["paths"]["results"])
     name = (f"vae_betakl{beta_kl:g}_seed{seed}" if kind == "vae"
             else f"{kind}_seed{seed}")
+    if latent_dim is not None and int(latent_dim) != int(config["models"]["latent_dim"]):
+        name = f"{name}_ld{int(latent_dim)}"
     return base / "analysis" / f"L{size:02d}" / f"{name}.npz"
 
 
 def analyse_run(kind: str, size: int, beta_kl: float, seed: int, config: dict,
                 device: torch.device, data_dir: Path | None = None,
-                results_dir: Path | None = None, overwrite: bool = False) -> dict:
+                results_dir: Path | None = None, overwrite: bool = False,
+                latent_dim: int | None = None) -> dict:
     """Compute every Stage 5 quantity for one trained run, on the test split.
 
     Time complexity: O(n_test * N * C) for the forward pass, plus
     O(latent_dim * n_obs * m log m) for the mutual information.
     Space complexity: O(n_test * N).
     """
-    output = analysis_path(config, size, kind, beta_kl, seed, results_dir)
+    output = analysis_path(config, size, kind, beta_kl, seed, results_dir, latent_dim)
     if output.exists() and not overwrite:
         arrays, meta = config_io.load_npz(output)
         return {**meta["summary"], "arrays": arrays, "cached": True}
@@ -273,7 +279,8 @@ def analyse_run(kind: str, size: int, beta_kl: float, seed: int, config: dict,
     temperature = test_set.label("temperature")
     targets = {name: test_set.label(name) for name in OBSERVABLES}
 
-    model = load_trained(kind, size, beta_kl, seed, config, device, results_dir)
+    model = load_trained(kind, size, beta_kl, seed, config, device, results_dir,
+                         latent_dim)
     latent, reconstructed = encode_and_reconstruct(model, kind, theta, device)
 
     # --- vortex preservation, the central measurement ---
@@ -323,7 +330,8 @@ def analyse_run(kind: str, size: int, beta_kl: float, seed: int, config: dict,
     }
 
     history = json.loads((run_directory(config, size, kind, beta_kl, seed,
-                                        results_dir) / "history.json").read_text())
+                                        results_dir,
+                                        latent_dim) / "history.json").read_text())
     if kind == "vae":
         kl_per_dim = np.array(history["test"]["kl_per_dim"])
         active = history["test_active_dims"]
@@ -338,6 +346,8 @@ def analyse_run(kind: str, size: int, beta_kl: float, seed: int, config: dict,
 
     summary = {
         "kind": kind, "size": size, "beta_kl": beta_kl, "seed": seed,
+        "latent_dim": int(latent_dim if latent_dim is not None
+                          else config["models"]["latent_dim"]),
         "effective_beta_kl": beta_kl / (2.0 * size**2) if kind == "vae" else 0.0,
         "n_test": int(len(theta)),
         "sse_mean": float(sse.mean()),
@@ -906,6 +916,176 @@ def figure_what_the_latent_encodes(records, config, figure_dir, size, data_dir=N
     return plotting.save(figure, figure_dir / f"fig19_latent_content_L{size:02d}", config)
 
 
+def pca_capacity_curve(config: dict, size: int, components: list[int] | None = None,
+                       n_train: int = 8000, n_test: int = 3000,
+                       data_dir: Path | None = None, seed: int = 0) -> dict:
+    """Vortex preservation as a function of the number of PCA components.
+
+    Added after external review, and it answers the capacity question far more
+    cheaply than training does.  PCA with k components can be evaluated for
+    EVERY k from one fit, and at k = 2N it reconstructs exactly, so the curve
+    is anchored at both ends: slope 0 for a useless code and exactly 1.0 for a
+    complete one.  That turns "does the slope climb or saturate with latent
+    dimension?" from an extrapolation off two points into a measured curve.
+
+    It also sets a quantitative expectation for the neural sweep: if the
+    autoencoders keep tracking PCA, their slope at latent_dim = k is predicted
+    before a single epoch is trained.
+
+    The test subsample is drawn at random across the whole split, NOT sliced
+    off the front -- the split is ordered by temperature, so the first n
+    configurations are the coldest and nearly vortex-free.
+
+    Time complexity: O(n_train * D * k_max) for the fit.  Space: O(n * D).
+    """
+    from sklearn.decomposition import PCA
+
+    rng = np.random.default_rng(seed)
+    n_sites = size * size
+    n_features = 2 * n_sites
+
+    train_set = data_module.XYDataset(config, size, "train", data_dir)
+    test_set = data_module.XYDataset(config, size, "test", data_dir)
+    train_pick = rng.choice(len(train_set), min(n_train, len(train_set)), replace=False)
+    test_pick = rng.choice(len(test_set), min(n_test, len(test_set)), replace=False)
+
+    train_matrix = data_module.encode(train_set.angles()[train_pick]
+                                      ).reshape(len(train_pick), -1).astype(np.float64)
+    test_angles = test_set.angles()[test_pick].astype(np.float64)
+    test_matrix = data_module.encode(test_angles).reshape(len(test_pick), -1).astype(np.float64)
+    rho_original = ob.vortex_density(test_angles)
+
+    k_max = min(n_features, len(train_pick))
+    pca = PCA(n_components=k_max, random_state=seed).fit(train_matrix)
+    basis, mean = pca.components_, pca.mean_
+    scores = (test_matrix - mean) @ basis.T
+
+    if components is None:
+        components = [k for k in (4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048)
+                      if k <= k_max]
+    rows = []
+    for k in components:
+        flat = scores[:, :k] @ basis[:k] + mean
+        field = flat.reshape(len(test_pick), 2, size, size)
+        angles = data_module.decode(models.normalise_spins_numpy(field))
+        preservation = vortex_preservation(rho_original, ob.vortex_density(angles))
+        rows.append({
+            "k": int(k),
+            "slope": preservation["slope"],
+            "ratio": preservation["ratio"],
+            "sse_per_site": float(((test_matrix - flat) ** 2).sum(axis=1).mean() / n_features),
+            "explained_variance": float(pca.explained_variance_ratio_[:k].sum()),
+            **{f"vortex_{key}": value for key, value
+               in ob.match_vortices(test_angles, angles).items()},
+        })
+    return {"size": size, "n_features": n_features, "rows": rows}
+
+
+def vortex_removal_cost(config: dict, size: int, steps: tuple[int, ...] = (1, 3, 10, 30),
+                        n_test: int = 4000, data_dir: Path | None = None,
+                        seed: int = 0) -> dict:
+    """What deleting the vortices costs in the training objective's own units.
+
+    Added after external review.  The claim "the MSE objective does not care
+    about vortices" was originally an inference from the models failing; this
+    measures it directly.  A zero-temperature quench removes most defects, and
+    the squared error between a configuration and its quenched version is
+    exactly what the objective would charge for deleting them.  If that price
+    is below the error the trained models already incur, the objective is
+    literally indifferent -- it has larger errors to fix first.
+
+    Resolved by temperature band as well, because the cost is not uniform: a
+    bound pair below T_BKT is a local distortion and nearly free, while a free
+    vortex above T_BKT distorts the phase field over a long range and is not.
+
+    Time complexity: O(steps * n * N).  Space complexity: O(n * N).
+    """
+    rng = np.random.default_rng(seed)
+    n_sites = size * size
+    test_set = data_module.XYDataset(config, size, "test", data_dir)
+    pick = rng.choice(len(test_set), min(n_test, len(test_set)), replace=False)
+    theta = test_set.angles()[pick].astype(np.float64)
+    temperature = test_set.label("temperature")[pick]
+    t_bkt = config["project"]["t_bkt_reference"]
+
+    def cost(original: np.ndarray, relaxed: np.ndarray) -> float:
+        squared = ((np.cos(original) - np.cos(relaxed)) ** 2
+                   + (np.sin(original) - np.sin(relaxed)) ** 2)
+        return float(squared.sum(axis=(1, 2)).mean() / (2 * n_sites))
+
+    overall = []
+    for n_steps in steps:
+        relaxed = ob.relax_to_zero_temperature(theta, n_steps)
+        overall.append({
+            "steps": int(n_steps),
+            "rho_remaining": float(ob.vortex_density(relaxed).mean()),
+            "sse_per_site": cost(theta, relaxed),
+        })
+
+    bands = []
+    relaxed = ob.relax_to_zero_temperature(theta, 10)
+    for low, high, name in ((0.0, 0.85, "below T_BKT"),
+                            (0.85, 1.00, "near T_BKT"),
+                            (1.00, 10.0, "above T_BKT")):
+        mask = (temperature >= low) & (temperature < high)
+        if mask.sum() < 50:
+            continue
+        bands.append({
+            "band": name,
+            "n": int(mask.sum()),
+            "rho_original": float(ob.vortex_density(theta[mask]).mean()),
+            "sse_per_site": cost(theta[mask], relaxed[mask]),
+        })
+
+    return {"size": size, "t_bkt": t_bkt,
+            "rho_original": float(ob.vortex_density(theta).mean()),
+            "by_steps": overall, "by_band": bands}
+
+
+def figure_capacity_curve(config: dict, figure_dir: Path, sizes=(16, 32),
+                          data_dir: Path | None = None):
+    """fig20: PCA vortex preservation against number of components.
+
+    Time complexity: dominated by the PCA fits.  Space: O(n * D).
+    """
+    import matplotlib.pyplot as plt
+    from . import plotting
+    plotting.apply_style(config)
+
+    figure, axes = plt.subplots(1, 2, figsize=(12, 4.6), constrained_layout=True)
+    for size in sizes:
+        style = plotting.size_style(size)
+        curve = pca_capacity_curve(config, size, data_dir=data_dir)
+        ks = [row["k"] for row in curve["rows"]]
+        axes[0].plot(ks, [row["slope"] for row in curve["rows"]], linestyle="-", **style)
+        fraction = [k / curve["n_features"] for k in ks]
+        axes[1].plot(fraction, [row["slope"] for row in curve["rows"]],
+                     linestyle="-", **style)
+        axes[0].annotate(f"$2N={curve['n_features']}$", (ks[-1], 1.0),
+                         textcoords="offset points", xytext=(-8, 6),
+                         fontsize=7, ha="right", color=style["color"])
+
+    # The latent dimensions actually trained, for orientation.
+    for axis in (axes[0],):
+        for ld in (4, 8, 16, 32, 64):
+            axis.axvline(ld, color="0.85", linewidth=0.7, zorder=0)
+    axes[0].axvspan(4, 64, color="0.93", zorder=-1, label="trained latent dims")
+
+    for axis, xlabel in ((axes[0], "number of PCA components $k$"),
+                         (axes[1], "$k / 2N$  (fraction of full dimensionality)")):
+        axis.axhline(1.0, color="0.4", linestyle=":", linewidth=1)
+        axis.set_xscale("log")
+        axis.set_xlabel(xlabel)
+        axis.set_ylabel(r"vortex slope $\rho_v^{\rm rec}$ on $\rho_v^{\rm orig}$")
+        axis.set_ylim(-0.03, 1.05)
+        axis.legend(fontsize=8)
+    axes[0].set_title("(a) Against component count")
+    axes[1].set_title("(b) Against fraction of full dimensionality")
+    figure.suptitle("How many linear dimensions do the vortices actually need?\n"
+                    "(PCA is exact at $k=2N$, so the curve is anchored at 1.0)")
+    return plotting.save(figure, figure_dir / "fig20_capacity_curve", config)
+
+
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
@@ -962,7 +1142,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.figures:
         records = load_cached(config, results_dir)
         print(f"loaded {len(records)} cached analyses")
-        written = [figure_vortex_preservation(records, config, figure_dir),
+        written = [figure_capacity_curve(config, figure_dir, data_dir=data_dir),
+                   figure_vortex_preservation(records, config, figure_dir),
                    figure_error_vs_temperature(records, config, figure_dir),
                    figure_active_dimensions(records, config, figure_dir),
                    figure_finite_size(records, config, figure_dir)]

@@ -25,13 +25,25 @@ from . import config_io, dataset as data_module, hardware, models
 
 
 def run_directory(config: dict, size: int, kind: str, beta_kl: float,
-                  seed: int, results_dir: Path | None = None) -> Path:
-    """Canonical output directory for one run."""
+                  seed: int, results_dir: Path | None = None,
+                  latent_dim: int | None = None) -> Path:
+    """Canonical output directory for one run.
+
+    The latent dimension appears in the path ONLY when it differs from the
+    configured default.  That keeps every Stage 3-5 path byte-identical to
+    what is already on disk, while making it impossible for a follow-up run at
+    a different latent_dim to collide with -- or be silently skipped in favour
+    of -- an existing one.  Without this the latent_dim sweep would have
+    quietly reported the latent_dim = 4 results back at us.
+    """
     base = Path(results_dir or config_io.REPO_ROOT / config["paths"]["results"])
     if kind == "vae":
         name = f"vae_betakl{beta_kl:g}_seed{seed}"
     else:
         name = f"{kind}_seed{seed}"
+    default_latent = config["models"]["latent_dim"]
+    if latent_dim is not None and int(latent_dim) != int(default_latent):
+        name = f"{name}_ld{int(latent_dim)}"
     return base / "models" / f"L{size:02d}" / name
 
 
@@ -89,17 +101,20 @@ def evaluate(model, theta: torch.Tensor, beta_kl: float, batch_size: int) -> dic
 def train_neural(kind: str, size: int, beta_kl: float, seed: int, config: dict,
                  device: torch.device, data_dir: Path | None = None,
                  results_dir: Path | None = None, epochs: int | None = None,
-                 overwrite: bool = False, progress: bool = False) -> dict:
+                 overwrite: bool = False, progress: bool = False,
+                 latent_dim: int | None = None) -> dict:
     """Train one AE or beta-VAE run end to end and write its history.
 
     Time complexity: O(epochs * n_train * N * C).
     Space complexity: O(n_train * N) on the device for the angles.
     """
-    out_dir = run_directory(config, size, kind, beta_kl, seed, results_dir)
+    out_dir = run_directory(config, size, kind, beta_kl, seed, results_dir, latent_dim)
     history_path = out_dir / "history.json"
     if history_path.exists() and not overwrite:
         return {**json.loads(history_path.read_text()), "skipped": True}
 
+    latent_dim = int(latent_dim if latent_dim is not None
+                     else config["models"]["latent_dim"])
     settings = config["training"]
     epochs = epochs if epochs is not None else settings["epochs"]
     batch_size = settings["batch_size"]
@@ -108,11 +123,12 @@ def train_neural(kind: str, size: int, beta_kl: float, seed: int, config: dict,
     # Seed everything from (model seed, kind, L, beta_kl) so that a run's
     # initialisation depends on its own identity and nothing else -- adding a
     # beta_kl to the sweep cannot change any other run.
-    run_seed = config_io.derive_seed(seed, "model", kind, size, beta_kl) % (2**31)
+    run_seed = config_io.derive_seed(seed, "model", kind, size, beta_kl,
+                                     latent_dim) % (2**31)
     torch.manual_seed(run_seed)
     np.random.seed(run_seed % (2**32))
 
-    model = models.build_model(kind, size, config).to(device)
+    model = models.build_model(kind, size, config, latent_dim).to(device)
     optimiser = torch.optim.Adam(model.parameters(), lr=settings["learning_rate"],
                                  weight_decay=settings["weight_decay"])
 
@@ -206,13 +222,15 @@ def train_neural(kind: str, size: int, beta_kl: float, seed: int, config: dict,
     torch.save({"state_dict": best_state if best_state is not None else final_state,
                 "final_state_dict": final_state,
                 "kind": kind, "size": size, "best_epoch": best_epoch,
-                "beta_kl": beta_kl, "seed": seed, "run_seed": run_seed},
+                "beta_kl": beta_kl, "seed": seed, "run_seed": run_seed,
+                "latent_dim": latent_dim},
                out_dir / "model.pt")
 
     summary = {
         "kind": kind,
         "size": size,
         "beta_kl": beta_kl,
+        "latent_dim": latent_dim,
         "effective_beta_kl": beta_kl / (2.0 * size**2),
         "seed": seed,
         "run_seed": run_seed,
@@ -239,19 +257,20 @@ def train_neural(kind: str, size: int, beta_kl: float, seed: int, config: dict,
 
 
 def train_pca(size: int, seed: int, config: dict, data_dir: Path | None = None,
-              results_dir: Path | None = None, overwrite: bool = False) -> dict:
+              results_dir: Path | None = None, overwrite: bool = False,
+              latent_dim: int | None = None) -> dict:
     """Fit the PCA baseline and record the same metrics as the neural models.
 
     Time complexity: O(n * D * k) randomised SVD.  Space: O(n * D).
     """
-    out_dir = run_directory(config, size, "pca", 0.0, seed, results_dir)
+    out_dir = run_directory(config, size, "pca", 0.0, seed, results_dir, latent_dim)
     history_path = out_dir / "history.json"
     if history_path.exists() and not overwrite:
         return {**json.loads(history_path.read_text()), "skipped": True}
 
     started = time.perf_counter()
     train_set = data_module.XYDataset(config, size, "train", data_dir)
-    model = models.build_model("pca", size, config)
+    model = models.build_model("pca", size, config, latent_dim)
     model.fit(train_set.inputs())
 
     metrics = {}
@@ -270,6 +289,7 @@ def train_pca(size: int, seed: int, config: dict, data_dir: Path | None = None,
         "size": size,
         "beta_kl": None,
         "seed": seed,
+        "latent_dim": model.latent_dim,
         "n_components": model.latent_dim,
         "wall_clock_seconds": time.perf_counter() - started,
         "explained_variance_ratio": model.pca.explained_variance_ratio_.tolist(),
@@ -372,6 +392,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--beta-kl", type=float, nargs="+", default=None,
                         help="override models.vae.beta_kl_values")
     parser.add_argument("--seeds", type=int, nargs="+", default=None)
+    parser.add_argument("--latent-dims", type=int, nargs="+", default=None,
+                        help="sweep the latent dimension (default: the configured value)")
     parser.add_argument("--epochs", type=int, default=None,
                         help="override training.epochs (for benchmarking only)")
     parser.add_argument("--device", default=None)
@@ -436,19 +458,22 @@ def main(argv: list[str] | None = None) -> int:
                   f"{count * per_epoch[size] * epochs / 60:6.1f} min")
         return 0
 
-    jobs = build_jobs(config, sizes, args.kinds, beta_kl_values, seeds)
-    print(f"\n{len(jobs)} runs\n")
+    latent_dims = args.latent_dims or [config["models"]["latent_dim"]]
+    base_jobs = build_jobs(config, sizes, args.kinds, beta_kl_values, seeds)
+    jobs = [(k, s_, b, sd, ld) for ld in latent_dims for (k, s_, b, sd) in base_jobs]
+    print(f"\n{len(jobs)} runs   latent_dims={latent_dims}\n")
     started = time.perf_counter()
     summaries = []
 
-    for index, (kind, size, beta_kl, seed) in enumerate(jobs, start=1):
-        label = (f"[{index:3d}/{len(jobs)}] L={size:2d} {kind:3s} "
+    for index, (kind, size, beta_kl, seed, latent_dim) in enumerate(jobs, start=1):
+        label = (f"[{index:3d}/{len(jobs)}] L={size:2d} ld={latent_dim:<3d} {kind:3s} "
                  + (f"beta_kl={beta_kl:<5g} " if kind == "vae" else " " * 14)
                  + f"seed={seed}")
         print(label, flush=True)
 
         if kind == "pca":
-            summary = train_pca(size, seed, config, data_dir, results_dir, args.overwrite)
+            summary = train_pca(size, seed, config, data_dir, results_dir,
+                                args.overwrite, latent_dim)
             if summary.get("skipped"):
                 print("      skipped (exists)")
             else:
@@ -458,14 +483,16 @@ def main(argv: list[str] | None = None) -> int:
         else:
             summary = train_neural(kind, size, beta_kl, seed, config, device,
                                    data_dir, results_dir, epochs, args.overwrite,
-                                   args.progress)
+                                   args.progress, latent_dim)
             if summary.get("skipped"):
                 print("      skipped (exists)")
             else:
                 final = summary["final"]
+                # Denominator is the RUN's latent dimension, not the config
+                # default -- otherwise a latent_dim sweep prints "active 8/4".
                 print(f"      test recon {summary['test']['reconstruction']:8.3f}"
                       f"   KL {summary['test']['kl']:7.3f}"
-                      f"   active {summary['test_active_dims']}/{config['models']['latent_dim']}"
+                      f"   active {summary['test_active_dims']}/{summary.get('latent_dim', config['models']['latent_dim'])}"
                       f"   {summary['wall_clock_seconds'] / 60:.1f} min")
         summaries.append(summary)
 

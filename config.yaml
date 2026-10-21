@@ -139,6 +139,12 @@ dataset:
 # -----------------------------------------------------------------------------
 models:
   latent_dim: 4
+  # Stage 6 (follow-up) sweeps the latent dimension, which the Stage 5 results
+  # identified as the binding constraint rather than beta_kl: reconstructions
+  # contained essentially no vortices at EVERY beta_kl and for the AE and PCA
+  # alike, and the information budget was ~9x short at latent_dim = 4.  The
+  # value above remains the default for every Stage 3-5 run.
+  latent_dim_sweep: [8, 16, 32, 64]
   # Convolutional encoder/decoder with circular padding, so the network sees the
   # same periodic boundaries as the Hamiltonian does.
   conv_channels: [32, 64, 128]

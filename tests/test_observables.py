@@ -375,3 +375,91 @@ def test_stack_and_single_configuration_agree():
         stacked = function(config[None, ...])
         assert single.shape == (1,)
         assert np.allclose(single, stacked)
+
+
+# ---------------------------------------------------------------------------
+# Location-matched vortex comparison (added after external review)
+# ---------------------------------------------------------------------------
+
+def test_matching_a_configuration_against_itself_is_perfect():
+    sampler = xy.WolffSampler(16, 1.2, seed=40)
+    sampler.run(400)
+    configs = []
+    for _ in range(10):
+        sampler.run(4)
+        configs.append(sampler.theta.copy())
+    theta = np.stack(configs)
+    result = ob.match_vortices(theta, theta)
+    assert result["recall"] == pytest.approx(1.0)
+    assert result["precision"] == pytest.approx(1.0)
+
+
+def test_matching_against_a_vortex_free_field_gives_zero_recall():
+    sampler = xy.WolffSampler(16, 1.3, seed=41)
+    sampler.run(400)
+    sampler.run(4)
+    theta = sampler.theta[None]
+    uniform = np.zeros_like(theta)
+    result = ob.match_vortices(theta, uniform)
+    assert result["recall"] == 0.0
+    assert math.isnan(result["precision"])     # no reconstructed vortices at all
+
+
+def test_matching_catches_right_count_in_wrong_places():
+    """The failure mode the density statistics cannot see: identical vortex
+    COUNT, completely different positions.  Slope and ratio both say 1.0;
+    recall and precision must say ~0."""
+    size = 16
+    rows, cols = np.mgrid[0:size, 0:size]
+    def dipole(x1, x2):
+        return (np.arctan2(rows - 7.5, cols - x1)
+                - np.arctan2(rows - 7.5, cols - x2))
+    left = dipole(3.5, 11.5)[None]
+    moved = np.roll(dipole(3.5, 11.5), 6, axis=0)[None]   # same defects, shifted far
+
+    assert ob.vortex_density(left)[0] == pytest.approx(ob.vortex_density(moved)[0])
+    result = ob.match_vortices(left, moved)
+    assert result["recall"] == 0.0
+    assert result["precision"] == 0.0
+
+
+def test_matching_tolerates_a_one_plaquette_displacement():
+    size = 16
+    rows, cols = np.mgrid[0:size, 0:size]
+    base = (np.arctan2(rows - 7.5, cols - 3.5)
+            - np.arctan2(rows - 7.5, cols - 11.5))[None]
+    nudged = np.roll(base, 1, axis=1)
+    assert ob.match_vortices(base, nudged, radius=1)["recall"] == pytest.approx(1.0)
+    assert ob.match_vortices(base, nudged, radius=0)["recall"] == 0.0
+
+
+def test_relaxation_removes_vortices_and_costs_little_squared_error():
+    """The MSE-indifference probe.  A zero-temperature quench deletes most of
+    the vortices; the squared error it costs is the objective's own valuation
+    of those vortices."""
+    sampler = xy.WolffSampler(32, 1.1, seed=42)
+    sampler.run(600)
+    configs = []
+    for _ in range(20):
+        sampler.run(4)
+        configs.append(sampler.theta.copy())
+    theta = np.stack(configs)
+
+    relaxed = ob.relax_to_zero_temperature(theta, steps=10)
+    before = ob.vortex_density(theta).mean()
+    after = ob.vortex_density(relaxed).mean()
+    assert after < 0.3 * before, "relaxation should annihilate most defects"
+
+    cost = (((np.cos(theta) - np.cos(relaxed)) ** 2
+             + (np.sin(theta) - np.sin(relaxed)) ** 2).sum(axis=(1, 2))
+            / (2 * 32 * 32)).mean()
+    # Far below the ~0.45 per site that the trained models actually incur.
+    assert cost < 0.40
+
+
+def test_relaxation_preserves_unit_spins():
+    rng = np.random.default_rng(43)
+    theta = rng.uniform(-math.pi, math.pi, size=(3, 8, 8))
+    relaxed = ob.relax_to_zero_temperature(theta, steps=5)
+    assert np.all(np.isfinite(relaxed))
+    assert np.all(np.abs(relaxed) <= math.pi + 1e-9)

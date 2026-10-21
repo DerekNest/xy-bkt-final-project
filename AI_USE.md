@@ -282,3 +282,57 @@ at β_KL = 300. It is recorded as suggestive only. Likewise the whole study
 cannot separate "the KL penalty discards vortices" from "4 dimensions cannot
 hold vortices", because latent_dim was held fixed by design; the evidence
 points at the latter and `results_summary.md` §9 says so explicitly.
+
+---
+
+## Follow-up — external review and latent_dim sweep (2026-10-21)
+
+**Source of the critique:** Derek relayed a detailed review from a separate
+Claude conversation. Three of its points identified genuine errors or gaps in
+the Stage 5 write-up. They were verified before being accepted, and all are
+now corrected in `docs/results_summary.md` with the correction marked in the
+text rather than silently rewritten.
+
+**Accepted and verified:**
+1. *The information budget was overcounted and over-applied.* 36 × log₂(1024)
+   = 360 bits treats vortices as labelled; the unordered count is
+   log₂C(1024,36) + log₂C(36,18) ≈ 254 bits, a 6.3× shortfall rather than 9×.
+   More seriously, KL/ln2 bounds only the stochastic VAE channel — it says
+   nothing about a deterministic AE or PCA, so the argument could never have
+   explained their failure. Both corrected in §2.
+2. *A vortex is not "a single flipped plaquette".* A bound pair is local and
+   cheap; a free vortex distorts the phase field logarithmically. Measured:
+   removing vortices costs 0.139 SSE/site below T_BKT and 0.360 above, a 2.6×
+   difference. Corrected in §2c and §10.
+3. *Slope measures density, not location.* `observables.match_vortices` now
+   reports location-matched precision and recall, with a test constructing the
+   exact failure mode (same vortex count, wrong positions).
+
+**Acted on, and it changed the plan:**
+4. *The PCA capacity curve is nearly free.* Fitting PCA once and truncating to
+   each k gives the whole capacity curve in about a minute, anchored at slope
+   1.0 at k = 2N. It showed vortices need ~25–30% of the full dimensionality,
+   answering the capacity question that the 5.2-hour neural sweep was launched
+   to probe. On that evidence Derek stopped the full sweep; it was relaunched
+   at L = 16 only, since PCA already covers L = 32.
+5. *Test MSE indifference directly.* A zero-temperature quench removes 86% of
+   vortices for 0.252 SSE/site against the AE's own 0.446 — the objective
+   literally prefers a vortex-free field. This replaces an inference-by-
+   elimination with a measurement.
+
+**Checked and found not to bite:** convergence at wider bottlenecks (best
+epoch 21–26 at latent_dim 8 and 16, none near the 50-epoch budget) and
+posterior collapse at larger nominal width (8/8 dimensions active at
+β_KL = 1).
+
+**Not yet done:** the rotation-canonicalisation experiment (train on
+configurations rotated so the mean magnetisation points along x), which would
+test the orientation-waste hypothesis directly. It needs training runs and was
+deferred.
+
+**A bug in my own probing, recorded:** a first hand-written check of the
+capacity trend sliced the first 3000 configurations off the test split. The
+splits are ordered by temperature, so that sampled only the coldest,
+nearly vortex-free configurations and reported slope ≈ 0 for every model. The
+error was caught by a sanity check on the subsample's mean ρ_v, and
+`test_capacity_curve_samples_across_all_temperatures` now guards it.

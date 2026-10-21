@@ -424,3 +424,87 @@ def jackknife(samples: np.ndarray, estimator: Callable[[np.ndarray], float],
     mean_partial = partials.mean()
     variance = (n_blocks - 1) / n_blocks * np.sum((partials - mean_partial) ** 2)
     return full, float(math.sqrt(max(variance, 0.0)))
+
+
+def match_vortices(original: np.ndarray, reconstructed: np.ndarray,
+                   radius: int = 1) -> dict[str, float]:
+    """Location-matched precision and recall for vortices, not just density.
+
+    The slope and ratio statistics compare vortex DENSITIES.  A reconstruction
+    could carry the right number of vortices in entirely the wrong places and
+    still score a slope near 1.  This pairs them up instead: an original
+    plaquette of charge q counts as recovered if a reconstructed plaquette of
+    the SAME charge lies within ``radius`` plaquettes of it (Chebyshev
+    distance, respecting the periodic boundary).
+
+        recall    = recovered originals / all originals
+        precision = matched reconstructions / all reconstructions
+
+    This does not matter while slopes are ~0.01, since there is almost nothing
+    to locate, but it becomes the meaningful question as soon as capacity
+    brings the density back.
+
+    Time complexity: O(n * N * (2r+1)^2).  Space complexity: O(n * N).
+    """
+    w_original = vortex_field(original)
+    w_reconstructed = vortex_field(reconstructed)
+
+    # A reconstructed charge is "reachable" from a site if it sits anywhere in
+    # the (2r+1)^2 neighbourhood; build that by rolling, which wraps correctly.
+    def dilate(field: np.ndarray, charge: int) -> np.ndarray:
+        present = (field == charge)
+        out = np.zeros_like(present)
+        for d_row in range(-radius, radius + 1):
+            for d_col in range(-radius, radius + 1):
+                out |= np.roll(np.roll(present, d_row, axis=1), d_col, axis=2)
+        return out
+
+    matched_original = np.zeros(w_original.shape[0])
+    total_original = np.zeros(w_original.shape[0])
+    matched_reconstructed = np.zeros(w_original.shape[0])
+    total_reconstructed = np.zeros(w_original.shape[0])
+
+    for charge in (1, -1):
+        near_reconstructed = dilate(w_reconstructed, charge)
+        near_original = dilate(w_original, charge)
+        is_original = (w_original == charge)
+        is_reconstructed = (w_reconstructed == charge)
+        matched_original += (is_original & near_reconstructed).sum(axis=(1, 2))
+        total_original += is_original.sum(axis=(1, 2))
+        matched_reconstructed += (is_reconstructed & near_original).sum(axis=(1, 2))
+        total_reconstructed += is_reconstructed.sum(axis=(1, 2))
+
+    with np.errstate(invalid="ignore", divide="ignore"):
+        recall = float(matched_original.sum() / total_original.sum()) \
+            if total_original.sum() > 0 else float("nan")
+        precision = float(matched_reconstructed.sum() / total_reconstructed.sum()) \
+            if total_reconstructed.sum() > 0 else float("nan")
+    return {"recall": recall, "precision": precision,
+            "n_original": float(total_original.sum()),
+            "n_reconstructed": float(total_reconstructed.sum())}
+
+
+def relax_to_zero_temperature(theta: np.ndarray, steps: int = 10) -> np.ndarray:
+    """Align every spin with the sum of its four neighbours, ``steps`` times.
+
+    A crude zero-temperature quench.  It annihilates bound vortex-antivortex
+    pairs quickly and erodes free vortices more slowly, which makes it a useful
+    probe: the squared error between a configuration and its relaxed version is
+    the price, in the training objective's own units, of deleting its vortices.
+
+    Averaging spin VECTORS rather than angles is essential -- averaging angles
+    across the branch cut is meaningless.
+
+    Time complexity: O(steps * n * N).  Space complexity: O(n * N).
+    """
+    theta = _as_stack(theta)
+    cos_part, sin_part = np.cos(theta), np.sin(theta)
+    for _ in range(steps):
+        cos_sum = sum(np.roll(cos_part, shift, axis=axis)
+                      for shift in (-1, 1) for axis in (1, 2))
+        sin_sum = sum(np.roll(sin_part, shift, axis=axis)
+                      for shift in (-1, 1) for axis in (1, 2))
+        norm = np.sqrt(cos_sum**2 + sin_sum**2)
+        norm[norm < 1e-12] = 1.0
+        cos_part, sin_part = cos_sum / norm, sin_sum / norm
+    return np.arctan2(sin_part, cos_part)

@@ -64,14 +64,86 @@ the dataset (var(m_x) + var(m_y) = 0.337 against var(\|m\|) = 0.069) and it
 carries **no physics whatsoever**. A reconstruction-driven objective has no way
 to know that. It spends most of a 4-dimensional budget on a symmetry direction.
 
-There is a second, independent obstruction. Specifying the positions of 36
-defects among 1024 plaquettes takes roughly 36 × log₂(1024) = 360 bits. The
-β_KL = 0.01 latent at L = 32 carries KL = 28 nats = 40 bits. Even if the code
-spent *all* of itself on vortices it would be short by a factor of nine.
+There is a second obstruction, but it applies to the β-VAE **only** — see the
+correction below. Specifying which 36 of 1024 plaquettes carry a defect takes
+log₂C(1024, 36) ≈ 221 bits, plus log₂C(36, 18) ≈ 33 bits for the signs given
+net zero charge: about **254 bits**. The β_KL = 0.01 latent at L = 32 carries
+KL = 28 nats = 40 bits, so even spending *all* of itself on vortices it is
+short by a factor of **6.3**. (Pair correlations reduce the true requirement
+further, so 6.3× is an upper bound on the shortfall.)
+
+> **Correction, after external review.** An earlier version of this document
+> quoted 360 bits and a 9× shortfall. That counted 36 × log₂(1024), which
+> treats the vortices as distinguishable and labelled; they are not, and the
+> unordered count above is the right one.
+>
+> More importantly, that version applied the argument to all three models.
+> **It does not apply to the AE or to PCA.** KL/ln2 upper-bounds the
+> information the *stochastic* VAE code carries about its input; a
+> deterministic autoencoder with four continuous outputs has no such channel
+> limit, and neither does PCA. So the bit budget explains why the β-VAE cannot
+> carry the vortices, and explains nothing at all about why the AE and PCA
+> fail. For those, the causes are §2's orientation argument and §2b below.
 
 **So two things would have to change before this experiment could detect a
 β_KL effect on vortex physics: a much larger latent, and a representation that
 quotients out the O(2) symmetry.**
+
+## 2b. How much larger? The PCA capacity curve answers it directly
+
+PCA with k components can be evaluated for every k from a single fit, and at
+k = 2N it reconstructs exactly, so the curve is anchored at slope 1.0 by
+construction (`fig20`). That measures how many *linear* dimensions the
+vortices actually need, instead of extrapolating from two trained points:
+
+| k | 4 | 8 | 64 | 256 | 512 | 1024 | 2048 |
+|---|---|---|---|---|---|---|---|
+| slope, L=16 | 0.020 | 0.057 | 0.269 | 0.716 | **1.000** | — | — |
+| slope, L=32 | 0.015 | 0.024 | 0.119 | 0.312 | 0.471 | 0.726 | **1.000** |
+
+Reaching slope 0.5 takes k ≈ 150 of 512 at L = 16 and k ≈ 550 of 2048 at
+L = 32 — **about 25–30% of the full dimensionality in both cases**. A
+4-dimensional latent is 0.8% of that at L = 16 and 0.2% at L = 32.
+
+The vortex content is therefore genuinely high-dimensional: it is spread
+across a large fraction of the spectrum rather than concentrated in a few
+leading directions. No small bottleneck of any kind — linear or not — could
+hold it. This is the quantitative form of the answer, and it also predicts
+the neural sweep: if the autoencoders keep tracking PCA, latent_dim = 64
+should give slope ≈ 0.27 at L = 16 and ≈ 0.12 at L = 32.
+
+## 2c. The objective is indifferent to vortices, measured not inferred
+
+Take the test configurations, quench them to zero temperature to annihilate
+the defects, and ask what that deletion costs in the training loss's own
+units:
+
+| | ρ_v remaining | SSE per site |
+|---|---|---|
+| original | 0.0355 | 0 |
+| 1 relaxation step | 0.0130 | 0.198 |
+| 10 steps | 0.0048 | **0.252** |
+| 30 steps | 0.0031 | 0.319 |
+
+Removing 86% of the vortices costs **0.252** per site. The trained AE already
+incurs **0.446** and PCA **0.459**. **A vortex-free version of the true
+configuration scores better than what the models actually produce.** The
+objective is not trading vortices away reluctantly — it has larger errors to
+fix first and no incentive to represent them at all.
+
+Resolved by temperature (L = 32), the cost is not uniform:
+
+| | below T_BKT | near T_BKT | above T_BKT |
+|---|---|---|---|
+| ρ_v | 0.0015 | 0.0117 | 0.0694 |
+| SSE per site to remove | 0.139 | 0.214 | 0.360 |
+
+This matches what BKT theory predicts and corrects a loose statement in an
+earlier draft of this document, which described a vortex as "a single flipped
+plaquette". It is not. A *bound* pair below T_BKT is a local distortion and
+genuinely cheap to delete; a *free* vortex above T_BKT distorts the phase
+field logarithmically over the whole system and costs 2.6× more. Even so, the
+most expensive band still sits below the models' own reconstruction error.
 
 ## 3. What β_KL does control
 
@@ -217,7 +289,13 @@ reconstruction error likewise rises with L (0.236 → 0.446 for the AE).
    representation, or augment with random global rotations — so the code cannot
    spend itself on the orientation.
 3. **More seeds at β_KL ≥ 100**, where three are demonstrably not enough.
-4. **A vorticity-aware objective**, to test whether vortices are absent because
-   they are expensive to encode or merely because squared error does not reward
-   them. An MSE on spin vectors is nearly indifferent to a single flipped
-   plaquette, which is exactly what a vortex is.
+4. **A vorticity-aware objective.** §2c now shows the squared error is
+   indifferent to vortices by direct measurement, so this moves from
+   speculation to the obvious next design: add a term penalising the
+   difference in plaquette winding, and see whether the defects return at
+   fixed latent width.
+5. **A location-matched vortex metric** (`observables.match_vortices`,
+   implemented) rather than density alone. Slope and ratio compare vortex
+   *counts*; a reconstruction could have the right number in the wrong places
+   and still score 1.0. This does not matter at slopes of 0.01, but it becomes
+   the real question as soon as capacity brings the density back.
