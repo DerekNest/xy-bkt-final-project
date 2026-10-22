@@ -1086,6 +1086,121 @@ def figure_capacity_curve(config: dict, figure_dir: Path, sizes=(16, 32),
     return plotting.save(figure, figure_dir / "fig20_capacity_curve", config)
 
 
+def latent_dim_results(config: dict, size: int, latent_dims: list[int],
+                       beta_kl: float = 1.0, data_dir: Path | None = None,
+                       results_dir: Path | None = None,
+                       n_test: int = 3000, seed: int = 0) -> list[dict]:
+    """Vortex preservation against latent dimension, for the follow-up sweep.
+
+    Evaluated on a temperature-stratified random subsample of the test split --
+    never a leading slice, since the split is ordered by temperature and its
+    head is nearly vortex-free.
+
+    Time complexity: O(runs * n_test * N * C).  Space complexity: O(n_test * N).
+    """
+    import torch
+    from .train import run_directory
+
+    device = torch.device(hardware.detect_device(config["compute"]["device"]))
+    test_set = data_module.XYDataset(config, size, "test", data_dir)
+    rng = np.random.default_rng(seed)
+    pick = rng.choice(len(test_set), min(n_test, len(test_set)), replace=False)
+    theta = test_set.angles()[pick].astype(np.float64)
+    rho_original = ob.vortex_density(theta)
+
+    rows = []
+    for latent_dim in latent_dims:
+        for kind in ("pca", "ae", "vae"):
+            for run_seed in config["seeds"]["model"]:
+                if kind == "pca" and run_seed != config["seeds"]["model"][0]:
+                    continue
+                effective_beta = beta_kl if kind == "vae" else 0.0
+                directory = run_directory(config, size, kind, effective_beta,
+                                          run_seed, results_dir, latent_dim)
+                if not (directory / "history.json").exists():
+                    continue
+                model = load_trained(kind, size, effective_beta, run_seed, config,
+                                     device, results_dir, latent_dim)
+                _, reconstructed = encode_and_reconstruct(model, kind, theta, device)
+                rho_reconstructed = ob.vortex_density(reconstructed)
+                rows.append({
+                    "latent_dim": latent_dim, "kind": kind, "seed": run_seed,
+                    **vortex_preservation(rho_original, rho_reconstructed),
+                    **{f"match_{k}": v for k, v
+                       in ob.match_vortices(theta, reconstructed).items()},
+                })
+    return rows
+
+
+def figure_latent_dim_sweep(config: dict, figure_dir: Path, size: int = 16,
+                            latent_dims=(4, 8, 16, 32, 64),
+                            data_dir: Path | None = None,
+                            results_dir: Path | None = None):
+    """fig21: the follow-up result -- vortex preservation vs latent dimension,
+    with the PCA capacity curve as the predicted reference.
+
+    Time complexity: dominated by latent_dim_results.  Space: O(n_test * N).
+    """
+    import matplotlib.pyplot as plt
+    from . import plotting
+    plotting.apply_style(config)
+
+    rows = latent_dim_results(config, size, list(latent_dims), data_dir=data_dir,
+                              results_dir=results_dir)
+    curve = pca_capacity_curve(config, size, data_dir=data_dir)
+
+    figure, axes = plt.subplots(1, 2, figsize=(12, 4.6), constrained_layout=True)
+    styles = {"ae": ("crimson", "o", "AE"), "vae": ("#0072B2", "s", r"$\beta$-VAE ($\beta_{\rm KL}=1$)"),
+              "pca": ("#888888", "^", "PCA (matched $k$)")}
+    for kind, (colour, marker, label) in styles.items():
+        xs, means, spreads = [], [], []
+        for latent_dim in latent_dims:
+            values = [r["slope"] for r in rows
+                      if r["kind"] == kind and r["latent_dim"] == latent_dim]
+            if not values:
+                continue
+            xs.append(latent_dim)
+            means.append(np.mean(values))
+            spreads.append(np.std(values))
+        if xs:
+            axes[0].errorbar(xs, means, yerr=spreads, marker=marker, color=colour,
+                             label=label)
+
+    full = [(row["k"], row["slope"]) for row in curve["rows"]]
+    axes[0].plot([k for k, _ in full], [v for _, v in full], color="0.5",
+                 linestyle="--", linewidth=1.2,
+                 label=r"PCA, full curve to $k=2N$")
+    axes[0].set_xscale("log")
+    axes[0].set_xlabel("latent dimension")
+    axes[0].set_ylabel(r"vortex slope")
+    axes[0].set_title(f"(a) Trained models vs the linear bound, $L={size}$")
+    axes[0].legend(fontsize=8)
+
+    # Panel (b): the same, zoomed to the trained range, to show whether the
+    # autoencoders beat the linear baseline at matched width.
+    for kind, (colour, marker, label) in styles.items():
+        xs, means, spreads = [], [], []
+        for latent_dim in latent_dims:
+            values = [r["slope"] for r in rows
+                      if r["kind"] == kind and r["latent_dim"] == latent_dim]
+            if not values:
+                continue
+            xs.append(latent_dim)
+            means.append(np.mean(values))
+            spreads.append(np.std(values))
+        if xs:
+            axes[1].errorbar(xs, means, yerr=spreads, marker=marker, color=colour,
+                             label=label)
+    axes[1].set_xscale("log")
+    axes[1].set_xlabel("latent dimension")
+    axes[1].set_ylabel(r"vortex slope")
+    axes[1].set_title("(b) Trained range only")
+    axes[1].legend(fontsize=8)
+    figure.suptitle("Does more latent capacity bring the vortices back?")
+    path = plotting.save(figure, figure_dir / f"fig21_latent_dim_sweep_L{size:02d}", config)
+    return path, rows
+
+
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
