@@ -1,0 +1,206 @@
+{
+  "kind": "pca",
+  "size": 32,
+  "beta_kl": null,
+  "seed": 0,
+  "n_components": 4,
+  "wall_clock_seconds": 1.699779708054848,
+  "explained_variance_ratio": [
+    0.16918452084064484,
+    0.16796204447746277,
+    0.009033937938511372,
+    0.008887874893844128
+  ],
+  "cumulative_explained_variance": 0.3550684154033661,
+  "metrics": {
+    "train": {
+      "sse_raw": 660.3999633789062,
+      "sse_normalised": 939.9548950195312,
+      "explained_variance_ratio": [
+        0.16918452084064484,
+        0.16796204447746277,
+        0.009033937938511372,
+        0.008887874893844128
+      ]
+    },
+    "val": {
+      "sse_raw": 661.3583984375,
+      "sse_normalised": 942.0126953125,
+      "explained_variance_ratio": [
+        0.16918452084064484,
+        0.16796204447746277,
+        0.009033937938511372,
+        0.008887874893844128
+      ]
+    },
+    "test": {
+      "sse_raw": 660.5243530273438,
+      "sse_normalised": 940.1970825195312,
+      "explained_variance_ratio": [
+        0.16918452084064484,
+        0.16796204447746277,
+        0.009033937938511372,
+        0.008887874893844128
+      ]
+    }
+  },
+  "test": {
+    "reconstruction": 940.1970825195312,
+    "reconstruction_raw": 660.5243530273438,
+    "kl": 0.0,
+    "loss": 940.1970825195312
+  },
+  "metadata": {
+    "timestamp_utc": "2026-10-21T02:33:41Z",
+    "seed": 0,
+    "config_hash": "66525decfbc03b43",
+    "config": {
+      "project": {
+        "name": "xy_bkt",
+        "t_bkt_reference": 0.8929
+      },
+      "seeds": {
+        "mc_master": 20251020,
+        "split": 7,
+        "model": [
+          0,
+          1,
+          2
+        ]
+      },
+      "lattice": {
+        "sizes": [
+          8,
+          16,
+          24,
+          32
+        ],
+        "coupling_j": 1.0
+      },
+      "temperatures": {
+        "segments": [
+          {
+            "start": 0.5,
+            "stop": 0.78,
+            "num": 8
+          },
+          {
+            "start": 0.8,
+            "stop": 1.1,
+            "num": 16
+          },
+          {
+            "start": 1.15,
+            "stop": 1.5,
+            "num": 8
+          }
+        ],
+        "round_to": 6
+      },
+      "monte_carlo": {
+        "algorithm": "wolff",
+        "therm_updates": 4000,
+        "n_configs_target": 2000,
+        "autocorr": {
+          "pilot_updates": 20000,
+          "window_c": 5.0,
+          "tau_min": 1.0,
+          "tau_max": 500.0
+        },
+        "sample_spacing_tau": 2.0,
+        "store_dtype": "float32"
+      },
+      "observables": {
+        "vortex_round_tol": 0.25,
+        "helicity_average_directions": true
+      },
+      "dataset": {
+        "channels": 2,
+        "split_fractions": {
+          "train": 0.7,
+          "val": 0.15,
+          "test": 0.15
+        },
+        "stratify_by_temperature": true,
+        "split_mode": "blocked",
+        "split_gap": 0,
+        "processed_subdir": "processed"
+      },
+      "models": {
+        "latent_dim": 4,
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "kernel_size": 3,
+        "padding_mode": "circular",
+        "activation": "gelu",
+        "normalise_decoder_output": true,
+        "pca": {
+          "n_components": 4
+        },
+        "vae": {
+          "beta_kl_values": [
+            0.01,
+            0.1,
+            0.3,
+            1.0,
+            3.0,
+            10.0,
+            30.0,
+            100.0,
+            300.0
+          ],
+          "active_kl_threshold": 0.01
+        }
+      },
+      "training": {
+        "epochs": 50,
+        "batch_size": 256,
+        "optimiser": "adam",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0,
+        "grad_clip_norm": 5.0,
+        "early_stopping": false,
+        "num_workers": 0,
+        "log_every_epoch": true
+      },
+      "analysis": {
+        "mutual_info_neighbors": 3,
+        "mutual_info_seed": 0,
+        "correlation": "pearson",
+        "reconstruction_vortex_subset": 2000
+      },
+      "paths": {
+        "data": "data",
+        "results": "results",
+        "figures": "figures"
+      },
+      "figures": {
+        "dpi": 200,
+        "format": "png",
+        "figsize": [
+          6.0,
+          4.5
+        ],
+        "font_size": 11,
+        "error_bars": "seed_std"
+      },
+      "compute": {
+        "device": "auto",
+        "mc_processes": 8
+      }
+    },
+    "git_commit": "8981db6230937f86a5606c18a16c965363f0ea54",
+    "python": "3.12.13",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "mps",
+    "argv": [
+      "/Users/dereknester/Projects/4080_FinalProject/xy_bkt/src/train.py"
+    ],
+    "kind": "pca",
+    "size": 32
+  },
+  "skipped": false
+}

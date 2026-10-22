@@ -1,0 +1,1114 @@
+{
+  "kind": "vae",
+  "size": 24,
+  "beta_kl": 10.0,
+  "effective_beta_kl": 0.008680555555555556,
+  "seed": 0,
+  "run_seed": 1420099633,
+  "epochs": 50,
+  "n_parameters": 245706,
+  "n_train": 44800,
+  "wall_clock_seconds": 308.2189867909765,
+  "device": "mps",
+  "final": {
+    "epoch": 49,
+    "train_loss": 532.7169799804688,
+    "train_reconstruction": 485.4383544921875,
+    "train_kl": 4.7278876304626465,
+    "val_loss": 518.9429321289062,
+    "val_reconstruction": 471.5108337402344,
+    "val_kl": 4.743205547332764,
+    "val_kl_per_dim": [
+      1.620986819267273,
+      1.651025414466858,
+      0.7302578091621399,
+      0.7409358620643616
+    ],
+    "active_dims": 4,
+    "participation_ratio": 3.495787998894987,
+    "elapsed_seconds": 308.2189857909689
+  },
+  "best_epoch": 32,
+  "best_val_loss": 517.7667846679688,
+  "test": {
+    "loss": 518.5347290039062,
+    "reconstruction": 474.4241638183594,
+    "kl": 4.411055088043213,
+    "kl_per_dim": [
+      1.5500019788742065,
+      1.5832630395889282,
+      0.6795284748077393,
+      0.5982620716094971
+    ]
+  },
+  "test_at_final_epoch": {
+    "loss": 519.8699951171875,
+    "reconstruction": 472.2668151855469,
+    "kl": 4.760316848754883,
+    "kl_per_dim": [
+      1.622160792350769,
+      1.6485201120376587,
+      0.7382807731628418,
+      0.7513553500175476
+    ]
+  },
+  "test_active_dims": 4,
+  "test_participation_ratio": 3.3963581336259754,
+  "active_kl_threshold": 0.01,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 637.0051879882812,
+      "train_reconstruction": 600.7133178710938,
+      "train_kl": 3.629185914993286,
+      "val_loss": 534.8009643554688,
+      "val_reconstruction": 493.06707763671875,
+      "val_kl": 4.173395156860352,
+      "val_kl_per_dim": [
+        1.7022525072097778,
+        1.519307017326355,
+        0.4616081714630127,
+        0.49022701382637024
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.0775948384534986,
+      "elapsed_seconds": 6.164262124919333
+    },
+    {
+      "epoch": 1,
+      "train_loss": 549.4622802734375,
+      "train_reconstruction": 507.88665771484375,
+      "train_kl": 4.157583236694336,
+      "val_loss": 529.0266723632812,
+      "val_reconstruction": 489.76129150390625,
+      "val_kl": 3.926539659500122,
+      "val_kl_per_dim": [
+        1.4628082513809204,
+        1.3418738842010498,
+        0.5731348395347595,
+        0.548723042011261
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3736694089106725,
+      "elapsed_seconds": 12.325008999905549
+    },
+    {
+      "epoch": 2,
+      "train_loss": 546.5798950195312,
+      "train_reconstruction": 504.9705505371094,
+      "train_kl": 4.160952091217041,
+      "val_loss": 529.8968505859375,
+      "val_reconstruction": 488.3189697265625,
+      "val_kl": 4.157797336578369,
+      "val_kl_per_dim": [
+        1.4503356218338013,
+        1.5464180707931519,
+        0.5209549069404602,
+        0.6400892734527588
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3398985096420675,
+      "elapsed_seconds": 18.500660332967527
+    },
+    {
+      "epoch": 3,
+      "train_loss": 545.640869140625,
+      "train_reconstruction": 504.2168273925781,
+      "train_kl": 4.142397403717041,
+      "val_loss": 530.8297119140625,
+      "val_reconstruction": 488.1733703613281,
+      "val_kl": 4.2656354904174805,
+      "val_kl_per_dim": [
+        1.5297670364379883,
+        1.563193917274475,
+        0.6061651110649109,
+        0.5665093660354614
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3251477819397794,
+      "elapsed_seconds": 24.66027395799756
+    },
+    {
+      "epoch": 4,
+      "train_loss": 544.75830078125,
+      "train_reconstruction": 503.2774658203125,
+      "train_kl": 4.148101806640625,
+      "val_loss": 529.8792114257812,
+      "val_reconstruction": 488.4067687988281,
+      "val_kl": 4.147244453430176,
+      "val_kl_per_dim": [
+        1.487761378288269,
+        1.5514439344406128,
+        0.5640782713890076,
+        0.54395991563797
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.285827712918382,
+      "elapsed_seconds": 30.816970665939152
+    },
+    {
+      "epoch": 5,
+      "train_loss": 544.4718017578125,
+      "train_reconstruction": 502.6946105957031,
+      "train_kl": 4.1776909828186035,
+      "val_loss": 528.3181762695312,
+      "val_reconstruction": 486.971923828125,
+      "val_kl": 4.134625434875488,
+      "val_kl_per_dim": [
+        1.5315841436386108,
+        1.5183011293411255,
+        0.5250111222267151,
+        0.5597289204597473
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.262477626801499,
+      "elapsed_seconds": 36.978047582902946
+    },
+    {
+      "epoch": 6,
+      "train_loss": 543.8905029296875,
+      "train_reconstruction": 502.13250732421875,
+      "train_kl": 4.175799369812012,
+      "val_loss": 529.733154296875,
+      "val_reconstruction": 487.12969970703125,
+      "val_kl": 4.260356903076172,
+      "val_kl_per_dim": [
+        1.6366358995437622,
+        1.4790220260620117,
+        0.5882840752601624,
+        0.5564151406288147
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.287112380485944,
+      "elapsed_seconds": 43.13689841597807
+    },
+    {
+      "epoch": 7,
+      "train_loss": 543.5391235351562,
+      "train_reconstruction": 501.49298095703125,
+      "train_kl": 4.204604148864746,
+      "val_loss": 526.8612670898438,
+      "val_reconstruction": 486.49078369140625,
+      "val_kl": 4.037051677703857,
+      "val_kl_per_dim": [
+        1.4884083271026611,
+        1.4302459955215454,
+        0.5597149729728699,
+        0.5586819052696228
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.335356267757173,
+      "elapsed_seconds": 49.299022916005924
+    },
+    {
+      "epoch": 8,
+      "train_loss": 542.6932983398438,
+      "train_reconstruction": 501.04791259765625,
+      "train_kl": 4.1645331382751465,
+      "val_loss": 528.7306518554688,
+      "val_reconstruction": 487.0297546386719,
+      "val_kl": 4.170103549957275,
+      "val_kl_per_dim": [
+        1.5350110530853271,
+        1.5326077938079834,
+        0.5482165813446045,
+        0.5542687177658081
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.2731212564225705,
+      "elapsed_seconds": 55.56781624990981
+    },
+    {
+      "epoch": 9,
+      "train_loss": 542.2085571289062,
+      "train_reconstruction": 499.9602355957031,
+      "train_kl": 4.224856853485107,
+      "val_loss": 526.9963989257812,
+      "val_reconstruction": 485.3954772949219,
+      "val_kl": 4.160095691680908,
+      "val_kl_per_dim": [
+        1.510794758796692,
+        1.475836157798767,
+        0.5733018517494202,
+        0.6001631617546082
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3608154443865117,
+      "elapsed_seconds": 61.7635374579113
+    },
+    {
+      "epoch": 10,
+      "train_loss": 540.3265380859375,
+      "train_reconstruction": 497.33233642578125,
+      "train_kl": 4.299441337585449,
+      "val_loss": 525.3588256835938,
+      "val_reconstruction": 482.8371276855469,
+      "val_kl": 4.252171039581299,
+      "val_kl_per_dim": [
+        1.493626356124878,
+        1.6113831996917725,
+        0.5654842257499695,
+        0.5816773176193237
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.2960789811158633,
+      "elapsed_seconds": 67.93681574997026
+    },
+    {
+      "epoch": 11,
+      "train_loss": 539.4215087890625,
+      "train_reconstruction": 495.8970031738281,
+      "train_kl": 4.352433204650879,
+      "val_loss": 523.8450317382812,
+      "val_reconstruction": 479.93328857421875,
+      "val_kl": 4.391177654266357,
+      "val_kl_per_dim": [
+        1.578886866569519,
+        1.5855023860931396,
+        0.6039742827415466,
+        0.622813880443573
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.348003949322416,
+      "elapsed_seconds": 74.10831633291673
+    },
+    {
+      "epoch": 12,
+      "train_loss": 538.5997314453125,
+      "train_reconstruction": 494.4761962890625,
+      "train_kl": 4.412353038787842,
+      "val_loss": 522.5770874023438,
+      "val_reconstruction": 478.9100036621094,
+      "val_kl": 4.366699695587158,
+      "val_kl_per_dim": [
+        1.5674817562103271,
+        1.5267107486724854,
+        0.6306803226470947,
+        0.6418260931968689
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4065051196667215,
+      "elapsed_seconds": 80.27384820801672
+    },
+    {
+      "epoch": 13,
+      "train_loss": 537.780029296875,
+      "train_reconstruction": 493.36651611328125,
+      "train_kl": 4.441345691680908,
+      "val_loss": 521.2879638671875,
+      "val_reconstruction": 479.4122314453125,
+      "val_kl": 4.1875762939453125,
+      "val_kl_per_dim": [
+        1.4994536638259888,
+        1.529890537261963,
+        0.5973002314567566,
+        0.5609309673309326
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.333586077776656,
+      "elapsed_seconds": 86.43211279099341
+    },
+    {
+      "epoch": 14,
+      "train_loss": 537.5045776367188,
+      "train_reconstruction": 492.7596130371094,
+      "train_kl": 4.4745097160339355,
+      "val_loss": 521.5347900390625,
+      "val_reconstruction": 477.7685546875,
+      "val_kl": 4.376618385314941,
+      "val_kl_per_dim": [
+        1.5335407257080078,
+        1.5834473371505737,
+        0.6345182061195374,
+        0.6251118183135986
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3887696593222674,
+      "elapsed_seconds": 92.59024679090362
+    },
+    {
+      "epoch": 15,
+      "train_loss": 536.7601928710938,
+      "train_reconstruction": 491.8511047363281,
+      "train_kl": 4.490887641906738,
+      "val_loss": 522.78076171875,
+      "val_reconstruction": 477.65374755859375,
+      "val_kl": 4.512714862823486,
+      "val_kl_per_dim": [
+        1.6316415071487427,
+        1.5899145603179932,
+        0.6690887808799744,
+        0.6220698356628418
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.380165368192891,
+      "elapsed_seconds": 98.74938570801169
+    },
+    {
+      "epoch": 16,
+      "train_loss": 536.403076171875,
+      "train_reconstruction": 491.1289367675781,
+      "train_kl": 4.527421474456787,
+      "val_loss": 521.283935546875,
+      "val_reconstruction": 477.0405578613281,
+      "val_kl": 4.424330711364746,
+      "val_kl_per_dim": [
+        1.6668062210083008,
+        1.5418144464492798,
+        0.6481006145477295,
+        0.5676093697547913
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3190682978836024,
+      "elapsed_seconds": 104.91176737495698
+    },
+    {
+      "epoch": 17,
+      "train_loss": 536.1298828125,
+      "train_reconstruction": 490.83441162109375,
+      "train_kl": 4.529519557952881,
+      "val_loss": 519.4717407226562,
+      "val_reconstruction": 475.2870178222656,
+      "val_kl": 4.418464183807373,
+      "val_kl_per_dim": [
+        1.5849586725234985,
+        1.5575023889541626,
+        0.6452402472496033,
+        0.6307635307312012
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3940323657378055,
+      "elapsed_seconds": 111.06832629092969
+    },
+    {
+      "epoch": 18,
+      "train_loss": 535.90966796875,
+      "train_reconstruction": 490.1890563964844,
+      "train_kl": 4.572045803070068,
+      "val_loss": 520.86962890625,
+      "val_reconstruction": 476.1021423339844,
+      "val_kl": 4.476742267608643,
+      "val_kl_per_dim": [
+        1.5920889377593994,
+        1.5476832389831543,
+        0.678988516330719,
+        0.6579804420471191
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4411217879912095,
+      "elapsed_seconds": 117.24509720795322
+    },
+    {
+      "epoch": 19,
+      "train_loss": 535.7349243164062,
+      "train_reconstruction": 489.97210693359375,
+      "train_kl": 4.576292514801025,
+      "val_loss": 520.1249389648438,
+      "val_reconstruction": 475.050048828125,
+      "val_kl": 4.507494926452637,
+      "val_kl_per_dim": [
+        1.5918940305709839,
+        1.6441792249679565,
+        0.6586064696311951,
+        0.6128147840499878
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3600670356442235,
+      "elapsed_seconds": 123.41709733300377
+    },
+    {
+      "epoch": 20,
+      "train_loss": 535.3265380859375,
+      "train_reconstruction": 489.316162109375,
+      "train_kl": 4.601012229919434,
+      "val_loss": 521.2198486328125,
+      "val_reconstruction": 475.12359619140625,
+      "val_kl": 4.609633445739746,
+      "val_kl_per_dim": [
+        1.5972365140914917,
+        1.6354202032089233,
+        0.6822383403778076,
+        0.694737434387207
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.441715076542957,
+      "elapsed_seconds": 129.57821345794946
+    },
+    {
+      "epoch": 21,
+      "train_loss": 535.2122192382812,
+      "train_reconstruction": 489.2950134277344,
+      "train_kl": 4.5917181968688965,
+      "val_loss": 519.385009765625,
+      "val_reconstruction": 473.74114990234375,
+      "val_kl": 4.564371585845947,
+      "val_kl_per_dim": [
+        1.5804588794708252,
+        1.6408685445785522,
+        0.676946759223938,
+        0.6660977005958557
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.419674985995348,
+      "elapsed_seconds": 135.7433295409428
+    },
+    {
+      "epoch": 22,
+      "train_loss": 535.1925659179688,
+      "train_reconstruction": 489.0865478515625,
+      "train_kl": 4.6105852127075195,
+      "val_loss": 520.657470703125,
+      "val_reconstruction": 474.2896423339844,
+      "val_kl": 4.636800765991211,
+      "val_kl_per_dim": [
+        1.6047165393829346,
+        1.6517913341522217,
+        0.6972960829734802,
+        0.6829970479011536
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.436558590140731,
+      "elapsed_seconds": 141.90547145798337
+    },
+    {
+      "epoch": 23,
+      "train_loss": 534.7374877929688,
+      "train_reconstruction": 488.7422180175781,
+      "train_kl": 4.599514007568359,
+      "val_loss": 518.939697265625,
+      "val_reconstruction": 474.76849365234375,
+      "val_kl": 4.417119979858398,
+      "val_kl_per_dim": [
+        1.5862971544265747,
+        1.5886090993881226,
+        0.6536065936088562,
+        0.5886068940162659
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.356042342963256,
+      "elapsed_seconds": 148.06307158293203
+    },
+    {
+      "epoch": 24,
+      "train_loss": 534.8170166015625,
+      "train_reconstruction": 488.6607971191406,
+      "train_kl": 4.615597248077393,
+      "val_loss": 520.5993041992188,
+      "val_reconstruction": 475.3278503417969,
+      "val_kl": 4.5271382331848145,
+      "val_kl_per_dim": [
+        1.6332018375396729,
+        1.591363787651062,
+        0.65776127576828,
+        0.6448112726211548
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3885978679191955,
+      "elapsed_seconds": 154.22312733298168
+    },
+    {
+      "epoch": 25,
+      "train_loss": 534.4724731445312,
+      "train_reconstruction": 488.3690490722656,
+      "train_kl": 4.610330104827881,
+      "val_loss": 520.0423583984375,
+      "val_reconstruction": 474.6089172363281,
+      "val_kl": 4.543346405029297,
+      "val_kl_per_dim": [
+        1.599776268005371,
+        1.6291427612304688,
+        0.668016254901886,
+        0.6464104652404785
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.396470621909959,
+      "elapsed_seconds": 160.38140549999662
+    },
+    {
+      "epoch": 26,
+      "train_loss": 534.4561157226562,
+      "train_reconstruction": 488.2642517089844,
+      "train_kl": 4.6191582679748535,
+      "val_loss": 520.9136352539062,
+      "val_reconstruction": 473.69671630859375,
+      "val_kl": 4.721693515777588,
+      "val_kl_per_dim": [
+        1.6443663835525513,
+        1.690298318862915,
+        0.7170495986938477,
+        0.6699796915054321
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4172460946578807,
+      "elapsed_seconds": 166.54020362498704
+    },
+    {
+      "epoch": 27,
+      "train_loss": 534.298095703125,
+      "train_reconstruction": 487.7949523925781,
+      "train_kl": 4.650303363800049,
+      "val_loss": 520.42138671875,
+      "val_reconstruction": 473.5299072265625,
+      "val_kl": 4.689159870147705,
+      "val_kl_per_dim": [
+        1.70383882522583,
+        1.6022409200668335,
+        0.7311798334121704,
+        0.6518993377685547
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4197139249608437,
+      "elapsed_seconds": 172.6963982079178
+    },
+    {
+      "epoch": 28,
+      "train_loss": 534.2653198242188,
+      "train_reconstruction": 487.75946044921875,
+      "train_kl": 4.650566101074219,
+      "val_loss": 520.5119018554688,
+      "val_reconstruction": 473.23907470703125,
+      "val_kl": 4.727288722991943,
+      "val_kl_per_dim": [
+        1.622459888458252,
+        1.7213647365570068,
+        0.6788644194602966,
+        0.7045990228652954
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.410341970387232,
+      "elapsed_seconds": 178.85958533291705
+    },
+    {
+      "epoch": 29,
+      "train_loss": 534.086669921875,
+      "train_reconstruction": 487.6444091796875,
+      "train_kl": 4.644230842590332,
+      "val_loss": 519.77294921875,
+      "val_reconstruction": 472.5390625,
+      "val_kl": 4.723395824432373,
+      "val_kl_per_dim": [
+        1.6078391075134277,
+        1.6821929216384888,
+        0.7171943783760071,
+        0.7161689400672913
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.463182507686355,
+      "elapsed_seconds": 185.02975145797245
+    },
+    {
+      "epoch": 30,
+      "train_loss": 533.764404296875,
+      "train_reconstruction": 487.3421936035156,
+      "train_kl": 4.642233371734619,
+      "val_loss": 519.72998046875,
+      "val_reconstruction": 473.41473388671875,
+      "val_kl": 4.631521224975586,
+      "val_kl_per_dim": [
+        1.6297683715820312,
+        1.658453345298767,
+        0.6539087891578674,
+        0.6893906593322754
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3998090117795208,
+      "elapsed_seconds": 191.18696116597857
+    },
+    {
+      "epoch": 31,
+      "train_loss": 533.9050903320312,
+      "train_reconstruction": 487.2906188964844,
+      "train_kl": 4.661458969116211,
+      "val_loss": 518.1099243164062,
+      "val_reconstruction": 472.40380859375,
+      "val_kl": 4.570610523223877,
+      "val_kl_per_dim": [
+        1.5787031650543213,
+        1.659844994544983,
+        0.6817116737365723,
+        0.65035080909729
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4050892613954624,
+      "elapsed_seconds": 197.35784554097336
+    },
+    {
+      "epoch": 32,
+      "train_loss": 533.68212890625,
+      "train_reconstruction": 487.17535400390625,
+      "train_kl": 4.650681018829346,
+      "val_loss": 517.7667846679688,
+      "val_reconstruction": 473.7721862792969,
+      "val_kl": 4.399460792541504,
+      "val_kl_per_dim": [
+        1.5497570037841797,
+        1.5853899717330933,
+        0.6755054593086243,
+        0.5888082981109619
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.3848444626697973,
+      "elapsed_seconds": 203.5143662499031
+    },
+    {
+      "epoch": 33,
+      "train_loss": 533.788330078125,
+      "train_reconstruction": 487.0997619628906,
+      "train_kl": 4.6688690185546875,
+      "val_loss": 520.677978515625,
+      "val_reconstruction": 472.65203857421875,
+      "val_kl": 4.802600383758545,
+      "val_kl_per_dim": [
+        1.6453492641448975,
+        1.726202130317688,
+        0.7032859325408936,
+        0.7277642488479614
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4367895813224223,
+      "elapsed_seconds": 209.66901366598904
+    },
+    {
+      "epoch": 34,
+      "train_loss": 533.4641723632812,
+      "train_reconstruction": 486.7247619628906,
+      "train_kl": 4.673964023590088,
+      "val_loss": 520.0997314453125,
+      "val_reconstruction": 474.6070861816406,
+      "val_kl": 4.5492658615112305,
+      "val_kl_per_dim": [
+        1.5725423097610474,
+        1.598135232925415,
+        0.694822371006012,
+        0.6837661862373352
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.462437934723387,
+      "elapsed_seconds": 215.83363504090812
+    },
+    {
+      "epoch": 35,
+      "train_loss": 533.6878662109375,
+      "train_reconstruction": 486.93304443359375,
+      "train_kl": 4.675477027893066,
+      "val_loss": 519.7578125,
+      "val_reconstruction": 473.1172790527344,
+      "val_kl": 4.6640448570251465,
+      "val_kl_per_dim": [
+        1.6679493188858032,
+        1.6508427858352661,
+        0.6994072198867798,
+        0.6458454132080078
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.391735266033857,
+      "elapsed_seconds": 221.98858416592702
+    },
+    {
+      "epoch": 36,
+      "train_loss": 533.2677001953125,
+      "train_reconstruction": 486.51708984375,
+      "train_kl": 4.675059795379639,
+      "val_loss": 518.67919921875,
+      "val_reconstruction": 472.9124450683594,
+      "val_kl": 4.576697826385498,
+      "val_kl_per_dim": [
+        1.6094145774841309,
+        1.590663194656372,
+        0.6838892102241516,
+        0.6927311420440674
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4519028512729597,
+      "elapsed_seconds": 228.1448137909174
+    },
+    {
+      "epoch": 37,
+      "train_loss": 533.5030517578125,
+      "train_reconstruction": 486.6790771484375,
+      "train_kl": 4.682415008544922,
+      "val_loss": 519.2059936523438,
+      "val_reconstruction": 472.0522766113281,
+      "val_kl": 4.715364933013916,
+      "val_kl_per_dim": [
+        1.6298236846923828,
+        1.6471946239471436,
+        0.7115893363952637,
+        0.7267584204673767
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4719372795578654,
+      "elapsed_seconds": 234.30204249999952
+    },
+    {
+      "epoch": 38,
+      "train_loss": 533.3947143554688,
+      "train_reconstruction": 486.3153076171875,
+      "train_kl": 4.7079315185546875,
+      "val_loss": 519.8306884765625,
+      "val_reconstruction": 472.9046936035156,
+      "val_kl": 4.692590713500977,
+      "val_kl_per_dim": [
+        1.6071621179580688,
+        1.7006086111068726,
+        0.6550479531288147,
+        0.7297719717025757
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.421073728553078,
+      "elapsed_seconds": 240.46460191591177
+    },
+    {
+      "epoch": 39,
+      "train_loss": 533.1464233398438,
+      "train_reconstruction": 486.35302734375,
+      "train_kl": 4.679323196411133,
+      "val_loss": 519.5946655273438,
+      "val_reconstruction": 472.5123291015625,
+      "val_kl": 4.708230972290039,
+      "val_kl_per_dim": [
+        1.6758780479431152,
+        1.661812663078308,
+        0.6922279596328735,
+        0.6783127784729004
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.405411164737838,
+      "elapsed_seconds": 246.62370424997061
+    },
+    {
+      "epoch": 40,
+      "train_loss": 533.0137329101562,
+      "train_reconstruction": 486.22955322265625,
+      "train_kl": 4.678431034088135,
+      "val_loss": 519.4127197265625,
+      "val_reconstruction": 472.0615234375,
+      "val_kl": 4.7351226806640625,
+      "val_kl_per_dim": [
+        1.6650470495224,
+        1.6260080337524414,
+        0.7180225849151611,
+        0.7260449528694153
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.471350120026602,
+      "elapsed_seconds": 252.78144924994558
+    },
+    {
+      "epoch": 41,
+      "train_loss": 533.0681762695312,
+      "train_reconstruction": 486.3125915527344,
+      "train_kl": 4.675544738769531,
+      "val_loss": 518.7537231445312,
+      "val_reconstruction": 472.3336486816406,
+      "val_kl": 4.6420159339904785,
+      "val_kl_per_dim": [
+        1.588866114616394,
+        1.6297578811645508,
+        0.6901409029960632,
+        0.7332502603530884
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4785870579729754,
+      "elapsed_seconds": 258.95047645794693
+    },
+    {
+      "epoch": 42,
+      "train_loss": 532.9962158203125,
+      "train_reconstruction": 485.9804992675781,
+      "train_kl": 4.701576232910156,
+      "val_loss": 520.0892944335938,
+      "val_reconstruction": 473.2678527832031,
+      "val_kl": 4.682137489318848,
+      "val_kl_per_dim": [
+        1.6259543895721436,
+        1.6794273853302002,
+        0.667407214641571,
+        0.7093483209609985
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4185333476216595,
+      "elapsed_seconds": 265.11044383293483
+    },
+    {
+      "epoch": 43,
+      "train_loss": 532.8845825195312,
+      "train_reconstruction": 485.80322265625,
+      "train_kl": 4.708163261413574,
+      "val_loss": 521.7334594726562,
+      "val_reconstruction": 474.2334289550781,
+      "val_kl": 4.750004291534424,
+      "val_kl_per_dim": [
+        1.6867769956588745,
+        1.6707407236099243,
+        0.7280643582344055,
+        0.664422333240509
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.414363177852864,
+      "elapsed_seconds": 271.26717108290177
+    },
+    {
+      "epoch": 44,
+      "train_loss": 532.91796875,
+      "train_reconstruction": 485.8079833984375,
+      "train_kl": 4.710992336273193,
+      "val_loss": 519.5745849609375,
+      "val_reconstruction": 471.626708984375,
+      "val_kl": 4.794783592224121,
+      "val_kl_per_dim": [
+        1.6957471370697021,
+        1.6572414636611938,
+        0.7091322541236877,
+        0.732663094997406
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4510788347807675,
+      "elapsed_seconds": 277.42556349991355
+    },
+    {
+      "epoch": 45,
+      "train_loss": 532.8387451171875,
+      "train_reconstruction": 485.84588623046875,
+      "train_kl": 4.699270248413086,
+      "val_loss": 518.922119140625,
+      "val_reconstruction": 471.01702880859375,
+      "val_kl": 4.790515422821045,
+      "val_kl_per_dim": [
+        1.63752019405365,
+        1.6864142417907715,
+        0.749499499797821,
+        0.7170817852020264
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.476378841558331,
+      "elapsed_seconds": 283.5834515829338
+    },
+    {
+      "epoch": 46,
+      "train_loss": 532.6050415039062,
+      "train_reconstruction": 485.55169677734375,
+      "train_kl": 4.705307960510254,
+      "val_loss": 519.477294921875,
+      "val_reconstruction": 472.9942321777344,
+      "val_kl": 4.648303508758545,
+      "val_kl_per_dim": [
+        1.6329792737960815,
+        1.617380976676941,
+        0.7028945088386536,
+        0.6950482130050659
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.451720840947616,
+      "elapsed_seconds": 289.7429754999466
+    },
+    {
+      "epoch": 47,
+      "train_loss": 532.520263671875,
+      "train_reconstruction": 485.4231262207031,
+      "train_kl": 4.709706783294678,
+      "val_loss": 519.1568603515625,
+      "val_reconstruction": 472.41058349609375,
+      "val_kl": 4.674627780914307,
+      "val_kl_per_dim": [
+        1.5833545923233032,
+        1.689838171005249,
+        0.6930589079856873,
+        0.7083756923675537
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.4441612663692562,
+      "elapsed_seconds": 295.89901900000405
+    },
+    {
+      "epoch": 48,
+      "train_loss": 532.7159423828125,
+      "train_reconstruction": 485.48516845703125,
+      "train_kl": 4.723087310791016,
+      "val_loss": 519.7339477539062,
+      "val_reconstruction": 472.8620910644531,
+      "val_kl": 4.687191963195801,
+      "val_kl_per_dim": [
+        1.6221225261688232,
+        1.658653974533081,
+        0.7129074931144714,
+        0.6935083270072937
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.448074779571982,
+      "elapsed_seconds": 302.0599528750172
+    },
+    {
+      "epoch": 49,
+      "train_loss": 532.7169799804688,
+      "train_reconstruction": 485.4383544921875,
+      "train_kl": 4.7278876304626465,
+      "val_loss": 518.9429321289062,
+      "val_reconstruction": 471.5108337402344,
+      "val_kl": 4.743205547332764,
+      "val_kl_per_dim": [
+        1.620986819267273,
+        1.651025414466858,
+        0.7302578091621399,
+        0.7409358620643616
+      ],
+      "active_dims": 4,
+      "participation_ratio": 3.495787998894987,
+      "elapsed_seconds": 308.2189857909689
+    }
+  ],
+  "metadata": {
+    "timestamp_utc": "2026-10-21T01:36:54Z",
+    "seed": 0,
+    "config_hash": "66525decfbc03b43",
+    "config": {
+      "project": {
+        "name": "xy_bkt",
+        "t_bkt_reference": 0.8929
+      },
+      "seeds": {
+        "mc_master": 20251020,
+        "split": 7,
+        "model": [
+          0,
+          1,
+          2
+        ]
+      },
+      "lattice": {
+        "sizes": [
+          8,
+          16,
+          24,
+          32
+        ],
+        "coupling_j": 1.0
+      },
+      "temperatures": {
+        "segments": [
+          {
+            "start": 0.5,
+            "stop": 0.78,
+            "num": 8
+          },
+          {
+            "start": 0.8,
+            "stop": 1.1,
+            "num": 16
+          },
+          {
+            "start": 1.15,
+            "stop": 1.5,
+            "num": 8
+          }
+        ],
+        "round_to": 6
+      },
+      "monte_carlo": {
+        "algorithm": "wolff",
+        "therm_updates": 4000,
+        "n_configs_target": 2000,
+        "autocorr": {
+          "pilot_updates": 20000,
+          "window_c": 5.0,
+          "tau_min": 1.0,
+          "tau_max": 500.0
+        },
+        "sample_spacing_tau": 2.0,
+        "store_dtype": "float32"
+      },
+      "observables": {
+        "vortex_round_tol": 0.25,
+        "helicity_average_directions": true
+      },
+      "dataset": {
+        "channels": 2,
+        "split_fractions": {
+          "train": 0.7,
+          "val": 0.15,
+          "test": 0.15
+        },
+        "stratify_by_temperature": true,
+        "split_mode": "blocked",
+        "split_gap": 0,
+        "processed_subdir": "processed"
+      },
+      "models": {
+        "latent_dim": 4,
+        "conv_channels": [
+          32,
+          64,
+          128
+        ],
+        "kernel_size": 3,
+        "padding_mode": "circular",
+        "activation": "gelu",
+        "normalise_decoder_output": true,
+        "pca": {
+          "n_components": 4
+        },
+        "vae": {
+          "beta_kl_values": [
+            0.01,
+            0.1,
+            0.3,
+            1.0,
+            3.0,
+            10.0,
+            30.0,
+            100.0,
+            300.0
+          ],
+          "active_kl_threshold": 0.01
+        }
+      },
+      "training": {
+        "epochs": 50,
+        "batch_size": 256,
+        "optimiser": "adam",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0,
+        "grad_clip_norm": 5.0,
+        "early_stopping": false,
+        "num_workers": 0,
+        "log_every_epoch": true
+      },
+      "analysis": {
+        "mutual_info_neighbors": 3,
+        "mutual_info_seed": 0,
+        "correlation": "pearson",
+        "reconstruction_vortex_subset": 2000
+      },
+      "paths": {
+        "data": "data",
+        "results": "results",
+        "figures": "figures"
+      },
+      "figures": {
+        "dpi": 200,
+        "format": "png",
+        "figsize": [
+          6.0,
+          4.5
+        ],
+        "font_size": 11,
+        "error_bars": "seed_std"
+      },
+      "compute": {
+        "device": "auto",
+        "mc_processes": 8
+      }
+    },
+    "git_commit": "8981db6230937f86a5606c18a16c965363f0ea54",
+    "python": "3.12.13",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "mps",
+    "argv": [
+      "/Users/dereknester/Projects/4080_FinalProject/xy_bkt/src/train.py"
+    ],
+    "kind": "vae",
+    "size": 24,
+    "beta_kl": 10.0
+  },
+  "skipped": false
+}

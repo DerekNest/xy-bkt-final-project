@@ -1,8 +1,12 @@
-# Monte Carlo datasets and raw run output are large and regenerable from
-# config.yaml + seed, so they are never committed.
+# Monte Carlo datasets are large (903 MB) and regenerate deterministically
+# from config.yaml + seed in about 30 seconds, so they are not committed.
 data/
-results/*
-!results/.gitkeep
+
+# results/ IS committed (327 MB, largest file 4.4 MB).  The original plan
+# kept it ignored, but the trained checkpoints represent ~10 hours of GPU
+# time across 180 runs, which is expensive to recompute and is the evidence
+# behind every figure.  Committed so the repository alone can reproduce the
+# Stage 5 analysis without retraining.
 
 # Final figures ARE committed (they are the deliverable); scratch plots are not.
 figures/scratch/

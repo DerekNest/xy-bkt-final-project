@@ -1,0 +1,49 @@
+{
+  "sizes": [
+    {
+      "size": 8,
+      "counts": {
+        "train": 44800,
+        "val": 9600,
+        "test": 9600
+      },
+      "n_total": 64000,
+      "megabytes": 15.6251220703125
+    },
+    {
+      "size": 16,
+      "counts": {
+        "train": 44800,
+        "val": 9600,
+        "test": 9600
+      },
+      "n_total": 64000,
+      "megabytes": 62.5001220703125
+    },
+    {
+      "size": 24,
+      "counts": {
+        "train": 44800,
+        "val": 9600,
+        "test": 9600
+      },
+      "n_total": 64000,
+      "megabytes": 140.6251220703125
+    },
+    {
+      "size": 32,
+      "counts": {
+        "train": 44800,
+        "val": 9600,
+        "test": 9600
+      },
+      "n_total": 64000,
+      "megabytes": 250.0001220703125
+    }
+  ],
+  "totals": {
+    "train": 179200,
+    "val": 38400,
+    "test": 38400
+  }
+}
