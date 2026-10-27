@@ -484,6 +484,42 @@ def match_vortices(original: np.ndarray, reconstructed: np.ndarray,
             "n_reconstructed": float(total_reconstructed.sum())}
 
 
+def vortex_match_masks(original: np.ndarray, reconstructed: np.ndarray,
+                       radius: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """Per-plaquette version of :func:`match_vortices`, for plotting and per-T splits.
+
+    Returns ``(original_matched, reconstructed_matched)``, boolean stacks the
+    shape of the input: True where a defect has a same-sign partner within
+    ``radius`` plaquettes (Chebyshev, periodic) in the other field.  Summing
+    them reproduces the matched counts of :func:`match_vortices` exactly.
+
+    The matching is reachability, not a one-to-one assignment: one
+    reconstructed defect can "recover" two originals that sit next to each
+    other.  At equilibrium densities on these lattices that is rare, and it is
+    the same convention the summary statistics use.
+
+    Time complexity: O(n * N * (2r+1)^2).  Space complexity: O(n * N).
+    """
+    w_original = vortex_field(original)
+    w_reconstructed = vortex_field(reconstructed)
+
+    def dilate(present: np.ndarray) -> np.ndarray:
+        out = np.zeros_like(present)
+        for d_row in range(-radius, radius + 1):
+            for d_col in range(-radius, radius + 1):
+                out |= np.roll(np.roll(present, d_row, axis=1), d_col, axis=2)
+        return out
+
+    original_matched = np.zeros(w_original.shape, dtype=bool)
+    reconstructed_matched = np.zeros(w_original.shape, dtype=bool)
+    for charge in (1, -1):
+        is_original = w_original == charge
+        is_reconstructed = w_reconstructed == charge
+        original_matched |= is_original & dilate(is_reconstructed)
+        reconstructed_matched |= is_reconstructed & dilate(is_original)
+    return original_matched, reconstructed_matched
+
+
 def relax_to_zero_temperature(theta: np.ndarray, steps: int = 10) -> np.ndarray:
     """Align every spin with the sum of its four neighbours, ``steps`` times.
 

@@ -335,3 +335,78 @@ MI of every latent_dim 4 code with ρ_v is at most about 0.03 nats. **The
 §3 claim that the neural codes "retain 0.03–0.06 nats" within T was also
 inflated by the same artefact.** The real values are 0.000–0.009 at
 β_KL ≤ 10, and Part F must correct both.
+
+---
+
+## Part D — Location-matched vortex metric
+
+### The question in plain language
+
+At latent_dim 32–64, reconstructions have vortices again: the density slope
+climbs to 0.15–0.34. The density slope only counts them. It can't tell a
+decoder that puts vortices where the original had them from one that scatters
+the right number at random. Part D pairs them up. A reconstructed vortex counts
+as a match if the original has a vortex of the same sign within one plaquette.
+
+### Method
+
+* Part A found every reconstruction is decoded from μ, so no slope needed
+  redoing.
+* `observables.match_vortices`: a same-sign defect within Chebyshev distance 1,
+  with periodic wrapping. Run on the **full L = 16 test split
+  (n = 9600, 83 820 original defects)** for AE and β-VAE (β_KL = 1) at
+  latent_dim 32 and 64, three seeds each, with PCA added as a reference.
+  `src/vortex_match.py`, `results/stage6/vortex_match{.json,_tables.md}`.
+* **Chance level.** Above T_BKT, defects are dense enough that a 3×3
+  neighbourhood often holds a same-sign defect by accident. Each reconstruction
+  is therefore also scored against the original of a *different* configuration
+  at the same temperature. That keeps both densities and destroys only the
+  spatial correspondence.
+* **One-to-one bound.** The matching is reachability: one reconstructed defect
+  can "recover" two adjacent originals. A strict one-to-one pairing can use
+  each defect only once, so its recall is at most min(matched originals,
+  matched reconstructions) / originals. That bound is reported next to the
+  reachability recall.
+
+### Results (all temperatures, seed mean ± s.d.)
+
+| latent_dim | model | density slope | precision | recall | recall, 1-to-1 bound | F1 | chance precision | chance recall |
+|---|---|---|---|---|---|---|---|---|
+| 32 | PCA | 0.160 | 0.844 | 0.152 | 0.123 | 0.258 | 0.371 | 0.063 |
+| 32 | AE | 0.184 ± 0.006 | 0.857 ± 0.002 | 0.181 ± 0.007 | 0.149 | 0.299 ± 0.010 | 0.360 | 0.073 |
+| 32 | β-VAE | 0.152 ± 0.001 | 0.867 ± 0.003 | 0.146 ± 0.001 | 0.119 | 0.250 ± 0.001 | 0.379 | 0.061 |
+| 64 | PCA | 0.265 | 0.948 | 0.289 | 0.233 | 0.443 | 0.364 | 0.104 |
+| 64 | AE | 0.337 ± 0.007 | 0.915 ± 0.003 | 0.369 ± 0.007 | 0.309 | 0.526 ± 0.006 | 0.342 | 0.132 |
+| 64 | β-VAE | 0.200 ± 0.006 | 0.939 ± 0.004 | 0.208 ± 0.007 | 0.168 | 0.341 ± 0.009 | 0.377 | 0.079 |
+
+**The vortices that come back are in the right places.**
+* Precision is 0.84–0.95, against a chance level of 0.34–0.38. When a
+  decoder draws a vortex, roughly nine times in ten there is a real
+  same-sign vortex within one plaquette of it.
+* What the decoders lose is *recall*: they reproduce 12–31% of the original
+  defects (one-to-one bound), and the rest are simply not drawn.
+* Spurious defects are rare. This is a decoder that omits, not one that
+  invents.
+* Recall tracks the density slope closely. The slope's shortfall is almost
+  entirely missing vortices, not misplaced ones.
+
+**β_KL costs recall, not precision.** At latent_dim 64 the β-VAE's precision
+(0.939) is as high as the AE's (0.915). Its recall is little more than half
+(0.208 vs 0.369, or 0.168 vs 0.309 one-to-one). The KL penalty makes the
+decoder drop more vortices, but the ones it keeps are just as correctly
+placed.
+
+**Below T_BKT** there are only 2228 original defects in the whole test split.
+Only the AE at latent_dim 64 recovers a
+meaningful share (recall 0.18, precision 0.83, chance 0.03). Every other model
+recovers ≤ 4.5%. The β-VAE at latent_dim 64 draws 23 defects in total below
+T_BKT. The density-slope column is the all-temperature slope, repeated in the
+per-regime tables of `vortex_match_tables.md` for reference.
+
+**Figure.** `figures/stage6/fig24_matched_vortices_L16_ld64.png` shows one
+test configuration at T = 1.10. It was picked by a fixed rule: the median
+defect count in that temperature bin, chosen before any reconstruction was
+looked at. The original has 10 defects. The AE draws 6, all matched, and
+recovers 8 of the 10 by reachability, which illustrates the two-for-one
+effect the one-to-one bound corrects. The β-VAE draws 2, both matched.
+Neither draws a spurious defect.

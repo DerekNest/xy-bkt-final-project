@@ -380,3 +380,14 @@ reasons are recorded in the test docstrings. The 4-D Gaussian test was moved
 from MI ≈ 0.58 to ≈ 0.3 nats, the range the latents actually show, because
 k = 10 underestimates by about 0.06 at the higher value. The artefact test
 threshold went from 0.1 to 0.05 because the observed artefact was 0.077.
+
+**Part D (location-matched vortices).** The AI ran the existing
+`match_vortices` as specified and added a per-plaquette mask helper for the
+figure. It also added two controls the brief did not ask for. (1) A shuffled
+same-temperature chance baseline: at high T, a random original already
+"matches" about 35% of reconstructed defects. (2) A one-to-one recall bound,
+added after the AI noticed in the figure that 6 reconstructed defects
+"recovered" 8 originals. The first version of that bound ignored the
+matched-originals side and was corrected to the minimum of the two before
+reporting. The figure example was picked by a fixed rule (median defect count
+in the T = 1.10 bin) chosen before any reconstruction was viewed.
