@@ -391,3 +391,13 @@ added after the AI noticed in the figure that 6 reconstructed defects
 matched-originals side and was corrected to the minimum of the two before
 reporting. The figure example was picked by a fixed rule (median defect count
 in the T = 1.10 bin) chosen before any reconstruction was viewed.
+
+**Part E (T_BKT systematics).** Derek specified the fit forms, dropping L = 8,
+and the bootstrap. The AI implemented them and added a second interpolation
+method (local quadratic) as a third choice dimension, following the gap found
+in the Part A audit. The AI wrote the rule for combining stat and sys into
+`combine()` and its test before the run: Stage 1 choice as the centre, sys as
+half the range over variants with ≥ 1 dof. The AI also reported the
+sensitivity the rule hides: excluding the poorly constrained form B gives 2.3σ
+instead of 1.2σ. The figure's y-range was clipped after the first render
+because the zero-dof curve dominated the scale. No numbers changed.

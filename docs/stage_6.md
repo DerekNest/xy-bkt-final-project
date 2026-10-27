@@ -410,3 +410,88 @@ looked at. The original has 10 defects. The AE draws 6, all matched, and
 recovers 8 of the 10 by reachability, which illustrates the two-for-one
 effect the one-to-one bound corrects. The β-VAE draws 2, both matched.
 Neither draws a spurious defect.
+
+---
+
+## Part E — Systematic error on T_BKT
+
+### The question in plain language
+
+Stage 1 estimated T_BKT by finding, for each lattice size, the temperature
+T*(L) where the helicity modulus crosses 2T/π. It then extrapolated those four
+points to infinite size. The quoted ±0.0023 covered only Monte Carlo noise. It
+did not cover the choices made along the way: which curve to extrapolate with,
+whether the smallest lattice belongs in the fit, and how T*(L) is read off a
+temperature grid with 0.02 spacing. Part E makes each of those choices both
+ways and measures how far the answer moves.
+
+### Method
+
+* `src/tbkt_systematics.py`. **2 × 2 × 2 = 8 variants**:
+  * fit form A, T_BKT + a/(ln L)², or form B, T_BKT + a/(ln L + c)² with c
+    free;
+  * all four sizes, or L = 8 dropped;
+  * linear interpolation between grid points (as in Stage 1), or a local
+    quadratic through the four grid points around the crossing.
+* **Statistical errors by block bootstrap of the per-chain data.** Each of the
+  128 chains is cut into the 20 blocks the Stage 1 jackknife used. Blocks are
+  resampled independently per chain, and Υ(T), T*(L) and every fit are
+  recomputed in each of 2000 draws. Υ is linear in four block means, so this
+  is exact and fast (24 s).
+* **Rule for the combined result, written into `combine()` before the run:**
+  * the central value and stat error come from the Stage 1 choice (A, all
+    sizes, linear interpolation);
+  * sys is half the full range of central values over every variant with
+    ≥ 1 degree of freedom;
+  * form B with L = 8 dropped has three points and three parameters, so it
+    has 0 dof. It is an exact interpolation with no quality measure, so it is
+    reported but does not set sys.
+
+### Results
+
+| variant | T_BKT | stat | χ²/dof | note |
+|---|---|---|---|---|
+| A, all L, linear (Stage 1) | 0.9001 | 0.0023 | 0.13 / 2 | |
+| A, all L, quadratic | 0.9002 | 0.0024 | 1.28 / 2 | |
+| A, no L=8, linear | 0.8985 | 0.0055 | 0.02 / 1 | |
+| A, no L=8, quadratic | 0.8959 | 0.0062 | 0.70 / 1 | |
+| B, all L, linear | 0.8956 | 0.0762 | 0.04 / 1 | c = 0.31 |
+| B, all L, quadratic | 0.8892 | 0.0867 | 0.90 / 1 | c = 0.73 |
+| B, no L=8, linear | 0.9051 | 0.2307 | 0 dof | c on its bound in 62% of draws |
+| B, no L=8, quadratic | 0.9130 | 0.1763 | 0 dof | c on its bound (central fit and 71% of draws) |
+
+**T_BKT = 0.9001 ± 0.0023 (stat) ± 0.0055 (sys).** This is +0.0072 from
+Hasenbusch's 0.8929. That is **1.2σ** with stat and sys combined in
+quadrature, against 3.2σ on stat alone. **Under the pre-set rule the result is
+consistent with the literature value.**
+
+Details that matter for interpreting that number:
+
+* **The bootstrap reproduces the Stage 1 statistical error** (0.0023 against
+  0.0023). Stage 1's Gaussian resampling of Υ was sound. What it lacked was a
+  systematic term.
+* **The systematic is dominated by form B, and form B is poorly constrained.**
+  Four sizes from 8 to 32 barely constrain c, so its own bootstrap s.d. is
+  0.08. On that error, its central values (0.8956, 0.8892) are within 0.15σ of
+  every other variant, so most of the spread they add is noise in a
+  three-parameter fit to four points. If sys is taken from the four form-A variants only,
+  it is 0.0021 and the gap is **2.3σ**. Both numbers are reported; the
+  pre-set rule gives 1.2σ.
+* **Interpolation is a small effect for the all-sizes fit.** T*(L) moves by
+  −0.0006 to +0.0013 between linear and quadratic, which shifts T_BKT by only
+  0.0001 with all four sizes. With L = 8 dropped it shifts by 0.0026, because
+  the lever arm is shorter.
+* **The direction of the finite-size bias is as expected.** T*(L) decreases
+  monotonically with L (0.961, 0.935, 0.926, 0.922), approaching from above.
+  Dropping L = 8 moves the form-A estimate *down*, towards 0.8929 (0.9001 to
+  0.8985, or 0.8959 with quadratic interpolation). The crossings curve
+  downward in 1/(ln L)² as L grows, so a straight-line extrapolation from
+  small lattices lands high. Larger lattices would be needed to pin this down;
+  L ≤ 32 gives a range in 1/(ln L)² of only 0.08–0.23.
+* **χ²/dof of 0.065 for the Stage 1 fit** means the four points scatter less
+  about the line than their error bars allow. With 2 dof that happens often
+  enough by chance (p ≈ 0.94) to say nothing on its own.
+
+Figure: `figures/stage6/fig25_tbkt_systematics.png`, showing T*(L) against
+1/(ln L)² for both interpolations, all eight fits, and the reference.
+Full output: `results/stage6/tbkt_systematics{.json,.md}`.
