@@ -689,3 +689,49 @@ information directly, then asks whether z still adds anything.
   could hold global modes beyond the third shell, or other non-vortex local
   structure. In that case the write-up will say "information beyond energy and
   the three lowest modes", not "vortex information".
+
+### Results (run after the rule was committed in 06a775b)
+
+`results/stage6/global_control_{summary.json,tables.md}`. The run took 8.0 min.
+
+The global covariates predict the ρ_v residual better than energy alone:
+R²(C) ≈ 0.51 against 0.46 at L = 16, and 0.47 against 0.45 at L = 32 (MLP).
+The large-scale spin structure itself carries vortex-relevant information.
+
+**Pre-registered verdict: yes for 14 of 24 rows, no for 10.** MLP ΔR²
+(Part B2, energy only → Part B3, full global set C), latent_dim 4:
+
+| model | L = 16 | L = 32 |
+|---|---|---|
+| PCA | +0.059 → **+0.019** (yes) | +0.057 → **+0.028** (yes) |
+| AE | +0.020 → +0.000 (no) | +0.026 → **+0.012** (yes) |
+| β-VAE 0.01 | +0.022 → −0.001 (no) | +0.025 → **+0.007** (yes) |
+| β-VAE 1 | +0.016 → −0.003 (no) | +0.024 → **+0.010** (yes) |
+| β-VAE 10 | +0.013 → +0.001 (no) | +0.023 → **+0.009** (yes) |
+| β-VAE 100 | +0.042 → **+0.008** (yes) | +0.033 → **+0.016** (yes; quadratic +0.017) |
+
+The L = 16 latent_dim sweep:
+* latent_dim 8: yes for the β-VAE (+0.005), no for the AE.
+* latent_dim 16: yes for all three models (+0.006 to +0.012).
+* latent_dim 32: yes for the AE (+0.008), no for the β-VAE and PCA.
+* latent_dim 64: no for all three. Every MLP ΔR² is zero or negative: with
+  72 inputs the joint probe overfits, which the rule reads as no added
+  information.
+
+**Reading, in the words fixed before the run.**
+* **L = 16, latent_dim 4, β_KL ≤ 10.** The Part B2 gain is fully accounted for
+  by energy, |m| and the three lowest Fourier shells. **No vortex-specific
+  information is detected in the latent.**
+* **L = 32 (all latent_dim 4 rows), PCA, β_KL = 100 and latent_dim 8–32.** z
+  carries information beyond energy and the three lowest modes, ΔR² ≤ 0.03.
+  As pre-registered, this is "information beyond energy and the three lowest
+  modes", not "vortex information". The global set removes half to
+  two-thirds of the B2 gain in each of these rows.
+* **What C leaves out** (not tested). There are two candidates:
+  * Modes beyond the third shell. The three shells reach |k| ≤ 2·(2π/L), so
+    they cover a smaller physical wavelength range at L = 32 than at L = 16,
+    which fits the gain surviving at L = 32.
+  * The split of low-k fluctuations into components parallel and
+    perpendicular to m. This is invariant, but the power spectrum does not
+    capture it. PCA's components encode it directly, which fits PCA having
+    the largest residual.

@@ -8,10 +8,11 @@ magnetisation fluctuation (R² 0.17–0.48) for every autoencoder and β-VAE, at
 every latent width up to 64. They recover almost none of the two quantities
 built from sums of local terms, the vortex count and the energy (both
 R² < 0.04, and < 0.025 at latent_dim 4 with β_KL ≤ 10). Vortices are one
-casualty of losing local structure. The small vortex signal that remains is
-not simply the energy signal: adding z to the energy improves the vortex
-prediction for every model. But the gain appears only with a nonlinear probe,
-and part of it is reproduced by |m| alone, so its source is unresolved (§2.3).
+casualty of losing local structure. Given the energy, z still improves the
+vortex prediction slightly. But once the large-scale spin structure is also
+given (|m| and the three lowest Fourier shells), that gain disappears
+entirely for the autoencoder and β-VAE at L = 16. At L = 32 a residual of
+R² ≤ 0.017 survives, and it cannot be attributed to vortices (§2.3).
 β_KL is not the binding constraint there; the width of the latent is. Neural codes
 only beat linear ones once there is room: the autoencoder trails PCA at
 latent_dim 4–8 and overtakes it from 16. At latent_dim 64, β_KL matters.
@@ -279,11 +280,32 @@ latent_dim 4:
      global |m| accounts for the gain. At L = 32, at β_KL = 100, and for PCA
      (+0.057), it does not.
 
-  So the small vortex signal is not *only* the energy signal. Whether z holds
-  vortex information, or holds global modes that help separate the energy into
-  vortex and non-vortex parts, is **not settled**. The decisive test would
-  condition on energy *and* on |m| and the lowest spin-wave modes, and was
-  not run. The energy residual
+* **Does z add anything beyond energy and the global modes? (Part B3,
+  pre-registered in `06a775b`.)** The probe was given energy, |m| and the
+  spin power spectrum at the three lowest wavevector shells, then asked
+  whether z still improves the ρ_v prediction. Results, MLP ΔR²
+  (B2 → B3), latent_dim 4:
+
+  | model | L = 16 | L = 32 |
+  |---|---|---|
+  | AE | +0.020 → +0.000 | +0.026 → +0.012 |
+  | β-VAE 1 | +0.016 → −0.003 | +0.024 → +0.010 |
+  | β-VAE 100 | +0.042 → +0.008 | +0.033 → +0.016 |
+  | PCA | +0.059 → +0.019 | +0.057 → +0.028 |
+
+  * **At L = 16 (AE and β-VAE, β_KL ≤ 10), the gain is fully explained by
+    large-scale structure.** No vortex-specific information is detected in the
+    latent.
+  * **At L = 32, and for PCA and β_KL = 100, a residual survives** (ΔR²
+    +0.007 to +0.028; 14 of 24 rows pass the pre-registered rule). As fixed
+    in advance, this is called information *beyond energy and the three
+    lowest modes*, not vortex information.
+  * Two untested candidates for the residual: modes beyond the third shell
+    (three shells cover less of the long-wavelength range at L = 32), and the
+    split of low-k fluctuations parallel and perpendicular to m, which the
+    power spectrum does not capture but PCA's components encode directly.
+  * At latent_dim 64, adding z makes the prediction worse (overfitting), so
+    the wide codes show nothing beyond the global set either. The energy residual
   alone predicts the ρ_v residual at R² = 0.46 (L = 16) and 0.44 (L = 32).
   The codes carry the within-temperature fluctuation of the *global* quantity
   |m|, and almost none of the *local* disorder that both vortex count and
@@ -656,10 +678,11 @@ How each was verified:
   present only as a weak trace in the pre-registered sense (R² ≤ 0.035 for
   every AE and β-VAE; ≤ 0.03 nats), and so is the within-T energy. The codes
   keep the global mode and lose local structure.
-- Given the energy, z still improves the vortex prediction (pre-registered
-  Part B2: yes for all 24 rows, ΔR² ≤ 0.059). The gain is MLP-only and partly
-  reproduced by |m| alone, so it is not established that it is
-  vortex-specific.
+- Given the energy, z improves the vortex prediction slightly (Part B2), but
+  given energy, |m| and the three lowest Fourier shells, it adds nothing for
+  the AE and β-VAE at L = 16, latent_dim 4 (Part B3). At L = 32 a residual
+  ΔR² ≤ 0.017 survives, of undetermined origin. No vortex-specific
+  information in the latent is established.
 - At latent_dim 64, β_KL = 1 lowers the vortex-density slope by 40% and
   one-to-one location-matched recall by 46% relative to the AE, without
   lowering placement precision.
