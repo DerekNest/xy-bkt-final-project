@@ -495,3 +495,46 @@ Details that matter for interpreting that number:
 Figure: `figures/stage6/fig25_tbkt_systematics.png`, showing T*(L) against
 1/(ln L)² for both interpolations, all eight fits, and the reference.
 Full output: `results/stage6/tbkt_systematics{.json,.md}`.
+
+---
+
+## Part F — Rewrite of `docs/results_summary.md`
+
+Done after Derek approved Parts B–E. The pre-Stage-6 version is in git history
+(commit `2c41f4e` and earlier). How each of the ten requested changes was
+handled:
+
+1. **Latent-content claims.** §2 is rewritten around the Part B probes and the
+   Part C KSG estimates. "Absent" is replaced by "not linearly decodable, and
+   only a weak trace nonlinearly, at the level of energy fluctuations". The
+   old claim is kept in a marked correction box.
+2. **Why pooled linear R² ≈ 0.** New §2.2 gives the covariance argument and
+   points to the §5 PCA example (Pearson 0.009 vs MI 0.79 nats for |m|).
+3. **Helicity modulus.** §0 states that Υ is a per-(L, T) ensemble quantity,
+   used only to validate the Monte Carlo data and locate T_BKT. All
+   per-configuration comparisons use ρ_v, |m| and energy.
+4. **Order parameter.** §0 gives |m| ∼ L^(−η/2) below T_BKT, so |m| vanishes as
+   L → ∞ but remains large at accessible L. A check from our own data was
+   added: at T = 0.90 the L = 8 → 32 ratio is 0.846, against 0.841 predicted.
+5. **Posterior collapse.** §1 lists it as the third way to lose vortices,
+   with the Part A active-unit thresholds.
+6. **μ or sample.** Stated in the preamble: reconstructions are decoded from μ.
+7. **Vortex metric.** The Part D table sits in §8b next to the density slope,
+   with the chance baseline and the one-to-one bound.
+8. **T_BKT.** §0 reports 0.9001 ± 0.0023 ± 0.0055 and 1.2σ (2.3σ with the
+   systematic from form A only), with the direction of the finite-size bias.
+9. **Prior work.** New §9. Volumes, article numbers and dates for Hu, Singh &
+   Scalettar (PRE 95, 062122, 2017) and Beach, Golubeva & Melko (PRB 97,
+   045207, 2018) were checked on the APS abstract pages. Hasenbusch (J. Phys.
+   A 38, 5869, 2005) was checked through arXiv and a library record. Those
+   two disagree on the last page, so only the first page is cited. The
+   summaries of the two ML papers are drawn from their abstracts, and the
+   document says so.
+10. **Terminology.** "Unsupervised methods" and "conventional
+    symmetry-breaking transitions" are used.
+
+The rewrite also corrects claims the brief did not list but Stage 6 overturned:
+* §3–4's within-T MI values (0.172 nats for PCA and "a factor of 3–6") were
+  inflated by pooling residuals across temperature.
+* The §10 "if continued" list dropped two items that are now done (the
+  latent_dim sweep and the location-matched metric) and gained two more.

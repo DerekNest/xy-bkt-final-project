@@ -401,3 +401,16 @@ half the range over variants with ≥ 1 dof. The AI also reported the
 sensitivity the rule hides: excluding the poorly constrained form B gives 2.3σ
 instead of 1.2σ. The figure's y-range was clipped after the first render
 because the zero-dof curve dominated the scale. No numbers changed.
+
+**Part F (results_summary rewrite).** The AI rewrote `docs/results_summary.md`
+after Derek approved Parts B–E. It checked the three citations through web
+search and the APS abstract pages. PRE 95, 062122 and PRB 97, 045207 were
+confirmed on the publisher pages. Hasenbusch's J. Phys. A 38, 5869 was
+confirmed through arXiv and a library record, and the last page is left out
+because those sources disagree. The ML papers are summarised from their
+abstracts only, and the document states that. Every changed number was then
+checked against `results/stage6/` and `results/`; three slips were corrected
+before committing (a PCA probe range, the lower end of the pooled-T range, and
+the β_KL range of Part B). The AI added a finite-size check of |m| from the
+Stage 1 chains (ratio 0.846 vs 0.841) to support the order-parameter
+paragraph. All prose remains subject to Derek's review.

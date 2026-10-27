@@ -59,14 +59,17 @@ src/
   validate_mc.py        CLI: Stage 1 physics checks + plots
   plotting.py           shared figure style
   dataset.py            2-channel encoding, splits, XYDataset  (Stage 2)
-  models.py             PCA, AE, beta-VAE (circular padding)  (Stage 3)
-  models.py             PCA wrapper, AE, beta-VAE  (Stage 3)
+  models.py             PCA wrapper, AE, beta-VAE (circular padding)  (Stage 3)
   train.py              CLI: train over the beta_kl sweep and seeds  (Stage 3/4)
   analyze.py            CLI: latent vs physics, vortex preservation, figures  (Stage 5)
+  probes.py             CLI: nonlinear probes on the latent  (Stage 6B)
+  mutual_info.py        CLI: within-temperature KSG mutual information  (Stage 6C)
+  vortex_match.py       CLI: location-matched vortex precision/recall  (Stage 6D)
+  tbkt_systematics.py   CLI: fit-variant systematic error on T_BKT  (Stage 6E)
 tests/                  pytest suite, written stage by stage
 docs/                   stage_N.md -- plain-language explanation of each stage
 data/                   Monte Carlo datasets (gitignored, regenerable)
-results/                run output (gitignored)
+results/                run output and trained models (committed; stage6/ for Stage 6)
 figures/                final publication-quality figures (committed)
 AI_USE.md               disclosure log of AI-generated work
 ```
@@ -90,8 +93,9 @@ AI_USE.md               disclosure log of AI-generated work
 | Stage | Content | Status |
 |-------|---------|--------|
 | 0 | Repo, config, hardware detection | **done** |
-| 1 | Wolff Monte Carlo + physics validation | **done** — 6/6 checks pass, T_BKT = 0.9001 ± 0.0023 |
+| 1 | Wolff Monte Carlo + physics validation | **done** — 6/6 checks pass, T_BKT = 0.9001 ± 0.0023 (stat) ± 0.0055 (sys, Stage 6E) |
 | 2 | Data pipeline (2-channel encoding, splits) | **done** — 256,000 configs, 70/15/15 blocked split |
 | 3 | PCA / AE / β-VAE models | **done** — curves at L=16, epochs 200→50 |
 | 4 | Full (L, model, beta_kl, seed) sweep | **done** — 124 runs, 8.83 h, 0 failures |
 | 5 | Analysis and final figures | **done** — see [docs/results_summary.md](docs/results_summary.md) |
+| 6 | Review follow-ups: probes, KSG, vortex matching, T_BKT systematics | **done** — see [docs/stage_6.md](docs/stage_6.md) |
