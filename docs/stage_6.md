@@ -472,8 +472,8 @@ Details that matter for interpreting that number:
   systematic term.
 * **The systematic is dominated by form B, and form B is poorly constrained.**
   Four sizes from 8 to 32 barely constrain c, so its own bootstrap s.d. is
-  0.08. On that error, its central values (0.8956, 0.8892) are within 0.15σ of
-  every other variant, so most of the spread they add is noise in a
+  0.08. On that error, its central values (0.8956, 0.8892) are within 0.15σ of the
+  other variants that set sys, so most of the spread they add is noise in a
   three-parameter fit to four points. If sys is taken from the four form-A variants only,
   it is 0.0021 and the gap is **2.3σ**. Both numbers are reported; the
   pre-set rule gives 1.2σ.
