@@ -646,3 +646,46 @@ that help split the energy into vortex and non-vortex parts. By the letter of
 the rule the verdict is yes. Whether it is vortex-specific is unresolved. The
 decisive follow-up would condition on energy, |m| and the lowest Fourier
 modes together. It has not been run.
+
+---
+
+## Part B3 — Does z add anything beyond energy and the global modes?
+
+### The question in plain language
+
+Part B2 showed that z helps predict the vortex count once the energy is known.
+It left open *why*. z might know about vortices. Or z might know about the
+large-scale, smooth part of the spin field, which carries part of the energy.
+Knowing the smooth part would let a flexible probe subtract it and attribute
+what remains to vortices. This part hands the probe the large-scale
+information directly, then asks whether z still adds anything.
+
+### Method (fixed before running)
+
+* **Covariates C**, all residualised within temperature on train-split means:
+  * the energy residual;
+  * the |m| residual;
+  * the spin power spectrum P(k) = Σ_a |s_a(k)|² at the three lowest
+    wavevector shells: kL/2π ∈ {(1,0), (0,1)}, {(1,1), (1,−1)},
+    {(2,0), (0,2)}. That is six features, each invariant under global spin
+    rotation, reflection and lattice translation, like every target.
+  * The shell count of three is fixed here and will not be changed after
+    seeing results.
+* **Test.** ΔR² = R²(ρ_v residual | [z, C]) − R²(ρ_v residual | C). It uses
+  the same probes, grids, splits and paired block bootstrap as Part B2, for
+  all 60 models, on the test split.
+* `src/global_control.py`. Feature tests are in
+  `tests/test_global_control.py`.
+
+### Pre-registered reading
+
+* **z adds information beyond energy and the lowest global modes** if, for the
+  quadratic or MLP probe, the seed-mean ΔR² has a 95% CI entirely above zero.
+  kNN counts only at latent_dim ≤ 16. Judged per model row.
+* **Otherwise**, z adds nothing detectable beyond C. The Part B2 gain is then
+  attributed to z's global content, and the write-up says "no vortex-specific
+  information detected in the latent".
+* A "yes" here still does not prove the information is vortex-specific. z
+  could hold global modes beyond the third shell, or other non-vortex local
+  structure. In that case the write-up will say "information beyond energy and
+  the three lowest modes", not "vortex information".

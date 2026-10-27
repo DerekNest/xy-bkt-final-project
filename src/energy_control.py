@@ -47,8 +47,9 @@ def delta_r2_predictions(z: dict, covariate: dict, target: dict, seed: int,
 
     Time complexity: two Part B probe runs.  Space complexity: O(n * d^2).
     """
-    alone_x = {s: covariate[s][:, None] for s in covariate}
-    joint_x = {s: np.column_stack([z[s], covariate[s]]) for s in z}
+    # A covariate may be one column (Part B2) or several (Part B3's global set).
+    alone_x = {s: covariate[s].reshape(len(covariate[s]), -1) for s in covariate}
+    joint_x = {s: np.column_stack([z[s], alone_x[s]]) for s in z}
     y_train, y_val = {"y": target["train"]}, {"y": target["val"]}
     alone = probes.run_probes(alone_x["train"], alone_x["val"], alone_x["test"],
                               y_train, y_val, seed, probe_names)
