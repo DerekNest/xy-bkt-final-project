@@ -2,12 +2,17 @@
 
 **Short answer.** At the specified latent size of 4, every model discards the
 vortices from its reconstructions: the β-VAE at every β_KL, the plain
-autoencoder, and PCA alike. The latent code itself keeps only a weak trace of
-vortex information: within a temperature, the best nonlinear probe recovers
-R² ≤ 0.035 of the vortex-count fluctuation for every autoencoder and β-VAE.
-That is about the same amount it recovers for the energy fluctuation
-(0.017 vs 0.019 for the β-VAE at L = 16; 0.005 vs 0.008 at L = 32). β_KL is
-not the binding constraint there; the width of the latent is. Neural codes
+autoencoder, and PCA alike. The latent keeps the **global** mode and loses the
+**local** structure. Within a temperature, nonlinear probes recover the
+magnetisation fluctuation (R² 0.17–0.48) for every autoencoder and β-VAE, at
+every latent width up to 64. They recover almost none of the two quantities
+built from sums of local terms, the vortex count and the energy (both
+R² < 0.04, and < 0.025 at latent_dim 4 with β_KL ≤ 10). Vortices are one
+casualty of losing local structure. The small vortex signal that remains is
+not simply the energy signal: adding z to the energy improves the vortex
+prediction for every model. But the gain appears only with a nonlinear probe,
+and part of it is reproduced by |m| alone, so its source is unresolved (§2.3).
+β_KL is not the binding constraint there; the width of the latent is. Neural codes
 only beat linear ones once there is room: the autoencoder trails PCA at
 latent_dim 4–8 and overtakes it from 16. At latent_dim 64, β_KL matters.
 Compared with the same architecture without the KL term (the AE), the β-VAE at
@@ -39,7 +44,9 @@ transition. For each lattice size, the helicity modulus Υ crosses the line
 
 Extrapolating with T*(L) = T_BKT + a/(ln L)² gives
 
-> **T_BKT = 0.9001 ± 0.0023 (stat) ± 0.0055 (sys)**
+> **T_BKT = 0.9001 (+0.0023 / −0.0060)**
+>
+> stat 0.0023 (both directions); sys 0.0055, downward only
 
 against the literature value 0.8929 (Hasenbusch 2005). The statistical error is
 a block bootstrap of the per-chain data. The systematic error is half the
@@ -72,8 +79,16 @@ analysis code and its test before the bootstrap was run. It was committed in
 the same commit as the results, though, so git history alone does not prove
 the order. **The systematic is probably one-sided.** Every variant that sets it
 lies at or below the Stage 1 value (0.8892–0.9002), and crossings approach
-T_BKT from above. So the true value is more likely below 0.9001 than above it,
-and the symmetric ± overstates the upward uncertainty.
+T_BKT from above. So the true value is more likely below 0.9001 than above it.
+The error is therefore quoted asymmetrically:
+* upward, statistical only: +0.0023;
+* downward, statistical and systematic in quadrature:
+  −√(0.0023² + 0.0055²) = −0.0060.
+
+The literature value lies on the downward side, so the 1.2σ above uses the
+0.0060 side and is unchanged. Taking the full distance to the lowest variant
+(0.0109) instead of the pre-set half-range would make the downward error
+larger still.
 
 The offset has the sign finite-size scaling predicts. T*(L) falls
 monotonically with L, approaching T_BKT from above. Dropping L = 8 moves the
@@ -231,12 +246,44 @@ latent_dim 4:
   reconstructed". The energy reference would then count as recovered too.
   Both readings are reported here so the reader can judge; the choice changes
   the label, not the numbers.
-* **The trace is not specific to vortices.** "Same level as energy" means
-  the latent holds about as much information about the within-T vortex count
-  as about the within-T energy. For every AE and β-VAE row, the best-probe R²
-  for the two agree to within 0.015 (table above). It does *not* mean the
-  vortex signal has been shown to be no more than energy alone would predict;
-  that partial question was not tested. The energy residual
+* **Global kept, local lost.** Across all 18 AE and β-VAE rows (latent_dim
+  4–64), the best probe recovers the |m| residual at R² 0.17–0.48. It
+  recovers the vortex-count and energy residuals at R² < 0.04 each (< 0.025
+  at latent_dim 4, β_KL ≤ 10). This still holds at latent_dim 64, where |m|
+  reaches ≥ 0.30 while ρ_v ≤ 0.024 and energy ≤ 0.034. |m| is a global
+  quantity. Energy and vortex count are sums of local terms over bonds and
+  plaquettes. The codes keep the global mode and lose local structure, and
+  vortices are one casualty. Both local scores are near zero, so their
+  similarity says only that both are small, not that they match.
+* **Is the vortex signal just the energy signal? (Part B2, pre-registered.)**
+  Within a temperature, vortex count and energy are correlated (energy alone
+  predicts the ρ_v residual at R² ≈ 0.44–0.46). So the probe was rerun to
+  predict the ρ_v residual from [z, energy residual] against energy alone,
+  with the rule committed before the run (`38a86d3`). The rule: z carries
+  vortex-specific information if ΔR² has a CI above zero for the quadratic
+  or MLP probe. **By that rule the answer is yes for all 24 model rows**
+  (ΔR² = +0.009 to +0.059 with the MLP; +0.011 to +0.042 for the AE and
+  β-VAE). Three things limit what "yes" means:
+  1. **The gain is MLP-only.** The quadratic probe adds −0.003 to +0.016 at
+     latent_dim ≤ 16, and a negative amount at ≥ 32. z helps through a
+     nonlinear interaction with energy, not as a separate additive signal.
+  2. **At L = 32 the gain (≈ 0.025) is about five times what z predicts on
+     its own (≈ 0.005).** That is the signature of a suppressor. z can help
+     split the energy into the part vortices explain and the part they do not,
+     without itself knowing much about vortices.
+  3. **The true |m| residual alone reproduces part of it** (exploratory,
+     after the run). Adding |m| to energy gives ΔR² = +0.023 at L = 16 and
+     +0.011 at L = 32. Compare z's gain for the AE and β-VAE at latent_dim 4:
+     +0.013 to +0.022 at L = 16 and +0.023 to +0.026 at L = 32 (β_KL ≤ 10),
+     rising to +0.042 and +0.033 at β_KL = 100. At L = 16, β_KL ≤ 10, the
+     global |m| accounts for the gain. At L = 32, at β_KL = 100, and for PCA
+     (+0.057), it does not.
+
+  So the small vortex signal is not *only* the energy signal. Whether z holds
+  vortex information, or holds global modes that help separate the energy into
+  vortex and non-vortex parts, is **not settled**. The decisive test would
+  condition on energy *and* on |m| and the lowest spin-wave modes, and was
+  not run. The energy residual
   alone predicts the ρ_v residual at R² = 0.46 (L = 16) and 0.44 (L = 32).
   The codes carry the within-temperature fluctuation of the *global* quantity
   |m|, and almost none of the *local* disorder that both vortex count and
@@ -491,9 +538,9 @@ they differ slightly from the table above.)
 > **As a β-VAE compresses more aggressively, it discards vortex physics, but
 > the question only has content once the latent is wide enough to hold
 > vortices.** At latent_dim 4, reconstructions lose them for every model
-> including PCA and a plain autoencoder, and the code keeps only a weak trace,
-> holding about as much information about the vortex count as about the
-> energy, so β_KL has no measurable effect. At latent_dim 64, comparing the
+> including PCA and a plain autoencoder. The code keeps the global
+> magnetisation mode and only a weak trace of local structure (vortex count
+> and energy both R² < 0.04), so β_KL has no measurable effect. At latent_dim 64, comparing the
 > β-VAE at β_KL = 1 with the AE (no KL term): the vortex-density regression
 > slope is 40% lower (0.206 vs 0.341), and one-to-one location-matched recall
 > is 46% lower (0.168 vs 0.309). The vortices it does draw are placed at least
@@ -553,14 +600,19 @@ network, a CNN, and a deep network built to compute vorticity.
   transition estimates scale toward T_KT. Their custom deep network can hold a
   vortex-detecting solution as a stable local minimum, but random
   initialisation does not find it.
-* **System size.** Detecting vortices improved classification only for
-  systems above roughly 1000 spins (L ≳ 32).
+* **System size.** For their custom network, detecting vortices *hindered*
+  classification on small lattices and helped only on large ones. The paper
+  puts the threshold at "the large-lattice region, L>32" (§III.3) and at
+  "lattices with of over 1000 spins" (§IV). These quotes were checked in the
+  paper's own text.
 
 Our unsupervised models make the same choice their CNN does: they encode the
-finite-size magnetisation, the largest signal available (§0, §2). Every
-lattice here has at most 1024 spins, which is at or below the size where Beach
-et al. found that vortex detection starts to pay off. That is a possible
-contributing factor, but this study did not test it.
+finite-size magnetisation, the largest signal available (§0, §2). Our largest
+lattice, L = 32 (1024 spins), sits exactly at the edge of their threshold
+(strictly L > 32), and all our other lattices are below it. Their result
+concerns a supervised classifier with a vortex-computing architecture, not a
+reconstruction objective, so it does not carry over directly. It is consistent
+with our finding, and this study did not test it.
 
 ### References
 
@@ -602,8 +654,12 @@ How each was verified:
   T and ρ_v.
 - Nonlinear probes and within-T KSG show |m| and T are in the code. ρ_v is
   present only as a weak trace in the pre-registered sense (R² ≤ 0.035 for
-  every AE and β-VAE; ≤ 0.03 nats). The latent holds about as much
-  information about it as about the within-T energy.
+  every AE and β-VAE; ≤ 0.03 nats), and so is the within-T energy. The codes
+  keep the global mode and lose local structure.
+- Given the energy, z still improves the vortex prediction (pre-registered
+  Part B2: yes for all 24 rows, ΔR² ≤ 0.059). The gain is MLP-only and partly
+  reproduced by |m| alone, so it is not established that it is
+  vortex-specific.
 - At latent_dim 64, β_KL = 1 lowers the vortex-density slope by 40% and
   one-to-one location-matched recall by 46% relative to the AE, without
   lowering placement precision.
@@ -611,7 +667,7 @@ How each was verified:
   (latent_dim ≥ 16).
 - Posterior collapse is controlled by β_KL/(2L²), with a clean data collapse
   across four lattice sizes.
-- T_BKT = 0.9001 ± 0.0023 ± 0.0055 from the Monte Carlo data, consistent with
+- T_BKT = 0.9001 (+0.0023 / −0.0060) from the Monte Carlo data, consistent with
   0.8929 at 1.2σ, with the finite-size bias in the expected direction.
 
 **Not established, and not claimed:**

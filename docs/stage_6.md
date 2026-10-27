@@ -618,3 +618,31 @@ noise, linear, quadratic and MLP give ΔR² ≈ 0 (|ΔR²| < 0.003). kNN gives
 kNN's ΔR² is biased *downward*. It cannot produce a false "yes" under the rule
 above, but it can mask a real effect. The rule is unchanged, and the
 quadratic and MLP columns are the ones to read.
+
+### Results (run after the rule was committed in 38a86d3)
+
+`results/stage6/energy_control_{summary.json,tables.md}`. The run took 8.7 min.
+
+* **Pre-registered verdict: yes, for all 24 model rows.** For every row the
+  MLP's ΔR² has a 95% CI above zero: +0.009 to +0.059 overall, and +0.011 to
+  +0.042 for the AE and β-VAE. The MLP is the best probe in every row.
+* **The quadratic probe adds almost nothing:** −0.003 to +0.016 at
+  latent_dim ≤ 16, and negative at ≥ 32. The gain is a nonlinear interaction
+  between z and energy.
+* **Suppressor signature.** At L = 32 the gain (about 0.025) is about five
+  times what z predicts on its own in Part B (about 0.005).
+* **Reverse control.** z adds −0.001 to +0.014 to the energy prediction given
+  ρ_v for the AE and β-VAE, and up to +0.041 for PCA at latent_dim 4.
+* **Exploratory, after the run, not pre-registered.** Adding the true |m|
+  residual to energy gives ΔR² = +0.023 (L = 16) and +0.011 (L = 32) with the
+  MLP. That accounts for the AE/β-VAE gain at L = 16, β_KL ≤ 10, but not at
+  L = 32, at β_KL = 100, or for PCA.
+
+**Reading.** The rule's wording, "z carries vortex-specific information", says
+more than the test measures. ΔR² > 0 shows that z helps predict the vortex
+count *given* the energy. It does not distinguish z holding vortex
+information from z holding global modes (|m|, long-wavelength spin waves)
+that help split the energy into vortex and non-vortex parts. By the letter of
+the rule the verdict is yes. Whether it is vortex-specific is unresolved. The
+decisive follow-up would condition on energy, |m| and the lowest Fourier
+modes together. It has not been run.

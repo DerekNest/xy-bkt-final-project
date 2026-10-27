@@ -422,3 +422,15 @@ et al. through an automated web-fetch summary of the arXiv full texts. That
 read found and corrected an earlier error (an XY autoencoder attributed to
 Hu et al.). Because the summaries came through a fetch tool, Derek should
 still read those sections himself before presenting.
+
+**Part B2 (energy-controlled probe).** Suggested by a reviewer. The AI wrote
+the decision rule and committed it before the run (38a86d3). While testing,
+before the run, it found that kNN's ΔR² is biased downward when z is
+uninformative, and recorded that (33a0c41). The verdict was "yes" for all 24
+rows. The AI then flagged that the rule's label overreads what ΔR² measures:
+the gain is MLP-only, has a suppressor signature, and is partly reproduced by
+|m| alone. It ran one exploratory check (the true |m| in place of z), labelled
+as post hoc, instead of re-labelling the pre-registered result. The decisive
+follow-up is proposed, not run. The AI also verified the Beach et al.
+spin-count threshold against verbatim quotes from the paper (L > 32;
+"over 1000 spins") and changed the T_BKT error to asymmetric (+0.0023/−0.0060).
