@@ -132,3 +132,85 @@ correlated within T, because vortices cost energy. A probe that recovers energy
 could recover part of ρ_v through that correlation alone. So if ρ_v is recovered,
 we also report how much of it is explained by the energy residual alone. This is
 a diagnostic and does not change the outcome categories above.
+
+### Results (run after the pre-registration was committed in 1a55802)
+
+Full tables: `results/stage6/probes_tables.md`. Machine-readable version with
+per-seed values and chosen hyperparameters: `results/stage6/probes_summary.json`.
+Figures: `figures/stage6/fig22_probes_L16.png`, `fig22_probes_L32.png` and
+`fig22_probes_L16_sweep.png`. The whole run took 10.2 min.
+
+**Best probe per target, latent_dim 4** (seed-mean test R², 95% CI):
+
+| L | model | ρ_v resid | \|m\| resid | energy resid | T pooled |
+|---|---|---|---|---|---|
+| 16 | PCA | 0.050 [0.039, 0.061] mlp | 0.264 mlp | 0.042 quad/mlp | 0.886 mlp |
+| 16 | AE | 0.018 [0.010, 0.024] mlp | 0.219 mlp | 0.020 mlp | 0.504 mlp |
+| 16 | β-VAE β_KL=1 | 0.017 [0.010, 0.023] mlp | 0.215 mlp | 0.019 mlp | 0.442 mlp |
+| 16 | β-VAE β_KL=100 | 0.035 [0.027, 0.044] mlp | 0.167 mlp | 0.031 mlp | 0.669 mlp |
+| 32 | PCA | 0.012 [0.006, 0.018] mlp | 0.232 mlp | 0.016 quad | 0.924 mlp |
+| 32 | AE | 0.006 [0.003, 0.009] mlp | 0.178 mlp | 0.008 mlp | 0.544 mlp |
+| 32 | β-VAE β_KL=1 | 0.005 [0.002, 0.007] quad/mlp | 0.196 mlp | 0.008 mlp | 0.522 mlp |
+
+The linear probe scores |R²| < 0.01 on every residual target for every model.
+
+**Against the pre-registered categories:**
+
+* **ρ_v residual.** No AE or β-VAE model reaches the 0.05 recovery threshold,
+  at any β_KL, L or latent_dim. The best is 0.035 (AE at latent_dim 32, and
+  β-VAE at β_KL = 100, L = 16). Almost every nonlinear probe CI excludes zero,
+  so by the pre-registered definition these are **weak traces**. One row
+  formally meets the recovery criterion: PCA at latent_dim 4, L = 16, MLP,
+  R² = 0.0503 with CI [0.039, 0.061]. It clears the threshold by 0.0003, its
+  kNN score is below it (0.044), and it does not hold at L = 32 (0.012).
+* **|m| reference: recovered** by kNN and the MLP for every model
+  (0.17–0.48). The probes are therefore capable of finding a residual quantity
+  the code holds.
+* **Energy reference: not recovered** for any model. The maximum is 0.049
+  (PCA, latent_dim 16, quadratic), and every AE/β-VAE row is ≤ 0.037.
+* **T pooled: recovered** by the nonlinear probes (0.43–0.92) while linear R²
+  is ≈ 0. This confirms directly the symmetry argument from Part A: T is in
+  the code radially, and a linear probe cannot see it.
+
+Strictly, this matches **none** of the three pre-registered outcomes. Outcome 2
+needs both references recovered, and energy is not. Outcome 3 needs both to
+fail, and |m| does not. The pre-registration did not anticipate a split
+reference result. This is stated here rather than forcing the result into a
+category.
+
+**What the data supports.** The probes work, as |m| and T show. The latent
+codes carry the within-temperature fluctuation of the *global* quantity |m|.
+They carry almost none of the within-temperature fluctuation of the *local*
+quantities, vortex count and energy: a few percent of variance, and the same
+few percent for both. For every AE and β-VAE row, the quadratic and MLP R² for ρ_v
+and for energy agree to within 0.015. PCA at latent_dim 16–32 is the exception,
+where energy is higher by up to 0.028. The energy-only diagnostic shows these two targets are strongly linked
+(energy residual alone predicts ρ_v residual at R² = 0.46 at L = 16 and 0.44
+at L = 32). So the code is not missing vortices specifically. It is missing
+within-T local disorder in general, and vortices are one part of that.
+
+The honest wording is therefore **"present only as a weak trace, at the same
+level as energy fluctuations"**. It is not "absent", and it is not "encoded but
+not reconstructed".
+
+**Other observations.**
+
+* ρ_v recoverability falls with L: about 0.017 at L = 16 to about 0.005 at
+  L = 32 for the AE and β-VAE. A fixed 4-dimensional code covers a smaller
+  share of a larger lattice's local disorder.
+* β_KL = 100 scores *higher* on ρ_v than β_KL = 1 at L = 16 (0.035 vs 0.017).
+  A likely reason, not tested here: with only 1–2 live dimensions, more of
+  the code goes to T and less to orientation. The T column agrees
+  (0.67 vs 0.44).
+* In the latent_dim sweep, the AE at 16–32 dimensions reaches 0.031–0.035 on
+  ρ_v, while the β-VAE at β_KL = 1 drops to 0.006–0.020. This is consistent
+  with the Stage 5 sweep, where the β_KL penalty only bites at large
+  latent_dim.
+* **kNN breaks down at latent_dim ≥ 32**, failing even the sanity target T
+  (R² from −0.13 to −1.19). In a 32–64 dimensional standardised space,
+  nearest neighbours are dominated by low-information dimensions and
+  concentrate at one temperature. This was found before the main run and the
+  probe was deliberately left unchanged. The kNN column is uninformative
+  there, and the quadratic and MLP columns carry the result.
+* The quadratic probe finds |m| at 0.06–0.12 for the AE where the MLP finds
+  0.22. The AE stores |m| as a nonlinear function of radius, not as ‖z‖.

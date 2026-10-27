@@ -653,6 +653,75 @@ def format_tables(summary: dict) -> str:
     return "\n".join(lines)
 
 
+PROBE_STYLE = {"linear": ("#444444", "o"), "quadratic": ("#0072B2", "s"),
+               "knn": ("#009E73", "^"), "mlp": ("#D55E00", "D")}
+TARGET_TITLES = {"rho_v_resid": r"$\rho_v$ residual (primary)",
+                 "abs_m_resid": r"$|m|$ residual (reference)",
+                 "energy_resid": r"energy residual (reference)",
+                 "temperature": r"$T$, pooled (sanity)"}
+
+
+def figure_probes(summary: dict, config: dict, figure_dir: Path, size: int,
+                  sweep: bool = False) -> Path:
+    """fig22: test R² of every probe, one panel per target, models along x.
+
+    ``sweep=False`` shows the latent_dim 4 grid at one L (PCA, AE, β-VAE by
+    β_KL); ``sweep=True`` shows the L = 16 latent_dim sweep instead.  The
+    dashed line at R² = 0.05 is the pre-registered recovery threshold.
+
+    Time complexity: O(cells).  Space complexity: O(cells).
+    """
+    import matplotlib.pyplot as plt
+
+    from . import plotting
+
+    plotting.apply_style(config)
+    cells = [c for c in summary["cells"] if c["size"] == size]
+    if sweep:
+        cells = [c for c in cells if c["kind"] in ("pca", "ae") or c["beta_kl"] == 1.0]
+        order = [f"{kind}_ld{d}" for d in (4, 8, 16, 32, 64)
+                 for kind in ("pca", "ae", "vae_betakl1")]
+    else:
+        cells = [c for c in cells if c["latent_dim"] == 4]
+        order = ["pca_ld4", "ae_ld4"] + [f"vae_betakl{b:g}_ld4" for b in (0.01, 1, 10, 100)]
+    order = [name for name in order if any(c["model"] == name for c in cells)]
+
+    figure, axes = plt.subplots(len(TARGETS), 1, figsize=(7.5, 9.0), sharex=True)
+    offsets = np.linspace(-0.27, 0.27, len(PROBES))
+    for axis, target in zip(axes, TARGETS):
+        for offset, probe in zip(offsets, PROBES):
+            color, marker = PROBE_STYLE[probe]
+            for x, name in enumerate(order):
+                cell = next(c for c in cells if c["model"] == name and c["probe"] == probe
+                            and c["target"] == target)
+                axis.errorbar(x + offset, cell["r2_mean"],
+                              yerr=[[cell["r2_mean"] - cell["ci_low"]],
+                                    [cell["ci_high"] - cell["r2_mean"]]],
+                              color=color, marker=marker, linestyle="none",
+                              label=probe if x == 0 else None)
+        axis.axhline(0.0, color="0.3", linewidth=0.8)
+        axis.axhline(0.05, color="0.3", linewidth=0.8, linestyle="--")
+        axis.set_ylabel("test $R^2$")
+        axis.set_title(TARGET_TITLES[target], fontsize=10, loc="left")
+        low = min(-0.05, min(c["ci_low"] for c in cells if c["target"] == target) - 0.02)
+        axis.set_ylim(max(low, -0.3), 1.0 if target in ("temperature", "abs_m_resid")
+                      else max(0.15, max(c["ci_high"] for c in cells
+                                         if c["target"] == target) + 0.02))
+    labels = [name.replace("vae_betakl", "β-VAE β_KL=").replace("_ld", "\nld ")
+              .replace("pca", "PCA").replace("ae", "AE") for name in order]
+    axes[-1].set_xticks(range(len(order)))
+    axes[-1].set_xticklabels(labels, fontsize=7)
+    axes[0].legend(ncol=4, loc="upper right", fontsize=8)
+    what = "latent_dim sweep" if sweep else r"latent_dim 4"
+    figure.suptitle(f"Probe test $R^2$ on the latent code, $L={size}$, {what}\n"
+                    "(bars: block-bootstrap 95% CI on the seed mean; "
+                    "dashed: pre-registered 0.05 threshold; kNN below −0.3 clipped)",
+                    fontsize=9)
+    figure.tight_layout()
+    suffix = "_sweep" if sweep else ""
+    return plotting.save(figure, figure_dir / f"fig22_probes_L{size:02d}{suffix}", config)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -731,6 +800,9 @@ def main(argv: list[str] | None = None) -> int:
         tables = format_tables(summary)
         (directory / "probes_tables.md").write_text(tables)
         print(tables)
+        figure_dir = config_io.REPO_ROOT / config["paths"]["figures"] / "stage6"
+        for size, sweep in ((16, False), (32, False), (16, True)):
+            print("wrote", figure_probes(summary, config, figure_dir, size, sweep))
     return 0
 
 
