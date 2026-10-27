@@ -414,3 +414,11 @@ before committing (a PCA probe range, the lower end of the pooled-T range, and
 the β_KL range of Part B). The AI added a finite-size check of |m| from the
 Stage 1 chains (ratio 0.846 vs 0.841) to support the order-parameter
 paragraph. All prose remains subject to Derek's review.
+
+**Part F revision (2026-10-27).** Derek forwarded two reviews of the rewrite.
+The AI made the changes listed at the end of `docs/stage_6.md`. The prior-work
+section was rewritten after the AI read the XY sections of Hu et al. and Beach
+et al. through an automated web-fetch summary of the arXiv full texts. That
+read found and corrected an earlier error (an XY autoencoder attributed to
+Hu et al.). Because the summaries came through a fetch tool, Derek should
+still read those sections himself before presenting.

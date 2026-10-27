@@ -3,12 +3,18 @@
 **Short answer.** At the specified latent size of 4, every model discards the
 vortices from its reconstructions: the β-VAE at every β_KL, the plain
 autoencoder, and PCA alike. The latent code itself keeps only a weak trace of
-vortex information, at the same level as energy fluctuations. β_KL is not the
-binding constraint there; the width of the latent is. Once the latent is wide
-enough to hold vortices (latent_dim 64), β_KL does matter. The KL penalty then
-costs about 40% of the vortex density the same architecture reproduces without
-it, and about half of the correctly placed vortices. The vortices it does keep
-are just as well placed.
+vortex information: within a temperature, the best nonlinear probe recovers
+R² ≤ 0.035 of the vortex-count fluctuation for every autoencoder and β-VAE.
+That is about the same amount it recovers for the energy fluctuation
+(0.017 vs 0.019 for the β-VAE at L = 16; 0.005 vs 0.008 at L = 32). β_KL is
+not the binding constraint there; the width of the latent is. Neural codes
+only beat linear ones once there is room: the autoencoder trails PCA at
+latent_dim 4–8 and overtakes it from 16. At latent_dim 64, β_KL matters.
+Compared with the same architecture without the KL term (the AE), the β-VAE at
+β_KL = 1 has a 40% lower vortex-density regression slope (0.206 vs 0.341) and
+recovers 46% fewer of the original vortices at their correct locations
+(one-to-one recall 0.168 vs 0.309). The vortices it does draw are placed at
+least as accurately (precision 0.939 vs 0.915).
 
 All numbers are measured on the held-out test split (9,600 configurations per
 lattice size, 38,400 in total). Error bars are the spread over 3 training
@@ -45,6 +51,30 @@ statistical error alone. The systematic is dominated by the three-parameter
 form, which four sizes constrain poorly. Taking the systematic from the
 two-parameter form only gives 0.0021 and 2.3σ.
 
+The systematic is therefore doing the work: it is more than twice the
+statistical error. The eight variants and their individual estimates
+(statistical errors from the bootstrap):
+
+| fit form | sizes | interpolation | T_BKT | stat | χ²/dof |
+|---|---|---|---|---|---|
+| a/(ln L)² | 8–32 | linear (Stage 1) | 0.9001 | 0.0023 | 0.13 / 2 |
+| a/(ln L)² | 8–32 | quadratic | 0.9002 | 0.0024 | 1.28 / 2 |
+| a/(ln L)² | 16–32 | linear | 0.8985 | 0.0055 | 0.02 / 1 |
+| a/(ln L)² | 16–32 | quadratic | 0.8959 | 0.0062 | 0.70 / 1 |
+| a/(ln L + c)² | 8–32 | linear | 0.8956 | 0.0762 | 0.04 / 1 |
+| a/(ln L + c)² | 8–32 | quadratic | 0.8892 | 0.0867 | 0.90 / 1 |
+| a/(ln L + c)² | 16–32 | linear | 0.9051 | 0.2307 | 0 dof, not used for sys |
+| a/(ln L + c)² | 16–32 | quadratic | 0.9130 | 0.1763 | 0 dof, not used for sys |
+
+The combination rule (Stage 1 variant as the centre; sys = half the range of
+the variants with at least one degree of freedom) was written into the
+analysis code and its test before the bootstrap was run. It was committed in
+the same commit as the results, though, so git history alone does not prove
+the order. **The systematic is probably one-sided.** Every variant that sets it
+lies at or below the Stage 1 value (0.8892–0.9002), and crossings approach
+T_BKT from above. So the true value is more likely below 0.9001 than above it,
+and the symmetric ± overstates the upward uncertainty.
+
 The offset has the sign finite-size scaling predicts. T*(L) falls
 monotonically with L, approaching T_BKT from above. Dropping L = 8 moves the
 estimate *down* (to 0.8985, or 0.8959 with quadratic interpolation), towards
@@ -68,7 +98,9 @@ finite. Below T_BKT the correlations decay only as a power law, so
 |m| ∼ L^(−η(T)/2) with η ≤ 1/4: it vanishes as L → ∞, but only as a small
 power of L. Our own data are consistent with this: at T = 0.90, just above
 T_BKT, |m| falls from 0.778 at L = 8 to 0.658 at L = 32. That is a ratio of
-0.846, against (32/8)^(−1/8) = 0.841 for the critical η = 1/4. Above T_BKT, |m|
+0.846, against (32/8)^(−1/8) = 0.841 for the critical η = 1/4. Below T_BKT,
+η(T) is smaller than 1/4 and varies with temperature, so this check works only
+because T = 0.90 sits next to T_BKT. Above T_BKT, |m|
 falls faster with L, so on the lattices studied it drops smoothly through the
 transition region rather than vanishing. It is therefore the largest,
 easiest-to-learn signal in a finite-L dataset, and it is exactly the quantity
@@ -183,20 +215,38 @@ latent_dim 4:
 * **T and |m| are in the code, nonlinearly.** Pooled T goes from linear
   R² ≈ 0 to 0.43–0.92 with the MLP. The within-T fluctuation of |m| is
   recovered at 0.17–0.48 by every model.
-* **Vortex density is present only as a weak trace.** No autoencoder or β-VAE
-  reaches the pre-registered threshold of R² ≥ 0.05 on the ρ_v residual, at
-  any β_KL from 0.01 to 100, either L, or any latent_dim from 4 to 64. The best is 0.035, and most
-  confidence intervals exclude zero. The single row that formally meets the
-  threshold is PCA at L = 16, by 0.0003, and it does not hold at L = 32.
-* **The trace is not specific to vortices.** For every AE and β-VAE row, the
-  ρ_v and energy-residual scores agree to within 0.015. The energy residual
+* **Vortex density is present only as a weak trace, as the pre-registration
+  defines it.** The rule committed before any probe ran (commit `1a55802`,
+  12:31; results in `41f6d1d`, 12:45) has two parts. A probe *recovers* a
+  target if R² ≥ 0.05 and the 95% CI excludes zero. A CI excluding zero with
+  R² < 0.05 is a *weak trace*, which is reported but is not recovery. Across
+  all 18 AE and β-VAE rows (β_KL 0.01–100, both L, latent_dim 4–64), 0 recover
+  the ρ_v residual and all 18 show a weak trace. The best is R² = 0.035. The
+  only row that formally recovers is PCA at L = 16, which clears the
+  threshold by 0.0003 and does not hold at L = 32.
+* **That conclusion rests on the 0.05 cutoff.** The Stage 6 brief asked for
+  "clearly above zero, CI excluding zero". The 0.05 cutoff was my
+  operationalisation of "clearly", fixed before the run. Under a CI-only
+  reading, all 18 rows would meet pre-registered outcome 1, "encoded but not
+  reconstructed". The energy reference would then count as recovered too.
+  Both readings are reported here so the reader can judge; the choice changes
+  the label, not the numbers.
+* **The trace is not specific to vortices.** "Same level as energy" means
+  the latent holds about as much information about the within-T vortex count
+  as about the within-T energy. For every AE and β-VAE row, the best-probe R²
+  for the two agree to within 0.015 (table above). It does *not* mean the
+  vortex signal has been shown to be no more than energy alone would predict;
+  that partial question was not tested. The energy residual
   alone predicts the ρ_v residual at R² = 0.46 (L = 16) and 0.44 (L = 32).
   The codes carry the within-temperature fluctuation of the *global* quantity
   |m|, and almost none of the *local* disorder that both vortex count and
   energy measure.
-* The result fits none of the three pre-registered outcomes exactly. The |m|
-  reference succeeded and the energy reference did not, a split the
-  pre-registration had not anticipated. It is reported as such.
+* **Which pre-registered outcome occurred: none of the three exactly.** Under
+  the 0.05 rule, ρ_v is not recovered and the |m| reference is (18 of 18
+  rows), but the energy reference is not (0 of 18). Outcome 2 needs both
+  references recovered, and outcome 3 needs both to fail. The
+  pre-registration did not anticipate a split reference result, and it is
+  reported as such rather than assigned a category.
 
 ### 2.4 What mutual information sees (Stage 6, Part C)
 
@@ -441,46 +491,106 @@ they differ slightly from the table above.)
 > **As a β-VAE compresses more aggressively, it discards vortex physics, but
 > the question only has content once the latent is wide enough to hold
 > vortices.** At latent_dim 4, reconstructions lose them for every model
-> including PCA and a plain autoencoder, and the code keeps only a weak trace
-> at the level of energy fluctuations, so β_KL has no measurable effect. At
-> latent_dim 64, the KL penalty costs 40% of the vortex density and about
-> half of the correctly placed vortices that the unregularised autoencoder
-> reproduces. The vortices it keeps are just as well placed.
+> including PCA and a plain autoencoder, and the code keeps only a weak trace,
+> holding about as much information about the vortex count as about the
+> energy, so β_KL has no measurable effect. At latent_dim 64, comparing the
+> β-VAE at β_KL = 1 with the AE (no KL term): the vortex-density regression
+> slope is 40% lower (0.206 vs 0.341), and one-to-one location-matched recall
+> is 46% lower (0.168 vs 0.309). The vortices it does draw are placed at least
+> as accurately (precision 0.939 vs 0.915).
+>
+> These are two different metrics and need not agree. The slope regresses the
+> reconstruction's vortex *density* on the original's across configurations.
+> Recall counts matched defects. The β-VAE draws 47% fewer defects in total
+> (14 960 vs 28 346), and with precision essentially unchanged, its matched
+> defects fall by the same 46%, which is consistent.
 
 ## 9. Prior work
 
-Two earlier studies applied unsupervised methods and neural networks to the 2D
-XY model and reached conclusions this study echoes. They are summarised here
-from their abstracts; their full texts were not re-analysed for this project.
+Two earlier studies applied machine learning to the 2D XY model. For this
+revision, their XY sections were reviewed in the arXiv full texts.
 
-* **Hu, Singh & Scalettar**, "Discovering phases, phase transitions, and
-  crossovers through unsupervised machine learning: A critical examination,"
-  *Phys. Rev. E* **95**, 062122 (2017). They applied principal component
-  analysis, and an autoencoder as a nonlinear check, to several classical spin
-  models including the 2D XY model. They report that PCA captures
-  symmetry-breaking structure, but fails to capture the vorticity ("charge"
-  correlations) of the XY model from raw spin configurations. Our PCA
-  baseline shows the same thing, quantitatively: its leading components are
-  exactly the magnetisation modes, and vortices need about 25–30% of the full
-  spectrum (§2b).
-* **Beach, Golubeva & Melko**, "Machine learning vortices at the
-  Kosterlitz-Thouless transition," *Phys. Rev. B* **97**, 045207 (2018). In
-  supervised phase classification of the XY model, they find that a
-  convolutional network succeeds mainly by learning the global magnetisation
-  rather than vortices. Recognising vortices needs substantial feature
-  engineering or a deep network, and is hard for large lattices. Our
-  unsupervised models make the same choice for the same reason: the finite-L
-  magnetisation is the largest signal available (§0, §2).
+**Hu, Singh & Scalettar (2017)** is the closest prior work. They applied
+unsupervised methods, chiefly principal component analysis, to several
+classical spin models. For the XY
+model (their §IV.5) they used a single lattice, L = 30, encoded exactly as here
+(cos θ, sin θ per site).
 
-Citation details were checked against the publisher's abstract pages:
-PRE 95, 062122, published 19 June 2017; PRB 97, 045207, published 25 January
-2018. The T_BKT reference is **M. Hasenbusch**, "The two-dimensional XY model
-at the transition temperature: a high-precision Monte Carlo study," *J. Phys.
-A* **38**, 5869 (2005), giving β_KT = 1.1199, i.e. T_BKT = 0.8929. Its volume
-and first page were confirmed through its arXiv record
-([cond-mat/0502556](https://arxiv.org/abs/cond-mat/0502556)) and a library
-catalogue; the two sources disagree on the last page (5883 vs 5884), so only
-the first page is cited.
+* **What they found.** PCA's two leading components are equally weighted.
+  Projecting onto them gives concentric circles, which they read as the
+  continuous rotational symmetry, with low-temperature configurations at large
+  radius. They used the radius of that projection as an order-parameter-like
+  quantity, which changes sharply near the known T_KT. That is the same
+  structure as our §2.1–2.2: the leading PCA components are the magnetisation
+  modes, and |m| sits in the radius.
+* **On vortices.** They report that PCA on raw spins cannot recognise vortices.
+  Feeding PCA the signed vorticity gives no dominant component, because
+  vortices and antivortices cancel. Feeding it the *absolute* vorticity does
+  show vortex proliferation, with an onset consistent with T_KT.
+* **What they did not do for XY.** Their autoencoder was applied to the Ising
+  model only, and they extracted no XY transition temperature or finite-size
+  analysis.
+
+How this work differs:
+
+1. It trains autoencoders and β-VAEs on the XY spins, at four lattice sizes.
+2. It sweeps the KL weight and the latent width.
+3. It measures *how much* of the PCA spectrum vortices need (25–30%, §2b)
+   rather than only that the leading components miss them.
+4. It tests the latent directly with nonlinear probes and within-temperature
+   mutual information.
+5. It scores reconstructions with a location-matched vortex metric.
+
+**Beach, Golubeva & Melko (2018)** studied *supervised* classification of XY
+configurations as above or below T_KT, at L = 8–64. Their inputs were raw
+angles or plaquette vorticity, and their networks were a fully connected
+network, a CNN, and a deep network built to compute vorticity.
+
+* **Magnetisation, not topology.** On raw angles, the CNN classifies well but
+  shows no clear finite-size trend in its transition estimate. The authors
+  conclude it is using the finite-size magnetisation.
+* **Vorticity inputs and the custom network.** With vorticity as input, the
+  transition estimates scale toward T_KT. Their custom deep network can hold a
+  vortex-detecting solution as a stable local minimum, but random
+  initialisation does not find it.
+* **System size.** Detecting vortices improved classification only for
+  systems above roughly 1000 spins (L ≳ 32).
+
+Our unsupervised models make the same choice their CNN does: they encode the
+finite-size magnetisation, the largest signal available (§0, §2). Every
+lattice here has at most 1024 spins, which is at or below the size where Beach
+et al. found that vortex detection starts to pay off. That is a possible
+contributing factor, but this study did not test it.
+
+### References
+
+* M. Hasenbusch, "The two-dimensional XY model at the transition temperature:
+  a high-precision Monte Carlo study," *J. Phys. A* **38**, 5869 (2005);
+  arXiv:cond-mat/0502556. Gives β_KT = 1.1199, i.e. T_BKT = 0.8929.
+* W. Hu, R. R. P. Singh and R. T. Scalettar, "Discovering phases, phase
+  transitions, and crossovers through unsupervised machine learning: A
+  critical examination," *Phys. Rev. E* **95**, 062122 (2017);
+  arXiv:1704.00080.
+* M. J. S. Beach, A. Golubeva and R. G. Melko, "Machine learning vortices at
+  the Kosterlitz-Thouless transition," *Phys. Rev. B* **97**, 045207 (2018);
+  arXiv:1710.09842.
+* D. P. Kingma and M. Welling, "Auto-Encoding Variational Bayes," 2nd
+  International Conference on Learning Representations (ICLR), 2014;
+  arXiv:1312.6114.
+* I. Higgins, L. Matthey, A. Pal, C. Burgess, X. Glorot, M. Botvinick,
+  S. Mohamed and A. Lerchner, "β-VAE: Learning Basic Visual Concepts with a
+  Constrained Variational Framework," International Conference on Learning
+  Representations (ICLR), 2017.
+
+How each was verified:
+* **PRE and PRB entries:** checked on the APS abstract pages (published
+  19 June 2017 and 25 January 2018).
+* **Hasenbusch:** volume and first page checked via arXiv and a library
+  catalogue. Those sources disagree on the last page, so only the first page
+  is given.
+* **Kingma & Welling:** venue confirmed from a university repository record
+  of the ICLR 2014 proceedings.
+* **Higgins et al.:** checked against the ICLR 2017 listing.
 
 ## 10. What this does and does not establish
 
@@ -491,10 +601,14 @@ the first page is cited.
   direction. Because of that symmetry, pooled linear probes are blind to |m|,
   T and ρ_v.
 - Nonlinear probes and within-T KSG show |m| and T are in the code. ρ_v is
-  present only as a weak trace (R² ≤ 0.035 for every AE and β-VAE; ≤ 0.03
-  nats), no stronger than the energy fluctuations it correlates with.
-- At latent_dim 64, β_KL = 1 costs 40% of the vortex density slope and about
-  half of the correctly placed vortices, without lowering placement precision.
+  present only as a weak trace in the pre-registered sense (R² ≤ 0.035 for
+  every AE and β-VAE; ≤ 0.03 nats). The latent holds about as much
+  information about it as about the within-T energy.
+- At latent_dim 64, β_KL = 1 lowers the vortex-density slope by 40% and
+  one-to-one location-matched recall by 46% relative to the AE, without
+  lowering placement precision.
+- Neural codes beat PCA on vortex retention only once the latent is wide
+  (latent_dim ≥ 16).
 - Posterior collapse is controlled by β_KL/(2L²), with a clean data collapse
   across four lattice sizes.
 - T_BKT = 0.9001 ± 0.0023 ± 0.0055 from the Monte Carlo data, consistent with

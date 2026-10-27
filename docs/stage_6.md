@@ -538,3 +538,35 @@ The rewrite also corrects claims the brief did not list but Stage 6 overturned:
   inflated by pooling residuals across temperature.
 * The §10 "if continued" list dropped two items that are now done (the
   latent_dim sweep and the location-matched metric) and gained two more.
+
+### Revision after review of the rewrite
+
+Two reviews of the Part F rewrite led to these changes:
+
+* **Pre-registration.** §2.3 now quotes the committed rule, with commit hashes
+  and times (`1a55802` at 12:31, before the results in `41f6d1d` at 12:45),
+  and reports the count: 0 of 18 AE/β-VAE rows recover ρ_v, and 18 of 18 show
+  a weak trace. It also states that the 0.05 cutoff was my operationalisation
+  of the brief's "clearly above zero". Under a CI-only reading, all 18 rows
+  would be outcome 1, "encoded but not reconstructed".
+* **"Same level as energy"** is pinned to one meaning: about as much
+  information about the vortex count as about the energy, with the numbers.
+  The stronger claim, that the vortex signal is no more than energy alone
+  predicts, is marked as untested.
+* **The two latent_dim 64 figures are labelled as different metrics:** the
+  density regression slope is 40% lower (0.206 vs 0.341), and one-to-one
+  recall is 46% lower (0.168 vs 0.309). The comparison is β-VAE β_KL = 1
+  against the AE. The recall figure is reconciled with the drawn-defect count
+  (47% fewer) and precision.
+* **T_BKT.** §0 now has the table of all eight variants, and notes that the
+  systematic is probably one-sided because every variant that sets it lies at
+  or below the Stage 1 value. It also notes that the combination rule was
+  committed together with the results, so git does not prove it came first.
+* **η.** §0 notes that the |m| check uses the critical η = 1/4, and works only
+  because T = 0.90 is near T_BKT.
+* **Headline.** It now names the AE-overtakes-PCA flip at latent_dim ≥ 16.
+* **Prior work.** §9 was rewritten from the arXiv full texts of the two ML
+  papers. This corrected an error: the earlier text said Hu et al. used an
+  autoencoder on the XY model, but their autoencoder was applied to the Ising
+  model only. Kingma & Welling (ICLR 2014) and Higgins et al. (ICLR 2017) were
+  added to a reference list.
