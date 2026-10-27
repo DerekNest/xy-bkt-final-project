@@ -365,3 +365,18 @@ bootstrap, and the energy-only ρ_v diagnostic. The AI wrote all of these into
 computed. A pre-run check found that kNN fails at latent_dim 64, even on T
 (R² ≈ −0.9 on val and test). The probe was not changed after this was seen.
 The failure is reported in the results instead.
+
+**Part C (KSG mutual information).** Derek specified the estimator, k values,
+the within-T binning, the targets and the tests. The AI implemented it and
+added four things. (1) A Gaussian calibration at n = 300 and d = 1–64. It
+showed the estimator is uninterpretable above latent_dim 8, so the high-d flag
+was extended from the brief's 32/64 down to 16. (2) A within-bin shuffle null.
+(3) Tie-breaking jitter for the discrete ρ_v, with a test against an exact
+discrete-target MI. (4) A 2×2 decomposition that reproduced the Stage 5
+"PCA 0.172 vs AE 0.029" and traced it mostly to pooling residuals across
+temperature, not to the per-dimension maximum the review had suspected. Two
+test tolerances the AI had set were adjusted after the first run, and the
+reasons are recorded in the test docstrings. The 4-D Gaussian test was moved
+from MI ≈ 0.58 to ≈ 0.3 nats, the range the latents actually show, because
+k = 10 underestimates by about 0.06 at the higher value. The artefact test
+threshold went from 0.1 to 0.05 because the observed artefact was 0.077.

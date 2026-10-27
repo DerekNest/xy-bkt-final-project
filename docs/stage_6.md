@@ -214,3 +214,124 @@ not reconstructed".
   there, and the quadratic and MLP columns carry the result.
 * The quadratic probe finds |m| at 0.06–0.12 for the AE where the MLP finds
   0.22. The AE stores |m| as a nonlinear function of radius, not as ‖z‖.
+
+---
+
+## Part C — Multivariate mutual information (KSG)
+
+### The question in plain language
+
+Mutual information asks: if I know the latent code z, how much less uncertain
+am I about the vortex density? Stage 5 measured it in a way that both missed
+and invented information. It looked at one latent dimension at a time, so it
+missed anything stored in combinations such as the radius ‖z‖. It also pooled
+all temperatures after subtracting each temperature's average, and that leaves
+a hidden link through temperature (explained below). Part C measures it on the
+whole code at once, separately inside each temperature, where there is no
+temperature link left to exploit.
+
+### Method
+
+* **Estimator.** Kraskov–Stögbauer–Grassberger, algorithm 1, between the full
+  standardised z and a scalar target, using `scipy.spatial.cKDTree` with the
+  max-norm (`src/mutual_info.py`), for k = 3, 5 and 10.
+* **Within temperature.** Each of the 32 temperature bins of the **test
+  split** is estimated separately, with **n = 300 configurations per bin and
+  no subsampling**. The bins are then averaged with bin-size weights (all
+  equal here). Inside a bin, residualising is only a shift, which MI ignores,
+  so it isn't needed.
+* **Targets.** ρ_v, |m| and energy per spin, so the references come from the
+  same estimator.
+* **Ties.** ρ_v is a count divided by N, so many configurations share a value.
+  Ties are broken with jitter of 10⁻⁶ of the within-bin s.d. A test checks that
+  this reproduces the exact MI of a discrete-target mixture.
+* **Null.** y is shuffled within each bin (k = 5, 5 shuffles per seed), which
+  gives the estimator's noise floor at this n and d.
+* **Tests** (`tests/test_mutual_info.py`):
+  * analytic Gaussian MI, −½ ln(1 − ρ²), for 1-D z and for 4-D z with the
+    information spread over all four dimensions;
+  * MI ≈ 0 on independent variables;
+  * a discrete target;
+  * a test that the full-z estimate sees ‖z‖ while the per-dimension maximum
+    does not;
+  * a direct demonstration of the pooled-residual artefact.
+
+### Calibration: KSG is badly biased at n = 300 above d ≈ 8
+
+The latent was replaced by a Gaussian with known MI, embedded in d dimensions
+(`results/stage6/ksg_calibration.json`). Fraction of the true MI recovered at
+k = 5, true MI = 0.2 nats:
+
+| d | 1 | 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|---|
+| recovered | 100% | 78% | 51% | 30% | 15% | 6% |
+
+At true MI = 0.05 the estimate is unbiased up to d = 4 and indistinguishable
+from zero by d = 32. The real data agree. The |m| reference falls from about
+0.09 nats at latent_dim 8 to 0.002 at latent_dim 64, while Part B's MLP
+recovers |m| *better* at latent_dim 64 (R² 0.30) than at latent_dim 4 (0.22).
+**KSG results at latent_dim ≥ 16 are therefore not interpretable, even as a
+ranking.** The brief asked for the flag at 32 and 64; the calibration extends
+it to 16. Latent_dim 8 is biased low by roughly half. Only the latent_dim 4
+comparisons, where PCA, AE and β-VAE share the same d and so the same bias,
+are reliable.
+
+### Results (latent_dim 4, k = 5, seed mean ± s.d.)
+
+| L | model | I(z; ρ_v \| T) | I(z; \|m\| \| T) | I(z; e \| T) |
+|---|---|---|---|---|
+| 16 | PCA | 0.026 | 0.194 | 0.046 |
+| 16 | AE | 0.006 ± 0.003 | 0.075 ± 0.004 | 0.010 ± 0.003 |
+| 16 | β-VAE β_KL=1 | 0.009 ± 0.004 | 0.095 ± 0.003 | 0.017 ± 0.003 |
+| 16 | β-VAE β_KL=100 | 0.027 ± 0.021 | 0.158 ± 0.086 | 0.033 ± 0.022 |
+| 32 | PCA | 0.016 | 0.222 | 0.013 |
+| 32 | AE | 0.000 ± 0.003 | 0.108 ± 0.007 | 0.003 ± 0.002 |
+| 32 | β-VAE β_KL=1 | 0.006 ± 0.001 | 0.136 ± 0.002 | 0.002 ± 0.006 |
+| 32 | β-VAE β_KL=100 | 0.011 ± 0.003 | 0.160 ± 0.012 | 0.010 ± 0.008 |
+
+The within-bin shuffle null is −0.003 to +0.003 ± 0.002–0.006 for every row.
+The spread across k is ≤ 0.019 nats for ρ_v and energy. For |m| it reaches
+0.11, with k = 10 lowest, which is the large-k bias the calibration shows at
+higher MI. Full tables: `results/stage6/ksg_tables.md`. Per-temperature curves:
+`figures/stage6/fig23_ksg_per_temperature_L{16,32}.png`.
+
+**This agrees with Part B.** |m| is clearly in every code. ρ_v and energy are
+at most a few hundredths of a nat, and they track each other. For the AE at
+L = 32, I(z; ρ_v | T) is at the null. The per-temperature curves show no
+feature in I(z; ρ_v | T) near T_BKT. I(z; |m| | T) rises sharply above
+T ≈ 1.05, in the disordered phase, where |m| fluctuates most relative to its
+mean.
+
+### Does the PCA-vs-AE gap survive?
+
+**The direction survives. The size does not, and the old numbers were almost
+entirely an artefact.** The 2×2 decomposition below uses the same KSG
+estimator (k = 3) on the same L = 32 latents (seed 0):
+
+| model | pooled residuals, per-dim max (Stage 5 method) | pooled, full z | within-T bins, per-dim max | within-T bins, full z (Stage 6) |
+|---|---|---|---|---|
+| PCA | 0.187 | 0.264 | 0.020 | 0.016 |
+| AE | 0.025 | 0.121 | 0.009 | −0.002 |
+
+* The first column reproduces the Stage 5 values (0.172 and 0.029) to within
+  the subsampling and estimator differences.
+* **The per-dimension maximum was not the main problem.** Pooling residuals
+  across temperature was. Moving from pooled residuals to within-T bins cuts
+  PCA from 0.187 to 0.020 nats, a factor of about 9.
+* Pooled residuals carry information about T through their *spread*. At high
+  T both the latent and ρ_v fluctuate more, so a large |residual| in one goes
+  with a large |residual| in the other, even when they are independent at
+  fixed T. `test_pooled_residuals_manufacture_mi_that_binning_does_not`
+  constructs exactly this case and gets pooled MI > 0.05 with binned MI ≈ 0.
+* The full-z estimate on pooled residuals is *larger* still (0.264, 0.121),
+  because the spread lives in the radius.
+
+So PCA does retain a little more within-T vortex information than the
+autoencoders: 0.016 vs ≈ 0 nats at L = 32, and 0.026 vs 0.006 at L = 16,
+both above the null. That is consistent with Part B, where PCA has R² of 0.012
+vs 0.006 at L = 32 and 0.050 vs 0.018 at L = 16. But "a factor of 3–6 on
+0.17 nats" in `results_summary.md` §3–4 is wrong in magnitude. The within-T
+MI of every latent_dim 4 code with ρ_v is at most about 0.03 nats. **The
+§3 claim that the neural codes "retain 0.03–0.06 nats" within T was also
+inflated by the same artefact.** The real values are 0.000–0.009 at
+β_KL ≤ 10, and Part F must correct both.
