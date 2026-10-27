@@ -443,3 +443,13 @@ features' invariances. The verdict was mixed (14 of 24 yes), and it is
 reported in the pre-registered wording ("beyond energy and the three lowest
 modes", not "vortex information"). The two candidate explanations for the
 L = 32 residual are labelled untested.
+
+**Paper draft (2026-10-27).** The AI drafted `paper/main.tex` (REVTeX) from
+`docs/results_summary.md`. It also verified six classic references (Wolff;
+Kosterlitz & Thouless; Nelson & Kosterlitz; Mermin & Wagner; Kraskov et al.;
+Berezinskii) by web search. A script checked every decimal in the draft
+against the verified documents, and checked the LaTeX structure. The draft
+has not been compiled, because LaTeX is not installed. While checking figure
+captions, the AI found a carried-over error: the summary said fig18 shows
+"seven reconstructions (every β_KL)", but it shows six (four β_KL values).
+That error is fixed in both files. The prose is a draft for Derek's revision.

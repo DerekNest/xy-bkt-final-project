@@ -68,6 +68,7 @@ src/
   tbkt_systematics.py   CLI: fit-variant systematic error on T_BKT  (Stage 6E)
 tests/                  pytest suite, written stage by stage
 docs/                   stage_N.md -- plain-language explanation of each stage
+paper/                  APS-style manuscript draft (REVTeX): main.tex, refs.bib, figures/
 data/                   Monte Carlo datasets (gitignored, regenerable)
 results/                run output and trained models (committed; stage6/ for Stage 6)
 figures/                final publication-quality figures (committed)

@@ -146,8 +146,9 @@ reconstructions average 0.00027. Only 1,237 of 9,600 reconstructions contain
 even a single defect, against 7,594 of the originals.
 
 `fig18` shows what this means. A T = 1.10 configuration with 18 defects and
-rich local structure sits beside seven reconstructions (PCA, AE and every
-β_KL), each a nearly uniform field with **zero** defects. The circular standard
+rich local structure sits beside six reconstructions (PCA, AE and the β-VAE
+at β_KL = 0.01, 1, 10 and 100), each a nearly uniform field with **zero**
+defects. The circular standard
 deviation of the angle field falls from 0.595 in the original to 0.194 (AE)
 and 0.013 (β_KL = 100).
 
