@@ -611,3 +611,10 @@ within-T residual targets:
   includes zero or lies below it. A CI below zero means adding z hurts the
   prediction, which is overfitting, and is read as no added information.
 * This is judged separately for each model row, as in Part B.
+
+**Found while testing, before the run.** On synthetic data where z is pure
+noise, linear, quadratic and MLP give ΔR² ≈ 0 (|ΔR²| < 0.003). kNN gives
+ΔR² ≈ −0.04, because the extra dimensions dilute its neighbour distances. So
+kNN's ΔR² is biased *downward*. It cannot produce a false "yes" under the rule
+above, but it can mask a real effect. The rule is unchanged, and the
+quadratic and MLP columns are the ones to read.
