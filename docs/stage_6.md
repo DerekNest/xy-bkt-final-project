@@ -570,3 +570,44 @@ Two reviews of the Part F rewrite led to these changes:
   autoencoder on the XY model, but their autoencoder was applied to the Ising
   model only. Kingma & Welling (ICLR 2014) and Higgins et al. (ICLR 2017) were
   added to a reference list.
+
+---
+
+## Part B2 — Energy-controlled probe (added after review)
+
+### The question in plain language
+
+Within a single temperature, configurations with more vortices also have higher
+energy, because each vortex costs energy. Part B found that the latent predicts
+a little of the vortex count and about the same small amount of the energy. So
+the small vortex signal could simply *be* the energy signal. This part asks
+whether the latent knows anything about the vortex count **beyond** what the
+energy already tells you.
+
+### Method (fixed before running)
+
+For every Part B model, on the same train/val/test splits and the same
+within-T residual targets:
+
+* **Primary.** Predict the ρ_v residual from the energy residual alone, and
+  separately from [z, energy residual]. The quantity of interest is
+  ΔR² = R²([z, e]) − R²([e]) on test. The same probe family is used on both
+  sides of the difference: linear, quadratic/radial ridge, kNN and the MLP,
+  with the Part B hyperparameter grids chosen on val.
+* **Control direction.** Predict the energy residual from the ρ_v residual
+  alone and from [z, ρ_v residual]. This shows whether z carries energy
+  information beyond the vortex count, for example spin-wave energy.
+* **Statistics.** Seed mean ± s.d. The 95% CI comes from the Part B block
+  bootstrap, with the *same* resampled rows for both terms of the difference
+  and for every seed.
+
+### Pre-registered reading
+
+* **z carries vortex-specific information** if, for the quadratic or MLP
+  probe, the seed-mean ΔR² has a 95% CI entirely above zero. kNN counts only
+  at latent_dim ≤ 16, because Part B showed it breaks down above that. The
+  size of ΔR² is always reported, and there is no magnitude threshold.
+* **No vortex-specific information is detected** if every eligible CI
+  includes zero or lies below it. A CI below zero means adding z hurts the
+  prediction, which is overfitting, and is read as no added information.
+* This is judged separately for each model row, as in Part B.
