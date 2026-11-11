@@ -401,7 +401,7 @@ count and energy, which are both sums of local terms, are barely there
 >
 > First, the probes work. Temperature goes from R² of zero with a line to
 > between 0.43 and 0.92 with the MLP. The within-temperature wobble in |m|
-> comes out at R² between 0.17 and 0.48.
+> comes out at R² between 0.17 and 0.38 for the autoencoder and β-VAE.
 >
 > But vortex count and energy both come out under 0.04 for every autoencoder
 > and β-VAE. That's true even at 64 latent dimensions. Here's the pattern:
@@ -658,9 +658,9 @@ narrower and more solid.
 >
 > For the follow-up tests, the decision rules were written down and committed
 > to git before each run, so I couldn't move the goalposts after seeing the
-> numbers. The 0.05 cutoff for "recovered" was fixed then. [Say who proposed
-> it: per AI_USE.md, the AI assistant proposed the 0.05 cutoff and I approved
-> it before the run.] When the results didn't fit any of the categories I'd
+> numbers. The 0.05 cutoff for "recovered" was fixed then. [Decide how to say
+> this. Per AI_USE.md, the AI assistant chose the 0.05 cutoff while writing
+> the pre-registration, and it was committed before any result existed.] When the results didn't fit any of the categories I'd
 > set up, I reported that instead of squeezing them into one.
 >
 > The headline survived all of this. What changed is that it's now narrower

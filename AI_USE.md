@@ -468,3 +468,14 @@ agent flagged several doc problems. The main session checked each against
 It also made two figure fixes in `src/`: the asymmetric error bar in fig25,
 and readable ticks in fig21(b). The talk speaker notes are written in Derek's
 voice for him to revise; he must be able to explain all of it.
+
+**Slide deck (2026-11-11).** At Derek's request, the AI built the Google Slides
+deck from `talk/outline.md`. It cropped existing figures into
+`talk/slide_figures/` (no new data), wrote `talk/build_deck.js` (pptxgenjs) to
+produce `talk/bkt_vae_talk.pptx` with speaker notes, and uploaded it to
+Derek's Google Drive, where it was converted to Google Slides. Every number on
+the slides was checked against the verified docs. Visual QA used Google's own
+PDF export of the converted deck; one glyph and the inconsistent bullets were
+fixed and the deck re-uploaded. The AI also corrected the slide 15 speaker
+note: the 0.05 threshold was chosen by the AI, not "approved" by Derek, and
+the note now leaves the wording to him.

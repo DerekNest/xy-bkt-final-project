@@ -1,0 +1,467 @@
+// Builds talk/bkt_vae_talk.pptx from talk/outline.md (speaker notes) and the
+// cropped figures in talk/slide_figures/.  Every number on a slide is copied
+// from docs/results_summary.md or docs/stage_6.md; the source line at the
+// bottom of each slide says which section.
+//
+//   node talk/build_deck.js <inputs.json> <out.pptx>
+// inputs.json = { notes: {slideNumber: text}, dims: {figure.png: [w, h]} }
+// (written by the extraction step; see talk/README in the commit message).
+
+const path = require("path");
+const fs = require("fs");
+const pptxgen = require(process.env.PPTXGENJS || "pptxgenjs");
+
+const [, , inputsPath, outPath] = process.argv;
+const { notes, dims } = JSON.parse(fs.readFileSync(inputsPath, "utf8"));
+const FIG = path.join(__dirname, "slide_figures");
+
+// ---------------------------------------------------------------- palette
+const C = {
+  bg: "FAFAFA", ink: "1F2328", muted: "5F6B76", accent: "2E5E8C",
+  green: "4F7F5E", tint: "E8EEF4", rule: "D9DEE3", dark: "1B2A38", onDark: "F4F6F8",
+};
+const HEAD = "Merriweather";
+const BODY = "Arial";
+
+const pres = new pptxgen();
+pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
+pres.author = "Derek Nester";
+pres.title = "Does beta-VAE compression keep the vortices of the BKT transition?";
+
+pres.defineSlideMaster({
+  title: "CONTENT", background: { color: C.bg },
+  slideNumber: { x: 9.2, y: 5.25, w: 0.5, h: 0.25, fontFace: BODY, fontSize: 10, color: C.muted, align: "right" },
+});
+pres.defineSlideMaster({ title: "DARK", background: { color: C.dark } });
+
+// ---------------------------------------------------------------- helpers
+function title(slide, text) {
+  slide.addText(text, {
+    x: 0.5, y: 0.28, w: 9.0, h: 0.95, fontFace: HEAD, fontSize: 24, bold: true,
+    color: C.ink, valign: "top", margin: 0, isTextBox: true, objectName: "title",
+  });
+}
+function source(slide, text) {
+  slide.addText(text, {
+    x: 0.5, y: 5.22, w: 8.5, h: 0.28, fontFace: BODY, fontSize: 10, color: C.muted,
+    margin: 0, valign: "middle", isTextBox: true, objectName: "source",
+  });
+}
+// Place an image inside a box at its own aspect ratio (never stretched).
+function image(slide, file, box, align = "center") {
+  const [w0, h0] = dims[file];
+  const r = w0 / h0;
+  let w = box.w, h = box.w / r;
+  if (h > box.h) { h = box.h; w = h * r; }
+  const x = align === "left" ? box.x : box.x + (box.w - w) / 2;
+  const y = box.y + (box.h - h) / 2;
+  slide.addImage({ path: path.join(FIG, file), x, y, w, h, objectName: file });
+  return { x, y, w, h };
+}
+// Bulleted text: items are strings or [{text, options}] run arrays.
+function bullets(slide, items, box, size = 16) {
+  const runs = [];
+  items.forEach((item, i) => {
+    const last = i === items.length - 1;
+    const parts = typeof item === "string" ? [{ text: item }] : item;
+    parts.forEach((p, j) => {
+      runs.push({
+        text: p.text,
+        options: {
+          // No bullet glyphs: Google's conversion drops them on paragraphs that
+          // mix a bold lead-in with plain text, so every list uses spacing instead.
+          bold: !!p.bold, color: p.color || C.ink,
+          breakLine: j === parts.length - 1 && !last,
+          paraSpaceAfter: 10,
+        },
+      });
+    });
+  });
+  slide.addText(runs, {
+    ...box, fontFace: BODY, fontSize: size, color: C.ink, valign: "top",
+    margin: 0, isTextBox: true,
+  });
+}
+function card(slide, box, heading, lines, size = 14, fill = C.tint) {
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    ...box, fill: { color: fill }, line: { color: fill }, rectRadius: 0.08,
+  });
+  const runs = [{ text: heading, options: { bold: true, fontSize: size + 1, color: C.accent, breakLine: true, paraSpaceAfter: 6 } }];
+  lines.forEach((l, i) => {
+    const parts = typeof l === "string" ? [{ text: l }] : l;
+    parts.forEach((p, j) => runs.push({
+      text: p.text,
+      options: { bold: !!p.bold, fontSize: size, color: C.ink,
+        breakLine: j === parts.length - 1 && i < lines.length - 1, paraSpaceAfter: 8 },
+    }));
+  });
+  slide.addText(runs, {
+    x: box.x + 0.15, y: box.y + 0.12, w: box.w - 0.3, h: box.h - 0.24,
+    fontFace: BODY, valign: "top", margin: 0, isTextBox: true,
+  });
+}
+function stat(slide, box, big, label, color = C.accent) {
+  slide.addText([
+    { text: big, options: { fontFace: HEAD, fontSize: 34, bold: true, color, breakLine: true } },
+    { text: label, options: { fontFace: BODY, fontSize: 14, color: C.ink } },
+  ], { ...box, valign: "top", margin: 0, isTextBox: true });
+}
+// Light table: bold header, no fill, rule lines between rows only, first column bold.
+function table(slide, rows, box, { numCols = [], highlightCol = -1, fontSize = 14 } = {}) {
+  const data = rows.map((row, r) => row.map((cell, c) => ({
+    text: String(cell),
+    options: {
+      bold: r === 0 || c === 0, fontFace: BODY, fontSize, color: C.ink,
+      align: numCols.includes(c) ? "right" : "left", valign: "middle",
+      fill: { color: c === highlightCol && r > 0 ? C.tint : C.bg },
+      border: [
+        { type: "none" }, { type: "none" },
+        { pt: r === 0 ? 1.25 : 0.75, color: r === 0 ? C.muted : C.rule }, { type: "none" },
+      ],
+      margin: [2, 6, 2, 6],
+    },
+  })));
+  slide.addTable(data, { ...box, rowH: box.rowH || 0.32, autoPage: false });
+}
+function content(n) {
+  const s = pres.addSlide({ masterName: "CONTENT" });
+  if (notes[n]) s.addNotes(notes[n]);
+  return s;
+}
+
+// ================================================================ slides
+// 1. Title
+{
+  const s = pres.addSlide({ masterName: "DARK" });
+  s.addText("Does β-VAE compression keep the vortices of the BKT transition?", {
+    x: 0.7, y: 1.35, w: 8.6, h: 1.6, fontFace: HEAD, fontSize: 32, bold: true,
+    color: C.onDark, align: "center", valign: "middle", margin: 0, isTextBox: true,
+  });
+  s.addText("The 2D XY model, a β-VAE, and two baselines: PCA and a plain autoencoder", {
+    x: 0.7, y: 3.05, w: 8.6, h: 0.5, fontFace: BODY, fontSize: 18, color: "C9D3DD",
+    align: "center", margin: 0, isTextBox: true,
+  });
+  s.addText("Derek Nester  ·  Physics 4080  ·  Washington University in St. Louis  ·  December 1, 2026", {
+    x: 0.7, y: 4.4, w: 8.6, h: 0.4, fontFace: BODY, fontSize: 14, color: "AAB6C2",
+    align: "center", margin: 0, isTextBox: true,
+  });
+  s.addNotes(notes[1]);
+}
+
+// 2. BKT
+{
+  const s = content(2);
+  title(s, "The BKT transition has no order parameter, only vortices");
+  image(s, "s02_samples.png", { x: 0.5, y: 1.15, w: 9.0, h: 2.35 });
+  bullets(s, [
+    [{ text: "H = −J Σ cos(θ_i − θ_j)", bold: true }, { text: " on an L × L periodic lattice of planar spins" }],
+    [{ text: "Mermin–Wagner: ", bold: true }, { text: "no spontaneous order in 2D at T > 0, so |m| → 0 as L → ∞" }],
+  ], { x: 0.5, y: 3.7, w: 4.3, h: 1.4 }, 15);
+  bullets(s, [
+    [{ text: "Below T_BKT ", bold: true }, { text: "vortex–antivortex pairs are bound; above it they unbind" }],
+    [{ text: "Vortex: ", bold: true }, { text: "plaquette winding w = ±1;  ρᵥ = (1/N) Σ |w|" }],
+  ], { x: 5.2, y: 3.7, w: 4.3, h: 1.4 }, 15);
+  source(s, "Red circles: vortices; blue squares: antivortices. L = 32 test configurations.");
+}
+
+// 3. Prior work and the |m| trap
+{
+  const s = content(3);
+  title(s, "On simulable lattices, |m| is the biggest signal in the data");
+  bullets(s, [
+    [{ text: "Hu, Singh & Scalettar (PRE 2017): ", bold: true }, { text: "PCA on XY spins (L = 30) finds the magnetization circle; it does not recognize vortices" }],
+    [{ text: "Beach, Golubeva & Melko (PRB 2018): ", bold: true }, { text: "a CNN on raw angles classifies the phases using the finite-size magnetization" }],
+    [{ text: "Why |m| is there at all: ", bold: true }, { text: "|m| ∼ L^(−η/2) with η ≤ 1/4, so it vanishes only slowly" }],
+    [{ text: "Check at T = 0.90: ", bold: true }, { text: "|m| = 0.778 (L = 8) → 0.658 (L = 32); ratio 0.846 vs 0.841 predicted" }],
+  ], { x: 0.5, y: 1.3, w: 4.9, h: 3.8 }, 15);
+  image(s, "s03_magnetisation.png", { x: 5.6, y: 1.2, w: 3.9, h: 3.9 });
+  source(s, "Sources: Hu et al., Phys. Rev. E 95, 062122 (2017); Beach et al., Phys. Rev. B 97, 045207 (2018). Results summary §0, §9.");
+}
+
+// 4. Monte Carlo validation
+{
+  const s = content(4);
+  title(s, "The Monte Carlo data reproduce T_BKT to within 1.2σ");
+  image(s, "s04_helicity.png", { x: 0.5, y: 1.15, w: 4.35, h: 3.3 });
+  image(s, "s04_tbkt.png", { x: 5.15, y: 1.15, w: 4.35, h: 3.3 });
+  s.addText([
+    { text: "T_BKT = 0.9001 (+0.0023 / −0.0059)", options: { bold: true, color: C.accent } },
+    { text: "   vs 0.8929 (Hasenbusch 2005). Wolff sampler, L = 8–32; systematic from eight fit variants." },
+  ], { x: 0.5, y: 4.55, w: 9.0, h: 0.5, fontFace: BODY, fontSize: 15, color: C.ink, margin: 0, isTextBox: true });
+  source(s, "Υ is an ensemble quantity, used only for this check. Results summary §0; Hasenbusch, J. Phys. A 38, 5869 (2005).");
+}
+
+// 5. Setup
+{
+  const s = content(5);
+  title(s, "Setup: three models, two measurements");
+  const steps = ["(cos θ, sin θ)\n2 × L × L", "Encoder\n3 conv layers", "μ, σ", "z\n(d = 4)", "Decoder", "Reconstruction"];
+  const w = 1.25, gap = 0.3, y = 1.3, h = 0.8;
+  steps.forEach((t, i) => {
+    const x = 0.5 + i * (w + gap);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: i === 3 ? C.accent : C.tint }, line: { color: i === 3 ? C.accent : C.tint }, rectRadius: 0.06 });
+    s.addText(t, { x, y, w, h, fontFace: BODY, fontSize: 13, bold: i === 3, color: i === 3 ? "FFFFFF" : C.ink, align: "center", valign: "middle", margin: 2, isTextBox: true });
+    if (i < steps.length - 1) {
+      s.addShape(pres.shapes.LINE, { x: x + w + 0.04, y: y + h / 2, w: gap - 0.08, h: 0, line: { color: C.muted, width: 1.5, endArrowType: "triangle" } });
+    }
+  });
+  s.addText([
+    { text: "Loss  ", options: { bold: true, color: C.accent } },
+    { text: "𝓛 = Σ over sites and channels (x − x̂)² + β_KL · D_KL(q(z|x) ‖ N(0, I)), averaged over the batch", options: {} },
+  ], { x: 0.5, y: 2.35, w: 9.0, h: 0.45, fontFace: BODY, fontSize: 16, color: C.ink, margin: 0, isTextBox: true });
+  card(s, { x: 0.5, y: 2.95, w: 2.85, h: 1.45 }, "β-VAE", ["β_KL from 0.01 to 300", "3 seeds each"]);
+  card(s, { x: 3.575, y: 2.95, w: 2.85, h: 1.45 }, "Autoencoder", ["Same network", "No KL term, deterministic code"]);
+  card(s, { x: 6.65, y: 2.95, w: 2.85, h: 1.45 }, "PCA", ["Same number of components", "Linear baseline"]);
+  s.addText([
+    { text: "Measured: ", options: { bold: true } },
+    { text: "vortex slope of reconstructions, and probes on z. 9,600 held-out configurations per L; decoded from μ. Width sweep d = 8–64 at L = 16." },
+  ], { x: 0.5, y: 4.55, w: 9.0, h: 0.55, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true });
+}
+
+// 6. No vortices at d = 4
+{
+  const s = content(6);
+  title(s, "At a 4-dimensional latent, no model reconstructs vortices");
+  image(s, "s06_reconstructions.png", { x: 0.5, y: 1.15, w: 9.0, h: 2.65 });
+  stat(s, { x: 0.5, y: 3.95, w: 4.3, h: 1.2 }, "≤ 0.052", "vortex slope for every model, β_KL and L (1 = kept, 0 = lost)");
+  stat(s, { x: 5.2, y: 3.95, w: 4.3, h: 1.2 }, "1,237 of 9,600", "AE reconstructions with any defect at L = 32, against 7,594 originals");
+  source(s, "Panels: original (18 defects), AE, β-VAE at β_KL = 1 and 100, all with 0 defects. T = 1.10, L = 32. Results summary §1.");
+}
+
+// 7. Collapse
+{
+  const s = content(7);
+  title(s, "Posterior collapse depends on β_KL/(2L²), not on β_KL alone");
+  image(s, "s07_collapse.png", { x: 0.5, y: 1.2, w: 5.9, h: 3.8 }, "left");
+  bullets(s, [
+    [{ text: "Collapse starts at β_KL = 3 ", bold: true }, { text: "for L = 8 and 100 for L = 32: a factor of 33" }],
+    [{ text: "The squared error sums 2L² numbers; ", bold: true }, { text: "the KL term is one number" }],
+    [{ text: "Against β_KL/(2L²), ", bold: true }, { text: "all four sizes fall on one curve" }],
+  ], { x: 6.6, y: 1.4, w: 2.9, h: 3.6 }, 15);
+  source(s, "Active unit: KL > 0.01 nats. Results summary §1, §7.");
+}
+
+// 8. Linear blindness
+{
+  const s = content(8);
+  title(s, "A linear probe cannot see |m|, T or ρᵥ, by symmetry");
+  image(s, "s08_linear_probe.png", { x: 0.5, y: 1.2, w: 5.2, h: 3.8 }, "left");
+  bullets(s, [
+    [{ text: "The code is mostly the magnetization direction: ", bold: true }, { text: "z ≈ A |m| (cos φ, sin φ)" }],
+    [{ text: "O(2) symmetry: ", bold: true }, { text: "φ is uniform and independent of |m|, T and ρᵥ" }],
+    [{ text: "Cov(z, f) ∝ E[|m| f] · E[(cos φ, sin φ)] = 0", bold: true }],
+    [{ text: "PCA: ", bold: true }, { text: "Pearson r with |m| is 0.009, yet the mutual information is 0.79 nats" }],
+  ], { x: 5.9, y: 1.35, w: 3.6, h: 3.7 }, 14);
+  source(s, "Linear R², pooled over temperature, L = 32. Results summary §2.1–2.2, §5.");
+}
+
+// 9. Nonlinear probes
+{
+  const s = content(9);
+  title(s, "The code keeps the global mode and loses local structure");
+  table(s, [
+    ["L", "model", "ρᵥ", "|m|", "energy", "T (pooled)"],
+    ["16", "PCA", "0.050", "0.264", "0.042", "0.886"],
+    ["16", "AE", "0.018", "0.219", "0.020", "0.504"],
+    ["16", "β-VAE, β_KL = 1", "0.017", "0.215", "0.019", "0.442"],
+    ["32", "PCA", "0.012", "0.232", "0.016", "0.924"],
+    ["32", "AE", "0.006", "0.178", "0.008", "0.544"],
+    ["32", "β-VAE, β_KL = 1", "0.005", "0.196", "0.008", "0.522"],
+  ], { x: 0.5, y: 1.3, w: 5.9, colW: [0.45, 1.75, 0.8, 0.8, 0.85, 1.25], rowH: 0.36 }, { numCols: [2, 3, 4, 5], highlightCol: 2 });
+  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 2.5 }, "Best-probe test R²", [
+    [{ text: "Global |m|: ", bold: true }, { text: "0.17–0.38 for every AE and β-VAE" }],
+    [{ text: "Local ρᵥ and energy: ", bold: true }, { text: "both below 0.04, up to d = 64" }],
+  ]);
+  s.addText("Targets are residuals within each temperature, so knowing T alone scores zero. Probes: linear, quadratic, kNN and a small MLP.", {
+    x: 0.5, y: 4.0, w: 9.0, h: 0.6, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true,
+  });
+  source(s, "d = 4 unless stated. Results summary §2.3 (pre-registered rule: commit 1a55802).");
+}
+
+// 10. Energy and global controls
+{
+  const s = content(10);
+  title(s, "Given energy and large-scale structure, z adds nothing at L = 16");
+  table(s, [
+    ["model", "L = 16", "L = 32"],
+    ["AE", "+0.020 → +0.000", "+0.026 → +0.012"],
+    ["β-VAE, β_KL = 1", "+0.016 → −0.003", "+0.024 → +0.010"],
+    ["β-VAE, β_KL = 100", "+0.042 → +0.008", "+0.033 → +0.016"],
+    ["PCA", "+0.059 → +0.019", "+0.057 → +0.028"],
+  ], { x: 0.5, y: 1.3, w: 5.6, colW: [1.9, 1.85, 1.85], rowH: 0.4 }, { numCols: [1, 2], highlightCol: 1 });
+  bullets(s, [
+    [{ text: "ΔR² = R²(ρᵥ | z + C) − R²(ρᵥ | C)", bold: true }],
+    [{ text: "Left of the arrow: ", bold: true }, { text: "C = energy. Right: C = energy + |m| + three lowest Fourier shells" }],
+    [{ text: "L = 32 residual ", bold: true }, { text: "(≤ 0.017 for AE and β-VAE): information beyond those modes, not called vortex information" }],
+  ], { x: 6.35, y: 1.3, w: 3.15, h: 3.8 }, 14);
+  s.addText("Within a temperature, energy alone predicts the ρᵥ residual at R² ≈ 0.44–0.46, because vortices cost energy.", {
+    x: 0.5, y: 3.55, w: 5.6, h: 0.8, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true,
+  });
+  source(s, "MLP probe, d = 4. Rules committed before each run (38a86d3, 06a775b). Results summary §2.3.");
+}
+
+// 11. Capacity curve
+{
+  const s = content(11);
+  title(s, "Vortices need about a quarter of the full dimensionality");
+  image(s, "s11_capacity.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
+  stat(s, { x: 6.1, y: 1.35, w: 3.4, h: 1.2 }, "25–30%", "of the PCA spectrum to reach a vortex slope of 0.5");
+  bullets(s, [
+    "k ≈ 150 of 512 at L = 16",
+    "k ≈ 550 of 2048 at L = 32",
+    "A 4-dimensional code is 0.8% (L = 16) and 0.2% (L = 32) of that",
+  ], { x: 6.1, y: 2.75, w: 3.4, h: 2.3 }, 15);
+  source(s, "PCA reconstructs exactly at k = 2N, so the curve ends at 1. Results summary §2b.");
+}
+
+// 12. Objective indifference
+{
+  const s = content(12);
+  title(s, "The squared-error loss gives no reason to keep vortices");
+  stat(s, { x: 0.5, y: 1.35, w: 4.3, h: 1.3 }, "0.252", "SSE per site to delete 86% of the vortices (10 relaxation steps)", C.green);
+  stat(s, { x: 5.2, y: 1.35, w: 4.3, h: 1.3 }, "0.446", "SSE per site the trained AE already makes (PCA: 0.459)");
+  s.addText("A vortex-free copy of the true configuration scores better than the models' own reconstructions.", {
+    x: 0.5, y: 2.85, w: 9.0, h: 0.45, fontFace: BODY, fontSize: 16, bold: true, color: C.ink, margin: 0, isTextBox: true,
+  });
+  table(s, [
+    ["L = 32", "below T_BKT", "near T_BKT", "above T_BKT"],
+    ["ρᵥ", "0.0015", "0.0117", "0.0694"],
+    ["SSE per site to remove", "0.139", "0.214", "0.360"],
+  ], { x: 0.5, y: 3.5, w: 7.2, colW: [2.7, 1.5, 1.5, 1.5], rowH: 0.36 }, { numCols: [1, 2, 3] });
+  source(s, "Free vortices above T_BKT cost 2.6× more to remove than bound pairs. Results summary §2c.");
+}
+
+// 13. Width sweep
+{
+  const s = content(13);
+  title(s, "Only a wide latent shows the KL penalty: 40% lower slope at d = 64");
+  image(s, "s13_width_sweep.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
+  bullets(s, [
+    [{ text: "d = 64: ", bold: true }, { text: "AE 0.341, β-VAE 0.206, PCA 0.271" }],
+    [{ text: "Up to d = 16 ", bold: true }, { text: "the AE and β-VAE are indistinguishable" }],
+    [{ text: "The AE's slope rises 15× ", bold: true }, { text: "from d = 4 to 64 and is still climbing" }],
+    [{ text: "Autoencoders pass PCA ", bold: true }, { text: "from d = 16; the PCA curve predicted 0.269 at 64, trained PCA gave 0.271" }],
+  ], { x: 6.1, y: 1.35, w: 3.4, h: 3.75 }, 14);
+  source(s, "L = 16, β_KL = 1, 3 seeds. Results summary §8b.");
+}
+
+// 14. Location matching
+{
+  const s = content(14);
+  title(s, "The KL penalty omits vortices; it does not misplace them");
+  image(s, "s14_matched.png", { x: 0.5, y: 1.15, w: 9.0, h: 3.0 });
+  table(s, [
+    ["d = 64, L = 16", "precision", "chance", "one-to-one recall", "defects drawn"],
+    ["AE", "0.915", "0.342", "0.309", "28,346"],
+    ["β-VAE, β_KL = 1", "0.939", "0.377", "0.168", "14,960"],
+  ], { x: 0.5, y: 4.2, w: 9.0, colW: [2.4, 1.4, 1.3, 2.1, 1.8], rowH: 0.3 }, { numCols: [1, 2, 3, 4], fontSize: 13 });
+  source(s, "Recall is 46% lower; the density slope is 40% lower. They are different metrics. Stage 6, Part D.");
+}
+
+// 15. Pre-registration and corrections
+{
+  const s = content(15);
+  title(s, "Decision rules were committed before each run, and review narrowed the claims");
+  card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.6 }, "Committed before the runs", [
+    [{ text: "Probe rule (1a55802): ", bold: true }, { text: "recovered = R² ≥ 0.05 with CI above 0; otherwise a weak trace" }],
+    [{ text: "Control rules ", bold: true }, { text: "(38a86d3, 06a775b), including the wording of a yes" }],
+    [{ text: "Outcome: ", bold: true }, { text: "none of the three pre-registered outcomes matched exactly, and that is how it is reported" }],
+  ], 16);
+  card(s, { x: 5.15, y: 1.35, w: 4.35, h: 3.6 }, "Changed after review", [
+    [{ text: "\"Absent\" → ", bold: true }, { text: "not linearly decodable; a weak trace nonlinearly" }],
+    [{ text: "PCA \"3–6× more\" → ", bold: true }, { text: "artifact of pooling across T (0.187 → 0.016 nats)" }],
+    [{ text: "Bit budget → ", bold: true }, { text: "254 bits, 6.3× short, β-VAE only" }],
+    [{ text: "T_BKT → ", bold: true }, { text: "fit systematics added: 3.2σ → 1.2σ" }],
+  ], 16);
+}
+
+// 16. Limits and next steps
+{
+  const s = content(16);
+  title(s, "Limits and next steps");
+  card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.7 }, "Not shown", [
+    "Where the slope saturates: still climbing at d = 64, L = 16 only",
+    "Anything firm at β_KL ≥ 100 (3 seeds)",
+    "What the L = 32 residual is",
+    "A feature at T_BKT: error rises fastest near T ≈ 1.08",
+  ], 17, "EEF1F4");
+  card(s, { x: 5.15, y: 1.35, w: 4.35, h: 3.7 }, "Next", [
+    "Rotate each configuration so m points along x",
+    "Add a loss term on plaquette winding",
+    "Sweep past d = 64 and at L = 32; larger L for T_BKT",
+  ], 17);
+}
+
+// 17. Takeaway and disclosure
+{
+  const s = pres.addSlide({ masterName: "DARK" });
+  s.addText("At a 4-dimensional latent, every model keeps the global magnetization and drops the vortices. Only a wide latent shows the KL penalty, and it makes the decoder leave vortices out, not put them in the wrong place.", {
+    x: 0.8, y: 0.9, w: 8.4, h: 2.6, fontFace: HEAD, fontSize: 24, bold: true, color: C.onDark,
+    valign: "middle", margin: 0, isTextBox: true,
+  });
+  s.addText([
+    { text: "AI use: ", options: { bold: true } },
+    { text: "I used Claude Code (Anthropic) to write and test code, run analyses, and draft the write-ups, paper and this talk. I set the question, the physics, the models and the stage-by-stage protocol, and reviewed each stage. Itemized in AI_USE.md in the project repository." },
+  ], { x: 0.8, y: 3.85, w: 8.4, h: 1.2, fontFace: BODY, fontSize: 13, color: "C9D3DD", valign: "top", margin: 0, isTextBox: true });
+  s.addNotes(notes[17]);
+}
+
+// ---------------------------------------------------------------- backup
+{
+  const s = pres.addSlide({ masterName: "DARK" });
+  s.addText("Backup", { x: 0.7, y: 2.2, w: 8.6, h: 1.0, fontFace: HEAD, fontSize: 36, bold: true, color: C.onDark, align: "center", margin: 0, isTextBox: true });
+}
+{
+  const s = content(0);
+  title(s, "Backup: reconstruction error peaks above T_BKT, not at it");
+  image(s, "b1_error_L32.png", { x: 0.5, y: 1.15, w: 4.6, h: 3.95 }, "left");
+  bullets(s, [
+    "Every model's error rises most steeply near T ≈ 1.08, where the specific heat peaks",
+    "T_BKT ≈ 0.89–0.90 shows no feature",
+    "I(z; ρᵥ | T) is also flat through T_BKT",
+  ], { x: 5.4, y: 1.35, w: 4.1, h: 3.7 }, 15);
+  source(s, "L = 32; one curve per model and β_KL. Results summary §6.");
+}
+{
+  const s = content(0);
+  title(s, "Backup: the eight T_BKT fit variants");
+  table(s, [
+    ["form", "sizes", "interp.", "T_BKT", "stat", "χ²/dof"],
+    ["a/(ln L)²", "8–32", "linear", "0.9001", "0.0023", "0.13/2"],
+    ["a/(ln L)²", "8–32", "quadratic", "0.9002", "0.0024", "1.28/2"],
+    ["a/(ln L)²", "16–32", "linear", "0.8985", "0.0055", "0.02/1"],
+    ["a/(ln L)²", "16–32", "quadratic", "0.8959", "0.0062", "0.70/1"],
+    ["a/(ln L + c)²", "8–32", "linear", "0.8956", "0.0762", "0.04/1"],
+    ["a/(ln L + c)²", "8–32", "quadratic", "0.8892", "0.0867", "0.90/1"],
+    ["a/(ln L + c)²", "16–32", "linear", "0.9051", "0.2307", "0 dof"],
+    ["a/(ln L + c)²", "16–32", "quadratic", "0.9130", "0.1763", "0 dof"],
+  ], { x: 0.5, y: 1.2, w: 9.0, colW: [2.0, 1.1, 1.4, 1.4, 1.4, 1.7], rowH: 0.36 }, { numCols: [3, 4, 5], fontSize: 13 });
+  source(s, "sys = half the range of variants with ≥ 1 dof; applied downward only. Form A alone gives 2.3σ. Results summary §0.");
+}
+{
+  const s = content(0);
+  title(s, "Backup: pooling residuals across temperature inflated the old MI numbers");
+  table(s, [
+    ["L = 32, d = 4, ρᵥ", "pooled, per-dim max", "pooled, full z", "per-T, per-dim max", "per-T, full z"],
+    ["PCA", "0.187", "0.264", "0.020", "0.016"],
+    ["AE", "0.025", "0.121", "0.009", "−0.002"],
+  ], { x: 0.5, y: 1.3, w: 9.0, colW: [2.2, 1.9, 1.5, 1.9, 1.5], rowH: 0.4 }, { numCols: [1, 2, 3, 4], highlightCol: 4, fontSize: 13 });
+  bullets(s, [
+    "Removing the per-T mean leaves the per-T spread, which still depends on T",
+    "KSG with n = 300 per bin recovers 78% of a true 0.2 nats at d = 4, 30% at d = 16 and 6% at d = 64",
+  ], { x: 0.5, y: 3.0, w: 9.0, h: 2.0 }, 15);
+  source(s, "KSG, k = 3 (table). Stage 6, Part C.");
+}
+{
+  const s = content(0);
+  title(s, "Backup: the β-VAE's channel is 6.3× too small for the vortices");
+  stat(s, { x: 0.5, y: 1.4, w: 4.3, h: 1.3 }, "≈ 254 bits", "to place 36 defects among 1024 plaquettes, with signs (L = 32)");
+  stat(s, { x: 5.2, y: 1.4, w: 4.3, h: 1.3 }, "40 bits", "the β_KL = 0.01 latent carries (KL = 28 nats)", C.green);
+  bullets(s, [
+    "Pair correlations lower the true requirement, so 6.3× is an upper bound on the shortfall",
+    "Applies to the β-VAE only: the AE and PCA have deterministic codes with no channel limit",
+  ], { x: 0.5, y: 3.1, w: 9.0, h: 1.9 }, 15);
+  source(s, "Results summary §2.5.");
+}
+
+pres.writeFile({ fileName: outPath }).then(f => console.log("wrote", f));
