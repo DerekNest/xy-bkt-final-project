@@ -1192,6 +1192,11 @@ def figure_latent_dim_sweep(config: dict, figure_dir: Path, size: int = 16,
             axes[1].errorbar(xs, means, yerr=spreads, marker=marker, color=colour,
                              label=label)
     axes[1].set_xscale("log")
+    # Label only the trained widths: the default log ticks (4x10^0, 3x10^1 ...)
+    # overlap on this short range.
+    axes[1].set_xticks(latent_dims_all := sorted({4, *config["models"]["latent_dim_sweep"]}))
+    axes[1].set_xticklabels([str(d) for d in latent_dims_all])
+    axes[1].minorticks_off()
     axes[1].set_xlabel("latent dimension")
     axes[1].set_ylabel(r"vortex slope")
     axes[1].set_title("(b) Trained range only")

@@ -432,10 +432,13 @@ def figure_extrapolation(result: dict, summary: dict, config: dict, figure_dir: 
                   alpha=0.55 if r["dof"] == 0 else 0.9, label=label)
     axis.axhline(result["reference"], color="#CC79A7", linewidth=1.4, linestyle=":",
                  label=f"Hasenbusch 2005: {result['reference']}")
-    axis.errorbar([0.0], [summary["t_bkt"]], yerr=[[summary["total"]], [summary["total"]]],
+    # The quoted error is asymmetric: the systematic only pulls downward,
+    # because every fit variant that sets it lies at or below the Stage 1 value
+    # and finite-size crossings approach T_BKT from above.
+    axis.errorbar([0.0], [summary["t_bkt"]], yerr=[[summary["total"]], [summary["stat"]]],
                   color="#CC79A7", marker="D", capsize=4, zorder=6,
-                  label=f"this work: {summary['t_bkt']:.4f} ± {summary['stat']:.4f} ± "
-                        f"{summary['sys']:.4f}")
+                  label=f"this work: {summary['t_bkt']:.4f} "
+                        f"+{summary['stat']:.4f} / −{summary['total']:.4f}")
     axis.set_xlim(-0.005, 0.25)
     # The zero-dof form-B curves run off steeply beyond L = 8; clip the view to
     # the data and the extrapolated region rather than let them set the scale.

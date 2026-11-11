@@ -735,3 +735,24 @@ The L = 16 latent_dim sweep:
     perpendicular to m. This is invariant, but the power spectrum does not
     capture it. PCA's components encode it directly, which fits PCA having
     the largest residual.
+
+### Corrections found while preparing the talk (2026-11-11)
+
+Checked against `results/` before changing anything:
+* **The β_KL = 100 row of the §2.1 table was wrong.** The pooled linear R²
+  at L = 32 is |m| 0.24 ± 0.13 (seeds 0.38, 0.27, 0.07), T 0.25 ± 0.13 and
+  ρ_v 0.30 ± 0.18. The table had seed 0's |m| and T values next to ρ_v's
+  spread. fig19 was always correct.
+* **The |m| range was wrong.** The within-temperature |m| best-probe range
+  for the AE and β-VAE is 0.17–0.38; 0.48 is PCA.
+* **The residual bound needs a qualifier.** The L = 32 residual ΔR² ≤ 0.017
+  (Part B3) is for the AE and β-VAE; PCA's is +0.028.
+* **Not an error.** At k = 4 the PCA capacity curve (0.020) sits below the
+  trained PCA (0.029) because the curve's PCA is fitted on an 8000-configuration
+  training subsample (`analyze.pca_capacity_curve`), and the trained model on
+  the full training split. From k = 8 up the two agree to within 0.003.
+* **Rounding.** The downward T_BKT error is √(0.00225² + 0.00549²) =
+  **0.0059** from the unrounded values. The earlier "0.0060" combined the
+  already-rounded 0.0023 and 0.0055. The significance (1.2σ) is unchanged.
+  fig25 now draws this asymmetric bar, and fig21(b) labels only the trained
+  widths, because the default log ticks overlapped.

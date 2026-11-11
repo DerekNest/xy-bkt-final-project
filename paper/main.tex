@@ -1,8 +1,10 @@
 % =============================================================================
-% DRAFT -- built from docs/results_summary.md (commit a13497f) and
-% docs/stage_6.md.  Every number here is taken from those documents, which
-% were checked against results/.  Compile with pdflatex + bibtex (REVTeX 4.2),
-% e.g. on Overleaf: upload this folder, main file main.tex.
+% DRAFT -- built from docs/results_summary.md and docs/stage_6.md.  Every
+% number here is taken from those documents (or from
+% results/stage6/tbkt_systematics.md), which were checked against results/.
+% Compile with tectonic (tectonic paper/main.tex) or pdflatex + bibtex
+% (REVTeX 4.2), e.g. on Overleaf: upload this folder, main file main.tex.
+% Figures are regenerated without titles by paper/make_figures.py.
 %
 % Items marked TODO need the author's input before submission.
 % =============================================================================
@@ -20,8 +22,8 @@
 
 \begin{document}
 
-\title{Does $\beta$-VAE compression keep the vortices of the BKT transition?\\
-A study of the two-dimensional XY model}
+\title{\texorpdfstring{Does $\beta$-VAE compression keep the vortices of the BKT transition?\\
+A study of the two-dimensional XY model}{Does beta-VAE compression keep the vortices of the BKT transition? A study of the two-dimensional XY model}}
 
 \author{Derek Nester}
 \affiliation{Department of Physics, Washington University in St.\ Louis,
@@ -34,24 +36,26 @@ We ask whether the latent code of a $\beta$-variational autoencoder
 ($\beta$-VAE) trained on equilibrium configurations of the two-dimensional XY
 model retains the vortex physics that drives the
 Berezinskii--Kosterlitz--Thouless (BKT) transition, and how that changes as the
-KL weight $\bkl$ is increased. Configurations on $L=8$--$32$ lattices are
-generated with a Wolff cluster sampler and validated by a finite-size
-extrapolation of the helicity-modulus crossing, which gives
-$\Tbkt = 0.9001^{+0.0023}_{-0.0060}$, consistent with the literature value
+Kullback--Leibler (KL) weight $\bkl$ is increased. Configurations on
+$L=8$--$32$ lattices are generated with a Wolff cluster sampler and validated
+by a finite-size extrapolation of the helicity-modulus crossing, which gives
+$\Tbkt = 0.9001^{+0.0023}_{-0.0059}$, consistent with the literature value
 $0.8929$ at $1.2\sigma$. At a four-dimensional latent, reconstructions from
 every model---the $\beta$-VAE at all nine $\bkl$ values, a plain autoencoder,
 and principal component analysis (PCA)---contain almost no vortices
-(vortex-density slope $\le 0.052$). Nonlinear probes show that the codes keep
-the global magnetization mode (within-temperature $R^2$ of $0.17$--$0.48$) and
-lose local structure: the vortex count and the energy are both recovered at
-$R^2<0.04$. Once the energy and the lowest Fourier modes are also supplied, the
-latent adds no further information about the vortex count at $L=16$; a residual
-of $\Delta R^2 \le 0.017$ survives at $L=32$. A PCA capacity curve shows
-vortices need roughly 25--30\% of the full dimensionality. Widening the latent
-to 64 dimensions restores part of the vortex content, and there the KL penalty
-matters: relative to an unregularized autoencoder, the $\beta$-VAE at $\bkl=1$
-has a 40\% lower vortex-density slope and 46\% lower location-matched recall,
-while placing the vortices it keeps at least as accurately.
+(vortex-density slope $\le 0.052$). Nonlinear probes show that the
+autoencoder and $\beta$-VAE codes keep the global magnetization mode
+(within-temperature $R^2$ of $0.17$--$0.38$) and lose local structure: the
+vortex count and the energy are both recovered at $R^2<0.04$. Once the energy
+and the lowest Fourier modes are also supplied, these latents add no further
+information about the vortex count at $L=16$; at $L=32$ a residual of
+$\Delta R^2 \le 0.017$ survives for the autoencoder and $\beta$-VAE. A PCA
+capacity curve shows that vortices need roughly 25--30\% of the full
+dimensionality. Widening the latent to 64 dimensions restores part of the
+vortex content, and there the KL penalty matters: relative to an unregularized
+autoencoder, the $\beta$-VAE at $\bkl=1$ has a 40\% lower vortex-density slope
+and a 46\% lower location-matched recall, while placing the vortices it keeps
+at least as accurately.
 \end{abstract}
 
 \maketitle
@@ -62,17 +66,19 @@ while placing the vortices it keeps at least as accurately.
 
 The two-dimensional XY model has no ordered phase at any $T>0$: by the
 Mermin--Wagner theorem a continuous symmetry cannot break spontaneously in two
-dimensions~\cite{Mermin1966}. It nevertheless has a phase transition, driven by
-topological defects. Below $\Tbkt$ vortices and antivortices exist only in
-tightly bound pairs; above it the pairs unbind and free vortices
+dimensions~\cite{Mermin1966}. It nevertheless has a phase transition, the
+Berezinskii--Kosterlitz--Thouless (BKT) transition, driven by topological
+defects. Below $\Tbkt$ vortices and antivortices exist only in tightly bound
+pairs; above it the pairs unbind and free vortices
 proliferate~\cite{Berezinskii1971,Kosterlitz1973}. Unlike conventional
 symmetry-breaking transitions, there is no order parameter that distinguishes
 the two phases in the thermodynamic limit.
 
 That makes the model a hard test for unsupervised methods. Earlier work found
-that PCA applied to raw XY spins recovers the rotational symmetry but cannot
-recognize vortices~\cite{Hu2017}, and that supervised convolutional networks
-classify the phases by learning the finite-size magnetization rather than the
+that principal component analysis (PCA) of raw XY spins recovers the
+rotational symmetry but cannot recognize vortices~\cite{Hu2017}, and that
+supervised convolutional networks given raw angles classify the phases by
+learning the finite-size magnetization rather than the
 vortices~\cite{Beach2018}. Here we ask a related but distinct question about a
 generative model. A $\beta$-VAE~\cite{Kingma2014,Higgins2017} compresses each
 configuration into a low-dimensional latent code, with the KL weight $\bkl$
@@ -80,24 +86,27 @@ controlling how aggressively. \emph{As $\bkl$ grows, does the code keep or
 discard the vortex physics?}
 
 We answer this with three complementary measurements: whether vortices survive
-in the reconstructions, whether information about them survives in the latent
-code (tested with nonlinear probes and a multivariate mutual-information
-estimator, with the probe interpretation pre-registered), and how both depend
+in the reconstructions; whether information about them survives in the latent
+code, tested with nonlinear probes and a multivariate mutual-information
+estimator, with the probe interpretation pre-registered; and how both depend
 on the width of the latent. We compare against two baselines, PCA and an
 unregularized autoencoder (AE) with the same architecture.
+Section~\ref{sec:data} describes the Monte Carlo data, Sec.~\ref{sec:methods}
+the models and measurements, Sec.~\ref{sec:results} the results, and
+Sec.~\ref{sec:discussion} their relation to earlier work.
 
 % -----------------------------------------------------------------------------
-\section{Model and Monte Carlo data}
+\section{\label{sec:data}Model and Monte Carlo data}
 % -----------------------------------------------------------------------------
 
 \subsection{The XY model and its observables}
 
 The Hamiltonian is
 \begin{equation}
-  H = -J\sum_{\langle ij\rangle}\cos(\theta_i-\theta_j)
+  H = -J\sum_{\langle ij\rangle}\cos(\theta_i-\theta_j),
 \end{equation}
 on an $L\times L$ periodic square lattice with $N=L^2$ planar unit spins
-$\mathbf{s}_i=(\cos\theta_i,\sin\theta_i)$ and $J=k_B=1$. Four
+$\mathbf{s}_i=(\cos\theta_i,\sin\theta_i)$, in units with $J=k_B=1$. Three
 per-configuration observables are used: the energy per spin $e$, the
 magnetization $|m| = |N^{-1}\sum_i\mathbf{s}_i|$, and the vortex density
 $\rhov = N^{-1}\sum_p |w_p|$, where the winding number of plaquette $p$ is
@@ -109,22 +118,24 @@ with each bond difference wrapped into $(-\pi,\pi]$ before summing. On a torus
 $\sum_p w_p = 0$ exactly.
 
 The helicity modulus $\Upsilon$, the response of the free energy to a twist in
-the boundary conditions, is used to locate the transition. It is an ensemble
-quantity, built from a mean and a second moment over many configurations at
-fixed $(L,T)$, and has no per-configuration value. It is used only to validate
-the Monte Carlo data; every comparison between a configuration, its latent code
-and its reconstruction uses $\rhov$, $|m|$ and $e$.
+the boundary conditions, is used only to locate the transition and validate
+the Monte Carlo data. It is an ensemble quantity, built from a mean and a
+second moment over many configurations at fixed $(L,T)$, and a single
+configuration has no helicity modulus. Every comparison between a
+configuration, its latent code and its reconstruction therefore uses $\rhov$,
+$|m|$ and $e$.
 
-The magnetization deserves comment. In the thermodynamic limit $|m|\to0$ at
-every $T>0$, but below $\Tbkt$ correlations decay as a power law, so
+On accessible lattices the magnetization is the largest signal in the data,
+even though it vanishes in the thermodynamic limit. There $|m|\to0$ at every
+$T>0$, but below $\Tbkt$ correlations decay as a power law, so
 $|m|\sim L^{-\eta(T)/2}$ with $\eta\le 1/4$: it vanishes only as a small power
 of $L$. Our data are consistent with this. At $T=0.90$, just above $\Tbkt$,
 $|m|$ falls from $0.778$ at $L=8$ to $0.658$ at $L=32$, a ratio of $0.846$,
-against $(32/8)^{-1/8}=0.841$ for the critical $\eta=1/4$ (below $\Tbkt$,
+against $(32/8)^{-1/8}=0.841$ for the critical $\eta=1/4$. (Below $\Tbkt$,
 $\eta(T)<1/4$ varies with $T$, so this check relies on $T=0.90$ being near
-$\Tbkt$). On accessible lattices $|m|$ is therefore the largest and
-easiest-to-learn signal in the data, and exactly what an unsupervised model can
-latch onto without learning about vortices. We track it deliberately.
+$\Tbkt$.) The finite-size magnetization is therefore the easiest signal for an
+unsupervised model to learn without learning anything about vortices, and we
+track it deliberately.
 
 \subsection{Sampling and validation}
 
@@ -142,7 +153,7 @@ jump~\cite{Nelson1977} at $T^*(L) = 0.9614(23)$, $0.9353(17)$, $0.9263(11)$ and
 $0.9222(22)$ for $L=8,16,24,32$. Extrapolating with
 $T^*(L)=\Tbkt + a/(\ln L)^2$ gives
 \begin{equation}
-  \Tbkt = 0.9001^{+0.0023}_{-0.0060},
+  \Tbkt = 0.9001^{+0.0023}_{-0.0059},
   \label{eq:tbkt}
 \end{equation}
 against $0.8929$ from high-precision simulations~\cite{Hasenbusch2005}
@@ -150,21 +161,23 @@ against $0.8929$ from high-precision simulations~\cite{Hasenbusch2005}
 the per-chain data. The systematic error is half the spread over eight fit
 variants: the form above or $a/(\ln L + c)^2$ with $c$ free, with or without
 $L=8$, and linear or local-quadratic interpolation of each crossing on the
-temperature grid (Table~\ref{tab:tbkt}). The combination rule was fixed before
-the bootstrap was run. Because crossings approach $\Tbkt$ from above and every
-variant that sets the systematic lies at or below $0.9001$, the systematic
-($0.0055$) is applied downward only, combined in quadrature with the
-statistical error. The offset of $+0.0072$ is then $1.2\sigma$. The systematic
-is dominated by the three-parameter form, which four sizes constrain poorly;
-taking it from the two-parameter form alone gives $0.0021$ and $2.3\sigma$.
-Either way, the offset has the sign finite-size scaling predicts: dropping
-$L=8$ moves the estimate down toward the literature value.
+temperature grid (Table~\ref{tab:tbkt}). This combination rule was written
+into the analysis code before the bootstrap was run, although it was committed
+together with the results, so the repository history alone does not prove the
+order. Because crossings approach $\Tbkt$ from above and every variant that
+sets the systematic lies at or below $0.9001$, the systematic ($0.0055$) is
+applied downward only, combined in quadrature with the statistical error. The
+offset of $+0.0072$ from the literature value is then $1.2\sigma$. The
+systematic is dominated by the three-parameter form, which four sizes
+constrain poorly; taking it from the two-parameter form alone gives $0.0021$
+and $2.3\sigma$. Either way, the offset has the sign finite-size scaling
+predicts: dropping $L=8$ moves the estimate down toward the literature value.
 
 \begin{table}
 \caption{\label{tab:tbkt}Fit variants for the extrapolation of $T^*(L)$.
-Statistical errors are bootstrap standard deviations. The two zero-dof
-variants are exact three-parameter interpolations and do not set the
-systematic.}
+Statistical errors (stat) are bootstrap standard deviations; dof is the number
+of degrees of freedom. The two zero-dof variants are exact three-parameter
+interpolations and do not set the systematic error.}
 \begin{ruledtabular}
 \begin{tabular}{llllll}
 form & sizes & interp. & $\Tbkt$ & stat & $\chi^2$/dof \\
@@ -183,13 +196,20 @@ $a/(\ln L{+}c)^2$ & 16--32 & quad. & 0.9130 & 0.1763 & 0 dof \\
 
 \begin{figure}
 \includegraphics[width=\columnwidth]{figures/fig25_tbkt_systematics.png}
-\caption{\label{fig:tbkt}Crossing temperatures $T^*(L)$ against $1/(\ln L)^2$
-for both interpolation schemes, with all eight fits and the literature
+\caption{\label{fig:tbkt}Finite-size extrapolation of the helicity-modulus
+crossing. Crossing temperatures $T^*(L)$ against $1/(\ln L)^2$ from linear
+(filled circles) and local-quadratic (open squares) interpolation, with all
+eight fits of Table~\ref{tab:tbkt}. In the legend, A is the form
+$a/(\ln L)^2$, B is $a/(\ln L+c)^2$, and ``noL8'' marks fits without $L=8$;
+each entry gives that fit's $\Tbkt$, and the two zero-dof fits are drawn
+lighter. The diamond at $1/(\ln L)^2=0$ is our estimate with the statistical
+and systematic errors combined symmetrically (the text adopts the asymmetric
+error of Eq.~(\ref{eq:tbkt})). The dotted line is the literature
 value~\cite{Hasenbusch2005}.}
 \end{figure}
 
 % -----------------------------------------------------------------------------
-\section{Models and measurements}
+\section{\label{sec:methods}Models and measurements}
 % -----------------------------------------------------------------------------
 
 \subsection{Data, models and training}
@@ -197,17 +217,19 @@ value~\cite{Hasenbusch2005}.}
 Each configuration is encoded as a two-channel image
 $(\cos\theta,\sin\theta)\in\mathbb{R}^{2\times L\times L}$. Each $(L,T)$ chain
 is split in Markov time into contiguous train, validation and test blocks
-(70/15/15\%), so every temperature appears in every split and neighbouring
-train and test configurations are confined to two block boundaries. All results
-are on the held-out test split (9600 configurations per $L$).
+(70/15/15\%), so every temperature appears in every split and correlations
+between neighboring train and test configurations are confined to two block
+boundaries. All results are on the held-out test split (9600 configurations
+per $L$).
 
-The encoder has three convolutional layers (32, 64, 128 channels, $3\times3$
-kernels, GELU), the first two with stride 2, all with circular padding so that
-the network sees the same periodic boundaries as the Hamiltonian. A linear
-layer maps the features to the posterior mean $\bm{\mu}$ and log-variance of a
-$d$-dimensional Gaussian latent. The decoder mirrors the encoder with
-upsampling and convolution, and its two output channels are normalized to unit
-length, so every output is an angle field by construction. The loss is
+The encoder has three convolutional layers (32, 64 and 128 channels,
+$3\times3$ kernels, Gaussian error linear unit activations), the first two
+with stride 2, all with circular padding so that the network sees the same
+periodic boundaries as the Hamiltonian. A linear layer maps the features to
+the posterior mean $\bm{\mu}$ and log-variance of a $d$-dimensional Gaussian
+latent. The decoder mirrors the encoder with upsampling and convolution, and
+its two output channels are normalized to unit length, so every output is an
+angle field by construction. The loss is
 \begin{equation}
   \mathcal{L} = \Big\langle \sum_{i,c}\big(x_{ic}-\hat{x}_{ic}\big)^2
                + \bkl\,D_{\mathrm{KL}}\big(q(\mathbf{z}|\mathbf{x})\,\|\,
@@ -215,27 +237,29 @@ length, so every output is an angle field by construction. The loss is
 \end{equation}
 summed over sites $i$ and channels $c$ and averaged over the batch. Because the
 reconstruction term grows as $2L^2$, the regularizer's strength per site is
-$\bkl/(2L^2)$, which we call the effective $\beta$. The AE is the same network
+$\bkl/(2L^2)$, which we call the effective $\bkl$. The AE is the same network
 without the KL term and with a deterministic code. PCA uses $d$ components of
 the flattened $(\cos\theta,\sin\theta)$ vectors.
 
-The main sweep uses $d=4$ and $\bkl\in\{0.01, 0.1, 0.3, 1, 3, 10, 30, 100, 300\}$
+The main sweep uses $d=4$ and $\bkl\in\{0.01,\allowbreak 0.1,\allowbreak 0.3,\allowbreak 1,\allowbreak 3,\allowbreak 10,\allowbreak 30,\allowbreak 100,\allowbreak 300\}$
 at all four $L$, with three training seeds per setting (124 runs including AE
-and PCA). A follow-up sweep at $L=16$ uses $d\in\{8,16,32,64\}$ for PCA, AE and
-the $\beta$-VAE at $\bkl=1$. All networks are trained with Adam (learning rate
-$10^{-3}$, batch 256, gradient clipping at norm 5) for a fixed 50 epochs, and
-the weights with the best validation loss are kept. Every reconstruction is
-decoded from the posterior mean $\bm{\mu}$, never from a sample of $\mathbf{z}$.
+and PCA). A follow-up sweep at $L=16$ uses $d\in\{8,16,32,64\}$ for PCA, the AE
+and the $\beta$-VAE at $\bkl=1$. All networks are trained with Adam (learning
+rate $10^{-3}$, batch size 256, gradient clipping at norm 5) for a fixed 50
+epochs, and the weights with the best validation loss are kept. Every
+reconstruction is decoded from the posterior mean $\bm{\mu}$, never from a
+sample of $\mathbf{z}$.
 
 \subsection{Measurements}
 
-\emph{Vortex preservation.} The slope of $\rhov(\text{reconstruction})$
-regressed on $\rhov(\text{original})$ through the origin over the test split:
-1 means vortices preserved on average, 0 means all lost.
+\emph{Vortex preservation.} The vortex-density slope is the slope of
+$\rhov(\text{reconstruction})$ regressed on $\rhov(\text{original})$ through
+the origin over the test split: 1 means vortices are preserved on average, 0
+means all are lost.
 
 \emph{Location matching.} A reconstructed defect is matched if the original has
 a defect of the same sign within one plaquette (Chebyshev distance, periodic).
-This gives precision and recall. Two controls are reported: a chance level,
+This gives a precision and a recall. Two controls are reported: a chance level,
 computed by scoring each reconstruction against a different original at the
 same temperature; and a one-to-one recall bound, since one reconstructed defect
 can otherwise match two adjacent originals.
@@ -243,31 +267,35 @@ can otherwise match two adjacent originals.
 \emph{Latent probes.} To ask what $\mathbf{z}$ contains, we fit four probes on
 train-split latents, choose hyperparameters on validation data, and score test
 $R^2$. The probes are linear regression; ridge regression on
-$[\mathbf{z},\|\mathbf{z}\|, z_i^2, z_iz_j]$; $k$-nearest neighbours; and a
-two-hidden-layer MLP. Targets are residualized within temperature by
-subtracting train-split means at each $(L,T)$, so that a code that merely
-encodes $T$ cannot score. Confidence intervals come from a block bootstrap
-within each temperature. The interpretation rules were committed to the
-project repository before any probe was run.
+$[\mathbf{z},\|\mathbf{z}\|, z_i^2, z_iz_j]$; $k$-nearest neighbors; and a
+multilayer perceptron (MLP) with two hidden layers. Targets are residualized
+within temperature by subtracting train-split means at each $(L,T)$, so that a
+code that merely encodes $T$ cannot score. Confidence intervals (CIs) come from
+a block bootstrap within each temperature. The interpretation rules, including
+three possible outcomes---the vortex information is encoded but not
+reconstructed; it is not encoded, which requires the $|m|$ and energy
+references to be recovered; or the test is inconclusive, if both references
+fail---were committed to the project repository before any probe was run.
 
-\emph{Mutual information.} The Kraskov--St\"ogbauer--Grassberger
-estimator~\cite{Kraskov2004} is applied to the full latent inside each
-temperature bin ($n=300$ per bin) and averaged over bins.
+\emph{Mutual information.} We estimate the mutual information
+$I(\mathbf{z};y)$ between the full latent and a target $y$ with the
+Kraskov--St\"ogbauer--Grassberger (KSG) estimator~\cite{Kraskov2004},
+applied inside each temperature bin ($n=300$ per bin) and averaged over bins,
+giving $I(\mathbf{z};y|T)$.
 
 % -----------------------------------------------------------------------------
-\section{Results}
+\section{\label{sec:results}Results}
 % -----------------------------------------------------------------------------
 
-\subsection{Reconstructions contain no vortices at $d=4$}
+\subsection{\texorpdfstring{Reconstructions contain no vortices at $d=4$}{Reconstructions contain no vortices at d=4}}
 
 At $d=4$ no model exceeds a vortex-density slope of $0.052$, and the slope falls
 with $L$ for every model (Table~\ref{tab:slopes}). At $L=32$ the originals
 average $\rhov=0.0352$ (about 36 defects per configuration) while AE
 reconstructions average $0.00027$; only 1237 of 9600 AE reconstructions contain
-a single defect, against 7594 originals. Figure~\ref{fig:recon} shows the
+even a single defect, against 7594 originals. Figure~\ref{fig:recon} shows the
 typical result: a $T=1.10$ configuration with 18 defects beside six
-reconstructions (PCA, AE and the $\beta$-VAE at $\bkl=0.01$, 1, 10 and 100),
-each a smooth field with no defects at all.
+reconstructions, each a smooth field with no defects at all.
 
 \begin{table}
 \caption{\label{tab:slopes}Vortex-density slope of reconstructions at $d=4$
@@ -288,34 +316,40 @@ $\bkl=100$ & 0.001(1) & 0.000 & 0.000 & 0.000 \\
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig18_reconstructions_L32.png}
-\caption{\label{fig:recon}A test configuration at $T=1.10$, $L=32$ (left) and
-its reconstructions by PCA, the AE and the $\beta$-VAE at four values of
-$\bkl$, all with $d=4$. Circles and squares mark vortices and antivortices.}
+\caption{\label{fig:recon}Reconstructions at $d=4$ contain no vortices. Left:
+a test configuration at $T=1.10$, $L=32$. Right: its reconstructions by PCA,
+the AE and the $\beta$-VAE at $\bkl=0.01$, 1, 10 and 100 (training seed 0).
+Arrows show the spin directions, colored by angle; red circles mark vortices
+and blue squares antivortices. Each panel heading gives the number of defects
+and $\rhov$ of that field.}
 \end{figure*}
 
-There are three distinct ways a $\beta$-VAE can lose vortices, and the study
-meets all three:
+A $\beta$-VAE can lose vortices in three distinct ways, and the study meets
+all three:
 \begin{enumerate}
 \item compression, where the latent is too narrow to hold them (Sec.~\ref{sec:capacity});
 \item the decoder and its objective, which has no incentive to draw defects
   (Sec.~\ref{sec:indifferent});
 \item posterior collapse, where latent units switch off entirely.
 \end{enumerate}
-With an active unit defined as KL $>0.01$ nats, all four units are live at
-$\bkl\le1$ for every $L$ and seed. Collapse begins at $\bkl=3$ for $L=8$, $30$
-for $L=16$ and $24$, and $100$ for $L=32$; at $L=8$, $\bkl=300$, two of three
-seeds have no live unit. These thresholds differ by a factor of 33 across $L$,
-but plotted against the effective $\bkl/(2L^2)$ the four sizes fall on one
-curve (Fig.~\ref{fig:collapse}), as the loss normalization predicts. A
+With an active unit defined as one with KL $>0.01$ nats, all four units are
+live at $\bkl\le1$ for every $L$ and seed. Collapse begins at $\bkl=3$ for
+$L=8$, $30$ for $L=16$ and $24$, and $100$ for $L=32$; at $L=8$, $\bkl=300$,
+two of three seeds have no live unit. These thresholds differ by a factor of 33
+across $L$, but plotted against the effective $\bkl/(2L^2)$ the four sizes fall
+on one curve (Fig.~\ref{fig:collapse}), as the loss normalization predicts. A
 statement of the form ``the latent collapses at $\bkl=X$'' is therefore
 meaningful only with $L$ specified.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig16_active_dimensions.png}
-\caption{\label{fig:collapse}Posterior collapse. (a) Participation ratio of the
-per-dimension KL and (b) number of units with KL $>0.01$ nats, against $\bkl$.
-(c) The participation ratio against the effective $\bkl/(2L^2)$: the four
-lattice sizes collapse onto one curve.}
+\caption{\label{fig:collapse}Posterior collapse against the KL weight at
+$d=4$, for $L=8$, 16, 24 and 32 (mean $\pm$ s.d.\ over three seeds).
+(a) Participation ratio $(\sum\kappa)^2/\sum\kappa^2$ of the per-dimension KL
+divergences $\kappa$, an effective number of active units, and (b) the number
+of units with KL $>0.01$ nats, both against $\bkl$. (c) The participation
+ratio against the effective $\bkl/(2L^2)$: the four lattice sizes collapse
+onto one curve.}
 \end{figure*}
 
 \subsection{What the latent contains: the global mode, not local structure}
@@ -336,15 +370,16 @@ does not depend on the direction of the magnetization,
 A linear probe therefore scores $R^2\approx0$ for $|m|$, $T$ and $\rhov$
 whether or not $\mathbf{z}$ contains them. PCA shows this in its plainest form:
 its components $m_x$ and $m_y$ determine $|m|$ exactly, yet have Pearson
-correlation $0.009$ with it, while its (pooled) mutual information with $|m|$
-is $0.79$ nats.
+correlation $0.009$ with it, while its mutual information with $|m|$, pooled
+over temperature, is $0.79$ nats.
 
 \emph{Nonlinear probes.} Table~\ref{tab:probes} gives the best probe for each
 target. Pooled $T$ rises from linear $R^2\approx0$ to $0.43$--$0.92$ with the
 MLP, so temperature is in the code nonlinearly. The within-temperature
-fluctuation of $|m|$ is recovered at $R^2=0.17$--$0.48$ by every AE and
+fluctuation of $|m|$ is recovered at $R^2=0.17$--$0.38$ by every AE and
 $\beta$-VAE. The two quantities built from sums of local terms, the vortex
-count and the energy, are both recovered at $R^2<0.04$ (below $0.025$ at $d=4$,
+count and the energy, are both recovered by these models at $R^2<0.04$ (below
+$0.025$ at $d=4$,
 $\bkl\le10$). The pattern holds up to $d=64$, where $|m|$ reaches $R^2\ge0.30$
 while $\rhov\le0.024$ and $e\le0.034$. The codes keep the global mode and lose
 local structure; vortices are one casualty.
@@ -378,14 +413,14 @@ $L$ & model & $\rhov$ & $|m|$ & $e$ & $T$ \\
 \end{table}
 
 \emph{Is the small vortex signal just energy or large-scale structure?} Within
-a temperature, vortex count and energy are correlated (energy alone predicts
-the $\rhov$ residual at $R^2\approx0.44$--$0.46$). We therefore asked whether
-$\mathbf{z}$ improves the $\rhov$ prediction once other information is given,
-measuring $\Delta R^2 = R^2(\rhov\,|\,[\mathbf{z},C]) - R^2(\rhov\,|\,C)$, with
-both rules again fixed before running. With $C$ the energy alone, $\mathbf{z}$
-helps in every row ($\Delta R^2=+0.009$ to $+0.059$), but only through the MLP;
-the quadratic probe adds almost nothing. With $C$ also containing $|m|$ and the
-spin power spectrum
+a temperature, vortex count and energy are correlated: energy alone predicts
+the $\rhov$ residual at $R^2\approx0.44$--$0.46$. We therefore asked whether
+$\mathbf{z}$ improves the $\rhov$ prediction once other information $C$ is
+given, measuring $\Delta R^2 = R^2(\rhov\,|\,[\mathbf{z},C]) - R^2(\rhov\,|\,C)$,
+with both rules again fixed before running. With $C$ the energy alone,
+$\mathbf{z}$ helps in every row ($\Delta R^2=+0.009$ to $+0.059$), but only
+through the MLP; the quadratic probe adds almost nothing. With $C$ also
+containing $|m|$ and the spin power spectrum
 $P(\mathbf{k})=\sum_a|\hat{s}_a(\mathbf{k})|^2$ at the three lowest wavevector
 shells, the gain vanishes for the AE and $\beta$-VAE at $L=16$
 (Table~\ref{tab:control}). At $L=32$, and for PCA and $\bkl=100$, a residual
@@ -397,9 +432,9 @@ low-$\mathbf{k}$ fluctuations parallel and perpendicular to $\mathbf{m}$, which
 the power spectrum does not capture.
 
 \begin{table}
-\caption{\label{tab:control}MLP $\Delta R^2$ for the $\rhov$ residual when
-$\mathbf{z}$ is added to the energy alone $\rightarrow$ to energy, $|m|$ and
-the three lowest Fourier shells ($d=4$).}
+\caption{\label{tab:control}MLP $\Delta R^2$ for the $\rhov$ residual at
+$d=4$ when $\mathbf{z}$ is added to the energy alone $\rightarrow$ when it is
+added to the energy, $|m|$ and the three lowest Fourier shells.}
 \begin{ruledtabular}
 \begin{tabular}{lll}
 model & $L=16$ & $L=32$ \\
@@ -419,9 +454,9 @@ within-bin shuffle gives a noise floor of $\pm0.006$. Estimating inside bins
 matters. Subtracting per-temperature means and pooling instead leaves the
 residuals dependent through their temperature-dependent spread, which inflates
 the estimate (PCA: $0.187$ pooled versus $0.016$ binned). A calibration on
-Gaussians with known MI shows the estimator recovers only 30\% of a true
-$0.2$ nats at $d=16$ and 6\% at $d=64$ with $n=300$, so we do not use it for the
-wider latents.
+Gaussians with known mutual information shows that the estimator recovers only
+30\% of a true $0.2$ nats at $d=16$ and 6\% at $d=64$ with $n=300$, so we do
+not use it for the wider latents.
 
 \subsection{\label{sec:capacity}How much width do vortices need?}
 
@@ -435,33 +470,36 @@ four-dimensional latent is under 1\% of what a linear code needs.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig20_capacity_curve.png}
-\caption{\label{fig:capacity}PCA capacity curve: vortex-density slope of PCA
-reconstructions against the number of components $k$ (a) and the fraction
-$k/2N$ of the full dimensionality (b). The shaded band marks the latent widths
-used for the trained models.}
+\caption{\label{fig:capacity}PCA capacity curve at $L=16$ and 32:
+vortex-density slope of PCA reconstructions (a) against the number of
+components $k$ and (b) against the fraction $k/2N$ of the full
+dimensionality. PCA is exact at $k=2N$ (marked in a), so each curve ends at a
+slope of 1. The shaded band in (a) spans the latent widths $d=4$--64 used for
+the trained models.}
 \end{figure*}
 
 For the $\beta$-VAE alone there is also an information bound. Specifying which
 36 of 1024 plaquettes carry a defect, and their signs given zero net charge,
 takes about 254 bits, while the $\bkl=0.01$ latent at $L=32$ carries
 $\mathrm{KL}=28$ nats $=40$ bits, short by a factor of 6.3 even if it spent
-everything on vortices. The bound does not apply to the AE or PCA, whose
-deterministic codes have no such channel limit.
+everything on vortices. Pair correlations lower the true requirement, so 6.3 is
+an upper bound on the shortfall. The bound does not apply to the AE or PCA,
+whose deterministic codes have no such channel limit.
 
 \subsection{\label{sec:indifferent}The objective is indifferent to vortices}
 
-We quenched the test configurations toward zero temperature, aligning each
-spin with the sum of its neighbours, and measured what deleting their defects
-costs in the training objective's own units. Ten relaxation steps remove 86\%
-of the vortices at a squared error of $0.252$ per site, while the trained AE
-already incurs $0.446$ and PCA $0.459$. A vortex-free version of the true
-configuration therefore scores better than what the models produce. The cost
-of removal rises through the transition, $0.139$, $0.214$ and $0.360$ per site
-below, near and above $\Tbkt$ at $L=32$, consistent with cheap bound pairs and
-costly free vortices, but even the most expensive band is below the models'
-reconstruction error.
+Deleting the vortices from a configuration costs less, in the training
+objective's own units, than the error the models already make. We quenched the
+test configurations toward zero temperature, aligning each spin with the sum of
+its neighbors. Ten relaxation steps remove 86\% of the vortices at a squared
+error of $0.252$ per site, while the trained AE already incurs $0.446$ and PCA
+$0.459$. A vortex-free version of the true configuration therefore scores
+better than what the models produce. The cost of removal rises through the
+transition, $0.139$, $0.214$ and $0.360$ per site below, near and above
+$\Tbkt$ at $L=32$, consistent with cheap bound pairs and costly free vortices,
+but even the most expensive band is below the models' reconstruction error.
 
-\subsection{Latent width and the effect of $\bkl$}
+\subsection{\texorpdfstring{Latent width and the effect of $\bkl$}{Latent width and the effect of the KL weight}}
 
 Widening the latent at $L=16$ brings vortices back (Fig.~\ref{fig:sweep},
 Table~\ref{tab:sweep}). The AE's slope rises fifteen-fold from $d=4$ to 64
@@ -474,7 +512,9 @@ $\beta$-VAE at $\bkl=1$ retains a slope of $0.206$ against the AE's $0.341$,
 
 \begin{table}
 \caption{\label{tab:sweep}Vortex-density slope against latent width at $L=16$
-(3000-configuration stratified test subsample).}
+(3000-configuration stratified test subsample; mean $\pm$ s.d.\ over three
+seeds). The last column is the PCA capacity curve of Fig.~\ref{fig:capacity}
+at $k=d$.}
 \begin{ruledtabular}
 \begin{tabular}{lllll}
 $d$ & AE & $\bkl=1$ & PCA & PCA curve \\
@@ -490,22 +530,24 @@ $d$ & AE & $\bkl=1$ & PCA & PCA curve \\
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig21_latent_dim_sweep_L16.png}
-\caption{\label{fig:sweep}Vortex-density slope against latent width at
-$L=16$ for the AE, the $\beta$-VAE at $\bkl=1$, and PCA with matched $k$;
-(a) also shows the full PCA curve to $k=2N$.}
+\caption{\label{fig:sweep}Vortex-density slope against latent width $d$ at
+$L=16$ for the AE, the $\beta$-VAE at $\bkl=1$, and PCA with $k=d$ (mean
+$\pm$ s.d.\ over three seeds, on the test subsample of Table~\ref{tab:sweep}).
+(a) Trained models together with the full PCA capacity curve to $k=2N$
+(dashed); (b) the trained range only.}
 \end{figure*}
 
 Location matching on the full test split (Table~\ref{tab:match},
-Fig.~\ref{fig:match}) shows what the restored vortices are. Precision is
-$0.86$--$0.94$, against a chance level of about $0.36$: the vortices the
-decoders draw sit where the original's are. What is lost is recall. The
-decoders reproduce 12--31\% of the original defects (one-to-one bound), so they
-omit vortices rather than invent them. The KL penalty costs recall, not
-precision. At $d=64$ the $\beta$-VAE draws 47\% fewer defects than the AE
-($14{,}960$ against $28{,}346$) at equal or better precision, so its one-to-one
-recall is 46\% lower. These two figures and the 40\% lower density slope are
-different metrics: the slope regresses the reconstruction's density on the
-original's across configurations, while recall counts matched defects.
+Fig.~\ref{fig:match}) shows that the restored vortices are in the right
+places. Precision is $0.86$--$0.94$, against a chance level of about $0.36$:
+the vortices the decoders draw sit where the original's are. What is lost is
+recall. The decoders reproduce 12--31\% of the original defects (one-to-one
+bound), so they omit vortices rather than invent them. The KL penalty costs
+recall, not precision. At $d=64$ the $\beta$-VAE draws 47\% fewer defects than
+the AE ($14{,}960$ against $28{,}346$) at equal or better precision, so its
+one-to-one recall is 46\% lower. These two figures and the 40\% lower density
+slope are different metrics: the slope regresses the reconstruction's density
+on the original's across configurations, while recall counts matched defects.
 
 \begin{table}
 \caption{\label{tab:match}Location-matched vortices at $L=16$ on the full test
@@ -524,11 +566,16 @@ $d$ & model & slope & precision & recall & chance prec. \\
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig24_matched_vortices_L16_ld64.png}
-\caption{\label{fig:match}A test configuration at $T=1.10$, $L=16$, chosen as
-the median defect count in its temperature bin before any reconstruction was
-viewed (left), and its reconstructions by the AE and the $\beta$-VAE at
-$\bkl=1$, both with $d=64$. Filled markers are matched defects; crosses are
-unmatched.}
+\caption{\label{fig:match}Location-matched vortices at $d=64$. Left: a test
+configuration at $T=1.10$, $L=16$, chosen as the median defect count in its
+temperature bin before any reconstruction was viewed. Center and right: its
+reconstructions by the AE and by the $\beta$-VAE at $\bkl=1$ (training
+seed 0). Red marks vortices and blue antivortices; filled circles are matched
+defects (same sign within one plaquette) and crosses are unmatched. In the
+original, a defect is filled if either model recovers it. The panel headings
+give the counts: the AE draws 6 defects, all matched, and reaches 8 of the 10
+originals, which is why a one-to-one bound is also reported; the $\beta$-VAE
+draws 2, both matched.}
 \end{figure*}
 
 \subsection{No signature of the transition in the models}
@@ -540,7 +587,7 @@ $I(\mathbf{z};\rhov|T)$ likewise shows no feature near $\Tbkt$. No model, and
 no latent measure, located the transition.
 
 % -----------------------------------------------------------------------------
-\section{Discussion}
+\section{\label{sec:discussion}Discussion}
 % -----------------------------------------------------------------------------
 
 The closest prior work is Hu, Singh and Scalettar~\cite{Hu2017}, who applied
@@ -587,12 +634,13 @@ Sec.~\ref{sec:indifferent} shows the squared error alone does not.
 At the four-dimensional latent studied, $\beta$-VAE compression discards the
 vortices of the BKT transition, but so do an unregularized autoencoder and PCA:
 the binding constraint is the width of the latent, not $\bkl$. The codes keep
-the global magnetization mode and lose local structure, with the vortex count
-and the energy both nearly absent and, at $L=16$, no vortex information beyond
-what the energy and large-scale structure supply. Vortices need a latent
-comparable to a quarter of the full dimensionality. Only once the latent is
-wide does the KL weight matter, and then it acts by omitting vortices rather
-than misplacing them.
+the global magnetization mode and lose local structure. The vortex count and
+the energy are both recovered only at $R^2<0.04$, and for the autoencoder and
+$\beta$-VAE at $L=16$ no vortex information is detected in the latent beyond
+what the energy and large-scale structure supply. Vortices need a latent comparable to
+a quarter of the full dimensionality. Only once the latent is wide does the KL
+weight matter, and then it acts by omitting vortices rather than misplacing
+them.
 
 \begin{acknowledgments}
 % TODO: acknowledge the course instructor and anyone else as appropriate.

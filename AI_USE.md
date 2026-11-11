@@ -453,3 +453,18 @@ has not been compiled, because LaTeX is not installed. While checking figure
 captions, the AI found a carried-over error: the summary said fig18 shows
 "seven reconstructions (every β_KL)", but it shows six (four β_KL values).
 That error is fixed in both files. The prose is a draft for Derek's revision.
+
+**Talk start and paper revision (2026-11-11).** At Derek's request, two AI
+subagents worked in parallel. One drafted `talk/` (a slide outline with
+speaker notes, Q&A prep, and figure needs). The other revised `paper/main.tex`
+(editorial and APS-conventions pass, figures regenerated without baked-in
+titles by `paper/make_figures.py`, first compile with tectonic). The talk
+agent flagged several doc problems. The main session checked each against
+`results/` and fixed four of them:
+* the β_KL = 100 row of the fig19 table in results_summary §2.1;
+* the AE/β-VAE |m| range (0.17–0.38, not 0.48);
+* the scope of the L = 32 residual (AE/β-VAE only);
+* a rounding error in the T_BKT downward error (0.0059, not 0.0060).
+It also made two figure fixes in `src/`: the asymmetric error bar in fig25,
+and readable ticks in fig21(b). The talk speaker notes are written in Derek's
+voice for him to revise; he must be able to explain all of it.
