@@ -473,7 +473,8 @@ under 1% of that.
 **On the slide:**
 - Figure: `figures/fig20_capacity_curve.png`, panel (b) (slope vs k/2N).
 - Slope 0.5 needs k ≈ 150 of 512 (L = 16) and k ≈ 550 of 2048 (L = 32).
-- A 4-dimensional latent is 0.8% of that at L = 16 and 0.2% at L = 32.
+- A 4-dimensional latent is 0.8% of the full dimensionality at L = 16 and
+  0.2% at L = 32.
 - The vortex content is spread across the spectrum, not sitting in a few top
   components.
 
@@ -485,8 +486,8 @@ under 1% of that.
 > perfectly, so the curve has to end at a slope of 1. To get halfway, a slope
 > of 0.5, you need about 150 out of 512 components at L = 16, and about 550
 > out of 2048 at L = 32. Both are about 25 to 30 percent of the full
-> dimensionality. A 4-dimensional code is under 1% of what a linear code
-> needs. Vortices are small, sharp, local features, so they're spread across
+> dimensionality. A 4-dimensional code is under 1% of the full
+> dimensionality. Vortices are small, sharp, local features, so they're spread across
 > a huge part of the spectrum instead of sitting in a few leading directions.
 
 ---
@@ -535,8 +536,8 @@ models already make, so the objective gives the model no reason to keep them.
 ## Slide 13: Widen the latent, where β_KL starts to matter
 
 **Message:** with more width the vortices come back. The KL term has no
-visible effect up to 16 dimensions, but at 64 the β-VAE keeps 40% less vortex
-density than the AE.
+resolvable effect up to 8 dimensions, and its cost grows with width: 7% at 16,
+17% at 32, and at 64 the β-VAE keeps 40% less vortex density than the AE.
 
 **On the slide:**
 - Figure: `figures/fig21_latent_dim_sweep_L16.png`, panel (b).
@@ -549,7 +550,9 @@ density than the AE.
 | 64 | **0.341** | **0.206** | 0.271 |
 
 - The AE climbs 15× from 4 to 64 with no sign of saturating.
-- Autoencoders trail PCA at 4–8 and pass it from 16 on.
+- β-VAE below the AE by 7% at 16, 17% at 32 (0.157 vs 0.189), 40% at 64.
+- The AE trails PCA at 4–8 and passes it from 16 on. The β-VAE is below PCA
+  again at 32 and 64.
 - The PCA curve predicted 0.269 at 64 before training. The trained PCA gave
   0.271.
 
@@ -558,14 +561,16 @@ density than the AE.
 **Speaker notes:**
 > So if width is the problem, give it width. I reran at L = 16 with 8, 16, 32
 > and 64 latent dimensions. The vortices come back. The autoencoder's slope
-> goes up 15 times from 4 to 64 and is still climbing. The neural nets trail
-> PCA when the code is tiny, and pass it once there's room, from 16 on. That's
-> where the nonlinearity starts paying off.
+> goes up 15 times from 4 to 64 and is still climbing. The autoencoder trails
+> PCA when the code is tiny, and passes it once there's room, from 16 on.
+> That's where the nonlinearity starts paying off.
 >
-> And this is where the original question finally has an answer. Up to 16
-> dimensions the β-VAE and the autoencoder are indistinguishable. At 64 the
-> β-VAE's slope is 0.206 against 0.341 for the autoencoder. So the KL penalty
-> costs 40% of the vortex density the same network keeps without it. The
+> And this is where the original question finally has an answer. At 4 and 8
+> dimensions I can't tell the β-VAE and the autoencoder apart. At 16 the
+> β-VAE is 7% lower, at 32 it's 17% lower, and at 64 its slope is 0.206
+> against 0.341 for the autoencoder. So the KL penalty costs 40% of the
+> vortex density the same network keeps without it, and by 32 dimensions the
+> β-VAE has dropped below plain PCA. The
 > question only has content once the latent is wide enough to hold vortices
 > in the first place.
 
@@ -658,10 +663,12 @@ narrower and more solid.
 >
 > For the follow-up tests, the decision rules were written down and committed
 > to git before each run, so I couldn't move the goalposts after seeing the
-> numbers. The 0.05 cutoff for "recovered" was fixed then. [Decide how to say
-> this. Per AI_USE.md, the AI assistant chose the 0.05 cutoff while writing
-> the pre-registration, and it was committed before any result existed.] When the results didn't fit any of the categories I'd
-> set up, I reported that instead of squeezing them into one.
+> numbers. The 0.05 cutoff for "recovered" was fixed then. I asked for
+> "clearly above zero", and the AI assistant picked 0.05 when it wrote the
+> rule down, before any result existed. With a looser rule the label on the
+> vortex result would change, but the numbers wouldn't. When the results
+> didn't fit any of the categories I'd set up, I reported that instead of
+> squeezing them into one.
 >
 > The headline survived all of this. What changed is that it's now narrower
 > and better supported.
@@ -710,9 +717,9 @@ directly.
 
 **On the slide:**
 > **At a 4-dimensional latent, every model, with or without the KL penalty,
-> keeps the global magnetization and drops the vortices; only once the latent
-> is wide does β_KL matter, and then it makes the decoder leave vortices out
-> rather than put them in the wrong place.**
+> keeps the global magnetization and drops the vortices; the cost of β_KL
+> grows with the width of the latent, and it makes the decoder leave vortices
+> out rather than put them in the wrong place.**
 
 AI-use disclosure (small text box):
 - I used Claude Code (Anthropic) for this project: writing and testing code,
@@ -726,8 +733,9 @@ AI-use disclosure (small text box):
 **Speaker notes:**
 > So the one-sentence version: at a small latent, all of these models, with or
 > without the KL penalty, keep the global magnetization and drop the vortices.
-> Only when the latent is wide does β_KL matter, and then it makes the decoder
-> leave vortices out, not put them in the wrong places.
+> The KL penalty only starts to cost vortices once the latent is wide, and
+> then it makes the decoder leave vortices out, not put them in the wrong
+> places.
 >
 > Per the course policy: I used Claude Code throughout, for writing code,
 > running analyses, drafting the write-ups and the paper, and drafting this

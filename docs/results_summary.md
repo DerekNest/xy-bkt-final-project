@@ -15,7 +15,8 @@ entirely for the autoencoder and β-VAE at L = 16. At L = 32 a residual of
 ΔR² ≤ 0.017 survives for them (+0.028 for PCA), and it cannot be attributed to vortices (§2.3).
 β_KL is not the binding constraint there; the width of the latent is. Neural codes
 only beat linear ones once there is room: the autoencoder trails PCA at
-latent_dim 4–8 and overtakes it from 16. At latent_dim 64, β_KL matters.
+latent_dim 4–8 and overtakes it from 16. The cost of β_KL grows with width
+and is largest at latent_dim 64.
 Compared with the same architecture without the KL term (the AE), the β-VAE at
 β_KL = 1 has a 40% lower vortex-density regression slope (0.206 vs 0.341) and
 recovers 46% fewer of the original vortices at their correct locations
@@ -364,7 +365,9 @@ k = 2N it reconstructs exactly, so the curve is anchored at slope 1.0
 
 Reaching slope 0.5 takes k ≈ 150 of 512 at L = 16 and k ≈ 550 of 2048 at
 L = 32, **about 25–30% of the full dimensionality in both cases**. A
-4-dimensional latent is 0.8% of that at L = 16 and 0.2% at L = 32. The vortex
+4-dimensional latent is 0.8% of the full dimensionality at L = 16 and 0.2%
+at L = 32 (4 of 512 and 4 of 2048).
+ The vortex
 content is spread across a large fraction of the spectrum, not concentrated
 in a few leading directions.
 
@@ -519,15 +522,20 @@ on a 3000-configuration temperature-stratified test subsample:
 
 1. **Capacity was the binding constraint.** The slope climbs 15× from
    latent_dim 4 to 64 for the AE, with no sign of saturation.
-2. **Nonlinearity helps only once there is room.** The autoencoders trail PCA
-   at latent_dim 4–8, overtake it at 16, and at 64 the AE leads by 26%.
-3. **The β_KL effect appears only at width.** At latent_dim 4–16, the AE and
-   β-VAE are indistinguishable. At 64, the β-VAE retains 0.206 against the
+2. **Nonlinearity helps only once there is room.** The AE trails PCA at
+   latent_dim 4–8, overtakes it at 16, and at 64 leads by 26%. The β-VAE
+   passes PCA only at 16 (0.105 vs 0.094) and is below it again at 32 and 64.
+3. **The β_KL cost grows with width.** At latent_dim 4–8 the AE and β-VAE
+   are indistinguishable. At 16 the β-VAE is 7% lower (0.105 vs 0.113, with
+   seed s.d. 0.001), at 32 it is 17% lower. At 64, the β-VAE retains 0.206 against the
    AE's 0.341: **the KL term gives up 40% of the vortex density the same
    architecture reproduces without it.**
 
 The PCA capacity curve predicted this before any of it was trained. It
-forecast 0.269 at k = 64, and the trained PCA delivered 0.271.
+forecast 0.269 at k = 64, and the trained PCA delivered 0.271. The two agree
+within 3% for latent_dim ≥ 8. At latent_dim 4 they differ (0.020 vs 0.029):
+the curve's PCA is fitted on an 8,000-configuration training subsample, the
+trained PCA on the full training split.
 
 ### Are the recovered vortices in the right places? (Stage 6, Part D)
 

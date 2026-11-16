@@ -479,3 +479,13 @@ PDF export of the converted deck; one glyph and the inconsistent bullets were
 fixed and the deck re-uploaded. The AI also corrected the slide 15 speaker
 note: the 0.05 threshold was chosen by the AI, not "approved" by Derek, and
 the note now leaves the wording to him.
+
+**Final review of paper and talk (2026-11-16).** At Derek's request, the AI
+reviewed `paper/main.tex` against the stored results and revised it. It found
+and fixed three overstated or wrong statements (the "under 1% of what a linear
+code needs" figure, "no KL effect up to latent_dim 16", and "the autoencoders
+overtake PCA", which holds for the AE only), tightened the physics wording in
+the introduction, added the ELBO sentence and the quench caveat, and wrote the
+acknowledgments and data-availability statement. The same corrections went
+into `docs/results_summary.md`, `talk/outline.md`, `talk/qa_prep.md` and the
+deck (slides 11, 13, 17 and the slide 15 note). Details in `paper/NOTES.md`.

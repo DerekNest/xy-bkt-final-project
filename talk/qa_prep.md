@@ -167,11 +167,12 @@ capacity curve and the quench experiment show. My first version applied the
 budget to all three models, and that was a mistake. *(RS §2.5)*
 
 **17. If the KL term matters at 64 dimensions, why say it doesn't matter at 4?**
-At latent_dim 4–16 the β-VAE at β_KL = 1 and the AE are indistinguishable in
-vortex slope (0.019 vs 0.023 at 4, 0.105 vs 0.113 at 16), and PCA and the AE
+At latent_dim 4 and 8 the β-VAE at β_KL = 1 and the AE are indistinguishable
+in vortex slope (0.019 vs 0.023 at 4, 0.050 vs 0.051 at 8), and PCA and the AE
 lose vortices just as badly. So at 4 dimensions the width is the binding
-constraint, not β_KL. Only at 64, when the AE reaches 0.341, does the β-VAE fall
-clearly behind at 0.206. *(RS §8b)*
+constraint, not β_KL. The gap opens as the latent widens: 7% at 16 (0.105 vs
+0.113, seed s.d. 0.001), 17% at 32, and 40% at 64, where the AE reaches 0.341
+and the β-VAE 0.206. *(RS §8b)*
 
 **18. Your 40% and 46% numbers disagree. Which is right?**
 Both. They're different metrics. The 40% is the vortex-density regression slope

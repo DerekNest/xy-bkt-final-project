@@ -59,18 +59,35 @@ from cached results, trained models and test data; the full run takes about
 - Conclusion: "no vortex information is detected" (matches the docs' wording)
   and scoped to the AE and β-VAE at L = 16.
 
-## TODO before submission (needs Derek)
+## Changelog (final review, 2026-11-16)
 
-- Acknowledgments: thank the course instructor and anyone else (placeholder
-  in `main.tex`).
-- Data/code availability statement (the repository is private; placeholder
-  in `main.tex`).
-- Remove "--- DRAFT" from `\date` when final.
-- Fig. 2 (fig18) is seven panels in one row, so its panel headings are small
-  at full text width. Splitting it into two rows would need a change to
-  `src/analyze.py` or a custom layout in `make_figures.py`.
+Checked against `results/latent_dim_sweep.json` and `results_summary.md`.
+
+- Capacity: "a 4-dimensional latent is under 1% of what a linear code needs"
+  was wrong. 0.8% and 0.2% are fractions of the full dimensionality (4/512,
+  4/2048), and the text now says so. Abstract and conclusion now say "half the
+  vortex density takes 25-30%", not "vortices need 25-30%".
+- Width sweep: "no visible effect at d <= 16" was too strong. Per seed, the
+  beta-VAE is 7% below the AE at d = 16 (0.105 vs 0.113, s.d. 0.001) and 17%
+  below at d = 32. Also "the autoencoders overtake PCA from 16" holds for the
+  AE only: the beta-VAE is below PCA at d = 32 and 64. The PCA-curve
+  prediction is now stated with its d = 4 mismatch (0.020 vs 0.029).
+- Introduction: "no order parameter" is now "no local order parameter", with
+  quasi-long-range order and the helicity-modulus jump named.
+- T_BKT: "every variant lies at or below 0.9001" is now the actual range
+  (0.8892-0.9002).
+- Methods: one sentence tying the loss to the ELBO and the KL term to an
+  information bound (used later by the bit budget).
+- Quench experiment: lattice size stated (L = 32) and a caveat on what the
+  comparison does and does not show.
+- Acknowledgments and a data-availability statement filled in; DRAFT removed.
+- The same corrections were made in `docs/results_summary.md`, `talk/`.
+
+## Still for Derek
+
 - Read the XY sections of Hu et al. (2017) and Beach et al. (2018) yourself;
   the Discussion describes them from an automated full-text summary plus two
   verbatim quotes from Beach et al.
-- Read the whole draft once for voice: it was edited for clarity, and you
-  need to be able to explain every sentence (course AI rule).
+- Read the whole paper once for voice; you need to be able to explain every
+  sentence (course AI rule). Check the acknowledgment wording.
+- Fig. 2 (fig18) is seven panels in one row, so its panel headings are small.

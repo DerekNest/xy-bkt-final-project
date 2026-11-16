@@ -303,13 +303,13 @@ function content(n) {
 // 11. Capacity curve
 {
   const s = content(11);
-  title(s, "Vortices need about a quarter of the full dimensionality");
+  title(s, "Half the vortex density takes a quarter of the full dimensionality");
   image(s, "s11_capacity.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   stat(s, { x: 6.1, y: 1.35, w: 3.4, h: 1.2 }, "25–30%", "of the PCA spectrum to reach a vortex slope of 0.5");
   bullets(s, [
     "k ≈ 150 of 512 at L = 16",
     "k ≈ 550 of 2048 at L = 32",
-    "A 4-dimensional code is 0.8% (L = 16) and 0.2% (L = 32) of that",
+    "A 4-dimensional code is 0.8% (L = 16) and 0.2% (L = 32) of the full dimensionality",
   ], { x: 6.1, y: 2.75, w: 3.4, h: 2.3 }, 15);
   source(s, "PCA reconstructs exactly at k = 2N, so the curve ends at 1. Results summary §2b.");
 }
@@ -334,13 +334,13 @@ function content(n) {
 // 13. Width sweep
 {
   const s = content(13);
-  title(s, "Only a wide latent shows the KL penalty: 40% lower slope at d = 64");
+  title(s, "The KL penalty costs more as the latent widens: 40% lower slope at d = 64");
   image(s, "s13_width_sweep.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   bullets(s, [
     [{ text: "d = 64: ", bold: true }, { text: "AE 0.341, β-VAE 0.206, PCA 0.271" }],
-    [{ text: "Up to d = 16 ", bold: true }, { text: "the AE and β-VAE are indistinguishable" }],
+    [{ text: "β-VAE below the AE: ", bold: true }, { text: "no difference at d = 4–8, then 7% at 16, 17% at 32, 40% at 64" }],
     [{ text: "The AE's slope rises 15× ", bold: true }, { text: "from d = 4 to 64 and is still climbing" }],
-    [{ text: "Autoencoders pass PCA ", bold: true }, { text: "from d = 16; the PCA curve predicted 0.269 at 64, trained PCA gave 0.271" }],
+    [{ text: "The AE passes PCA ", bold: true }, { text: "from d = 16; the β-VAE is below PCA at 32 and 64" }],
   ], { x: 6.1, y: 1.35, w: 3.4, h: 3.75 }, 14);
   source(s, "L = 16, β_KL = 1, 3 seeds. Results summary §8b.");
 }
@@ -395,7 +395,7 @@ function content(n) {
 // 17. Takeaway and disclosure
 {
   const s = pres.addSlide({ masterName: "DARK" });
-  s.addText("At a 4-dimensional latent, every model keeps the global magnetization and drops the vortices. Only a wide latent shows the KL penalty, and it makes the decoder leave vortices out, not put them in the wrong place.", {
+  s.addText("At a 4-dimensional latent, every model keeps the global magnetization and drops the vortices. The KL penalty costs more as the latent widens, and it makes the decoder leave vortices out, not put them in the wrong place.", {
     x: 0.8, y: 0.9, w: 8.4, h: 2.6, fontFace: HEAD, fontSize: 24, bold: true, color: C.onDark,
     valign: "middle", margin: 0, isTextBox: true,
   });

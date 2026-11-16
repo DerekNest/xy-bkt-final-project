@@ -1,12 +1,10 @@
 % =============================================================================
-% DRAFT -- built from docs/results_summary.md and docs/stage_6.md.  Every
+% Built from docs/results_summary.md and docs/stage_6.md.  Every
 % number here is taken from those documents (or from
 % results/stage6/tbkt_systematics.md), which were checked against results/.
 % Compile with tectonic (tectonic paper/main.tex) or pdflatex + bibtex
 % (REVTeX 4.2), e.g. on Overleaf: upload this folder, main file main.tex.
 % Figures are regenerated without titles by paper/make_figures.py.
-%
-% Items marked TODO need the author's input before submission.
 % =============================================================================
 \documentclass[aps,pre,twocolumn,superscriptaddress,amsmath,amssymb,
                floatfix,nofootinbib]{revtex4-2}
@@ -29,7 +27,7 @@ A study of the two-dimensional XY model}{Does beta-VAE compression keep the vort
 \affiliation{Department of Physics, Washington University in St.\ Louis,
 St.\ Louis, Missouri 63130, USA}
 
-\date{\today\ --- DRAFT}
+\date{\today}
 
 \begin{abstract}
 We ask whether the latent code of a $\beta$-variational autoencoder
@@ -50,9 +48,9 @@ vortex count and the energy are both recovered at $R^2<0.04$. Once the energy
 and the lowest Fourier modes are also supplied, these latents add no further
 information about the vortex count at $L=16$; at $L=32$ a residual of
 $\Delta R^2 \le 0.017$ survives for the autoencoder and $\beta$-VAE. A PCA
-capacity curve shows that vortices need roughly 25--30\% of the full
-dimensionality. Widening the latent to 64 dimensions restores part of the
-vortex content, and there the KL penalty matters: relative to an unregularized
+capacity curve shows that recovering half of the vortex density takes
+25--30\% of the full dimensionality. Widening the latent to 64 dimensions
+restores part of the vortex content, and there the KL penalty matters: relative to an unregularized
 autoencoder, the $\beta$-VAE at $\bkl=1$ has a 40\% lower vortex-density slope
 and a 46\% lower location-matched recall, while placing the vortices it keeps
 at least as accurately.
@@ -64,15 +62,18 @@ at least as accurately.
 \section{Introduction}
 % -----------------------------------------------------------------------------
 
-The two-dimensional XY model has no ordered phase at any $T>0$: by the
+The two-dimensional XY model has no long-range order at any $T>0$: by the
 Mermin--Wagner theorem a continuous symmetry cannot break spontaneously in two
 dimensions~\cite{Mermin1966}. It nevertheless has a phase transition, the
 Berezinskii--Kosterlitz--Thouless (BKT) transition, driven by topological
 defects. Below $\Tbkt$ vortices and antivortices exist only in tightly bound
 pairs; above it the pairs unbind and free vortices
-proliferate~\cite{Berezinskii1971,Kosterlitz1973}. Unlike conventional
-symmetry-breaking transitions, there is no order parameter that distinguishes
-the two phases in the thermodynamic limit.
+proliferate~\cite{Berezinskii1971,Kosterlitz1973}. The low-temperature phase has only quasi-long-range order, with correlations
+that decay as a power law. Unlike conventional symmetry-breaking transitions,
+there is no local order parameter that distinguishes the two phases in the
+thermodynamic limit; what does distinguish them is the helicity modulus, a
+response of the whole system to a twist, which jumps to zero at
+$\Tbkt$~\cite{Nelson1977}.
 
 That makes the model a hard test for unsupervised methods. Earlier work found
 that principal component analysis (PCA) of raw XY spins recovers the
@@ -165,7 +166,7 @@ temperature grid (Table~\ref{tab:tbkt}). This combination rule was written
 into the analysis code before the bootstrap was run, although it was committed
 together with the results, so the repository history alone does not prove the
 order. Because crossings approach $\Tbkt$ from above and every variant that
-sets the systematic lies at or below $0.9001$, the systematic ($0.0055$) is
+sets the systematic lies between $0.8892$ and $0.9002$, the systematic ($0.0055$) is
 applied downward only, combined in quadrature with the statistical error. The
 offset of $+0.0072$ from the literature value is then $1.2\sigma$. The
 systematic is dominated by the three-parameter form, which four sizes
@@ -237,7 +238,12 @@ angle field by construction. The loss is
 \end{equation}
 summed over sites $i$ and channels $c$ and averaged over the batch. Because the
 reconstruction term grows as $2L^2$, the regularizer's strength per site is
-$\bkl/(2L^2)$, which we call the effective $\bkl$. The AE is the same network
+$\bkl/(2L^2)$, which we call the effective $\bkl$. At $\bkl=1$ this loss is, up to a
+constant, the negative evidence lower bound of a VAE whose decoder is a
+Gaussian of fixed variance $1/2$~\cite{Kingma2014}; raising $\bkl$ trades
+reconstruction accuracy for a smaller KL term~\cite{Higgins2017}, and the
+average KL term is an upper bound on the information the stochastic code
+carries about its input. The AE is the same network
 without the KL term and with a deterministic code. PCA uses $d$ components of
 the flattened $(\cos\theta,\sin\theta)$ vectors.
 
@@ -361,7 +367,8 @@ for PCA, whose leading components are the uniform $\cos$ and $\sin$ modes.
 Orientation is the largest source of variance in the data
 [$\mathrm{var}(m_x)+\mathrm{var}(m_y)=0.337$ against
 $\mathrm{var}(|m|)=0.069$] and carries no physics. Writing
-$\mathbf{z}\approx A\,|m|(\cos\phi,\sin\phi)$, the $O(2)$ symmetry makes $\phi$
+$\mathbf{z}\approx A\,|m|(\cos\phi,\sin\phi)$ with $A$ a constant
+$d\times2$ matrix and $\phi$ the direction of the magnetization, the $O(2)$ symmetry makes $\phi$
 uniform and independent of $|m|$, $T$ and $\rhov$, so for any target $f$ that
 does not depend on the direction of the magnetization,
 \begin{equation}
@@ -462,11 +469,13 @@ not use it for the wider latents.
 
 PCA can be evaluated for every number of components $k$ from a single fit, and
 reconstructs exactly at $k=2N$, so its vortex slope is anchored at 1
-(Fig.~\ref{fig:capacity}). Reaching a slope of $0.5$ takes $k\approx150$ of 512
+(Fig.~\ref{fig:capacity}; the curve uses a PCA fitted to 8000 training
+configurations and scored on 3000 test configurations). Reaching a slope of $0.5$ takes $k\approx150$ of 512
 components at $L=16$ and $k\approx550$ of 2048 at $L=32$, about 25--30\% of the
 full dimensionality in both cases. Vortex content is spread across a large part
 of the spectrum rather than concentrated in a few leading directions; a
-four-dimensional latent is under 1\% of what a linear code needs.
+four-dimensional latent is $0.8\%$ of the full dimensionality at $L=16$ and
+$0.2\%$ at $L=32$.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig20_capacity_curve.png}
@@ -489,12 +498,16 @@ whose deterministic codes have no such channel limit.
 \subsection{\label{sec:indifferent}The objective is indifferent to vortices}
 
 Deleting the vortices from a configuration costs less, in the training
-objective's own units, than the error the models already make. We quenched the
+objective's own units, than the error the models already make. We quenched the $L=32$
 test configurations toward zero temperature, aligning each spin with the sum of
 its neighbors. Ten relaxation steps remove 86\% of the vortices at a squared
 error of $0.252$ per site, while the trained AE already incurs $0.446$ and PCA
-$0.459$. A vortex-free version of the true configuration therefore scores
-better than what the models produce. The cost of removal rises through the
+$0.459$. A nearly vortex-free version of the true configuration therefore scores
+better than what the models produce. This is a statement about the objective,
+not about what a narrow code could output: the quenched field is not something
+a four-dimensional latent can represent, but the comparison shows that the
+models' error is dominated by smooth spin-wave structure, so removing it is
+where gradient descent gains most. The cost of removal rises through the
 transition, $0.139$, $0.214$ and $0.360$ per site below, near and above
 $\Tbkt$ at $L=32$, consistent with cheap bound pairs and costly free vortices,
 but even the most expensive band is below the models' reconstruction error.
@@ -503,12 +516,16 @@ but even the most expensive band is below the models' reconstruction error.
 
 Widening the latent at $L=16$ brings vortices back (Fig.~\ref{fig:sweep},
 Table~\ref{tab:sweep}). The AE's slope rises fifteen-fold from $d=4$ to 64
-without saturating. The autoencoders trail PCA at $d=4$--8 and overtake it from
+without saturating. The AE trails PCA at $d=4$--8 and overtakes it from
 $d=16$, so nonlinearity helps only once there is room. The PCA capacity curve
-predicted the trained PCA at $d=64$ to within 1\% ($0.269$ predicted, $0.271$
-measured). The KL penalty has no visible effect at $d\le16$, but at $d=64$ the
-$\beta$-VAE at $\bkl=1$ retains a slope of $0.206$ against the AE's $0.341$,
-40\% lower.
+predicted the separately trained PCA to within 3\% for $d\ge8$ ($0.269$
+predicted and $0.271$ measured at $d=64$); at $d=4$, where the slope is
+smallest, the two differ ($0.020$ against $0.029$). The KL penalty has no
+resolvable effect at $d\le8$. Its cost then grows with width: the
+$\beta$-VAE at $\bkl=1$ sits 7\% below the AE at $d=16$, 17\% below at
+$d=32$, and 40\% below at $d=64$ ($0.206$ against $0.341$). From $d=32$ the
+$\beta$-VAE also falls below PCA, so at these widths the KL penalty costs
+more vortex density than the nonlinear decoder gains.
 
 \begin{table}
 \caption{\label{tab:sweep}Vortex-density slope against latent width at $L=16$
@@ -613,8 +630,8 @@ vortex-computing architecture rather than a reconstruction objective, so it
 does not carry over directly, but it is consistent with what we find.
 
 \emph{Limitations.} Three seeds are too few to characterize $\bkl\ge100$, where
-seed-to-seed variance is large. The latent-width sweep was run at $L=16$ only
-and had not saturated at $d=64$. The probe conclusion depends on the
+seed-to-seed variance is large. The latent-width sweep was run at $L=16$ only, at
+the single value $\bkl=1$, and had not saturated at $d=64$. The probe conclusion depends on the
 pre-registered $0.05$ threshold, as discussed above, and the $L=32$ residual
 in Table~\ref{tab:control} is unexplained. The finite-size extrapolation of
 $\Tbkt$ is limited by the range $L\le32$, over which $1/(\ln L)^2$ spans only
@@ -637,19 +654,25 @@ the binding constraint is the width of the latent, not $\bkl$. The codes keep
 the global magnetization mode and lose local structure. The vortex count and
 the energy are both recovered only at $R^2<0.04$, and for the autoencoder and
 $\beta$-VAE at $L=16$ no vortex information is detected in the latent beyond
-what the energy and large-scale structure supply. Vortices need a latent comparable to
-a quarter of the full dimensionality. Only once the latent is wide does the KL
-weight matter, and then it acts by omitting vortices rather than misplacing
-them.
+what the energy and large-scale structure supply. With PCA, recovering half of the vortex density takes a
+quarter or more of the full dimensionality. The KL weight has a resolvable
+cost only from $d=16$, growing to 40\% of the vortex-density slope at $d=64$,
+and it acts by omitting vortices rather than misplacing them.
 
 \begin{acknowledgments}
-% TODO: acknowledge the course instructor and anyone else as appropriate.
-Code, analyses and drafts of this manuscript were prepared with the assistance
-of Claude (Anthropic), an AI system; its contributions are itemized in
-\texttt{AI\_USE.md} in the project repository, and all results were reviewed by
-the author.
-% TODO: add a data/code availability statement (repository is currently private).
+This work was the final project for Physics 4080 at Washington University in
+St.\ Louis, taught by Z.~Nussinov. Code, analyses and drafts of this
+manuscript were prepared with the assistance of Claude (Anthropic), an AI
+system; its contributions are itemized in \texttt{AI\_USE.md} in the project
+repository, and all results were reviewed by the author.
 \end{acknowledgments}
+
+\section*{Data availability}
+The code, the trained models, the analysis outputs and the figures are in the
+repository \url{https://github.com/DerekNest/xy-bkt-final-project}, which is
+private and available from the author on request. The Monte Carlo
+configurations are not stored there; they regenerate deterministically from
+the configuration file and seed in about 30 seconds.
 
 \bibliography{refs}
 
