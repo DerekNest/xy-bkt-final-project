@@ -392,32 +392,29 @@ function content(n) {
   ], 17);
 }
 
-// 17. Connections: course, beyond it, other physics
+// 17. Where this fits
 {
   const s = content(17);
-  title(s, "How this connects: the course, beyond it, and other physics");
-  card(s, { x: 0.5, y: 1.3, w: 2.85, h: 3.8 }, "From the course", [
+  title(s, "Where this fits");
+  card(s, { x: 0.5, y: 1.4, w: 2.85, h: 2.6 }, "From class", [
     "PCA",
     "Autoencoders and VAEs",
-    "KL divergence and mutual information",
-    "Regression probes: linear, ridge, kNN, small MLP",
-    "Phase transitions",
-  ], 13);
-  card(s, { x: 3.575, y: 1.3, w: 2.85, h: 3.8 }, "Beyond the course", [
-    "BKT topology and the helicity modulus",
-    "Wolff Monte Carlo and finite-size scaling",
-    "Why linear probes are blind: the O(2) argument",
-    "KSG mutual-information estimator",
-    "Decision rules committed before each run",
-  ], 13);
-  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 3.8 }, "Other physics with defects", [
-    "Superfluid He and superconducting films (BKT)",
-    "Josephson-junction arrays",
-    "2D melting; liquid-crystal disclinations",
-    "Magnetic skyrmions",
-    "Vortices in turbulence; lattice gauge topology",
-  ], 13);
-  source(s, "Shared lesson: squared error and a narrow code smooth away small topological defects.");
+    "KL divergence, mutual information",
+    "Regression and kNN probes",
+  ], 14);
+  card(s, { x: 3.575, y: 1.4, w: 2.85, h: 2.6 }, "Stuff I had to learn", [
+    "BKT and the helicity modulus",
+    "Wolff Monte Carlo, finite-size scaling",
+    "The symmetry trick that blinds linear probes",
+    "KSG mutual information",
+  ], 14);
+  card(s, { x: 6.65, y: 1.4, w: 2.85, h: 2.6 }, "Other places it'd show up", [
+    "Vortices in superfluid and superconducting films",
+    "Dislocations in 2D melting",
+    "Skyrmions in magnets",
+    "Vortices in turbulence data",
+  ], 14);
+  source(s, "Same problem in all of them: MSE plus a small latent smooths out small defects.");
 }
 
 // 18. Takeaway and disclosure

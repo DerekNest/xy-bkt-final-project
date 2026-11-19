@@ -36,7 +36,7 @@ as RS §n) or `docs/stage_6.md` (cited as S6 Part X). The section order follows
 | 14 | Omitted, not misplaced | 1:15 | 17:30 |
 | 15 | What was pre-registered, and what changed after review | 1:30 | 19:00 |
 | 16 | Limits and next steps | 0:45 | 19:45 |
-| 17 | How this connects: the course, beyond it, other physics | 0:45 | 20:30 |
+| 17 | Where this fits | 0:45 | 20:30 |
 | 18 | Takeaway and AI-use disclosure | 0:45 | 21:15 |
 
 If time runs short, cut slide 7 to one sentence ("collapse depends on
@@ -712,44 +712,39 @@ directly.
 
 ---
 
-## Slide 17: How this connects: the course, beyond it, other physics
+## Slide 17: Where this fits
 
-**Message:** which course methods the project uses, what it adds beyond them,
-and where else the lesson applies in physics. (This slide answers three of the
-four peer-review questions directly.)
+**Message:** what's from class, what I had to learn, and where else the same
+problem shows up.
 
 **On the slide:** three cards.
-- *From the course:* PCA; autoencoders and VAEs; KL divergence and mutual
-  information; regression probes (linear, ridge, k-nearest neighbours, a small
-  neural network); phase transitions.
-- *Beyond the course:* BKT topology and the helicity modulus; Wolff cluster
-  Monte Carlo and finite-size scaling; the O(2) argument for why linear probes
-  are blind; the KSG mutual-information estimator; decision rules committed
-  before each run.
-- *Other physics:* anywhere ML compresses fields with small topological
-  defects: superfluid helium films and thin superconducting films (both have a
-  BKT transition), Josephson-junction arrays, 2D melting (dislocations), liquid
-  crystals (disclinations), magnetic skyrmions, vortices in turbulence data,
-  topological charge in lattice gauge theory.
+- *From class:* PCA; autoencoders and VAEs; KL divergence, mutual
+  information; regression and kNN probes.
+- *Stuff I had to learn:* BKT and the helicity modulus; Wolff Monte Carlo,
+  finite-size scaling; the symmetry trick that blinds linear probes; KSG
+  mutual information.
+- *Other places it'd show up:* vortices in superfluid and superconducting
+  films; dislocations in 2D melting; skyrmions in magnets; vortices in
+  turbulence data.
+- Footer: same problem in all of them, MSE plus a small latent smooths out
+  small defects.
 
 **Time:** 0:45
 
 **Speaker notes:**
-> Before the takeaway, here's how this connects. The tools all come from the
-> course: PCA, autoencoders and VAEs, KL divergence and mutual information,
-> and regression models used as probes. What goes beyond the course is the
-> physics side, BKT topology, the helicity modulus and finite-size scaling,
-> plus the symmetry argument for why linear probes miss things, and a
-> nonparametric mutual-information estimator.
+> Quick slide on where this fits. The ML side is all stuff from class: PCA,
+> autoencoders and VAEs, KL divergence, mutual information, and the regression
+> models I used as probes. What I had to learn on my own was mostly the
+> physics, BKT, the helicity modulus, finite-size scaling, plus the symmetry
+> argument for why linear probes come out blind, and the KSG estimator.
 >
-> The lesson carries over to other physics. Any time you compress a field that
-> has small topological defects, a squared-error loss and a narrow code will
-> smooth them away. That matters for vortices in superfluid and superconducting
-> films, which have this same BKT transition, for dislocations in 2D melting,
-> disclinations in liquid crystals, skyrmions in magnets, vortices in turbulence
-> simulations, and topological charge in lattice gauge theory. In all of them
-> you'd want to check that the code is wide enough and that the loss actually
-> rewards keeping the defects.
+> And this isn't just an XY model thing. If you compress any field with small
+> topological defects, MSE and a small latent are going to smooth them out.
+> Same issue for vortices in superfluid and superconducting films, which have
+> the same BKT transition, dislocations in 2D melting, skyrmions in magnets,
+> vortices in turbulence sims. If you're doing ML on any of those, you'd want
+> to check the latent is big enough and the loss actually cares about the
+> defects.
 
 ---
 
