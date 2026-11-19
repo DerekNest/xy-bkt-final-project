@@ -1,7 +1,7 @@
 # Talk outline: does a β-VAE keep the vortices of the BKT transition?
 
-PHYSICS 4080 final project talk. Target: about 20 minutes plus Q&A, 17 main
-slides and 6 backup slides.
+PHYSICS 4080 final project talk, December 3, 2026. Target: about 21 minutes
+plus Q&A, 18 main slides and 6 backup slides.
 
 **Sources.** Every number below is taken from `docs/results_summary.md` (cited
 as RS §n) or `docs/stage_6.md` (cited as S6 Part X). The section order follows
@@ -36,7 +36,8 @@ as RS §n) or `docs/stage_6.md` (cited as S6 Part X). The section order follows
 | 14 | Omitted, not misplaced | 1:15 | 17:30 |
 | 15 | What was pre-registered, and what changed after review | 1:30 | 19:00 |
 | 16 | Limits and next steps | 0:45 | 19:45 |
-| 17 | Takeaway and AI-use disclosure | 0:45 | 20:30 |
+| 17 | How this connects: the course, beyond it, other physics | 0:45 | 20:30 |
+| 18 | Takeaway and AI-use disclosure | 0:45 | 21:15 |
 
 If time runs short, cut slide 7 to one sentence ("collapse depends on
 β_KL/(2L²); details in backup") and shorten slide 12. Those two save about a
@@ -711,7 +712,48 @@ directly.
 
 ---
 
-## Slide 17: Takeaway and AI-use disclosure
+## Slide 17: How this connects: the course, beyond it, other physics
+
+**Message:** which course methods the project uses, what it adds beyond them,
+and where else the lesson applies in physics. (This slide answers three of the
+four peer-review questions directly.)
+
+**On the slide:** three cards.
+- *From the course:* PCA; autoencoders and VAEs; KL divergence and mutual
+  information; regression probes (linear, ridge, k-nearest neighbours, a small
+  neural network); phase transitions.
+- *Beyond the course:* BKT topology and the helicity modulus; Wolff cluster
+  Monte Carlo and finite-size scaling; the O(2) argument for why linear probes
+  are blind; the KSG mutual-information estimator; decision rules committed
+  before each run.
+- *Other physics:* anywhere ML compresses fields with small topological
+  defects: superfluid helium films and thin superconducting films (both have a
+  BKT transition), Josephson-junction arrays, 2D melting (dislocations), liquid
+  crystals (disclinations), magnetic skyrmions, vortices in turbulence data,
+  topological charge in lattice gauge theory.
+
+**Time:** 0:45
+
+**Speaker notes:**
+> Before the takeaway, here's how this connects. The tools all come from the
+> course: PCA, autoencoders and VAEs, KL divergence and mutual information,
+> and regression models used as probes. What goes beyond the course is the
+> physics side, BKT topology, the helicity modulus and finite-size scaling,
+> plus the symmetry argument for why linear probes miss things, and a
+> nonparametric mutual-information estimator.
+>
+> The lesson carries over to other physics. Any time you compress a field that
+> has small topological defects, a squared-error loss and a narrow code will
+> smooth them away. That matters for vortices in superfluid and superconducting
+> films, which have this same BKT transition, for dislocations in 2D melting,
+> disclinations in liquid crystals, skyrmions in magnets, vortices in turbulence
+> simulations, and topological charge in lattice gauge theory. In all of them
+> you'd want to check that the code is wide enough and that the loss actually
+> rewards keeping the defects.
+
+---
+
+## Slide 18: Takeaway and AI-use disclosure
 
 **Message:** one sentence.
 

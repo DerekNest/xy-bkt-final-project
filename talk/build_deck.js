@@ -141,7 +141,7 @@ function content(n) {
     x: 0.7, y: 3.05, w: 8.6, h: 0.5, fontFace: BODY, fontSize: 18, color: "C9D3DD",
     align: "center", margin: 0, isTextBox: true,
   });
-  s.addText("Derek Nester  ·  Physics 4080  ·  Washington University in St. Louis  ·  December 1, 2026", {
+  s.addText("Derek Nester  ·  Physics 4080  ·  Washington University in St. Louis  ·  December 3, 2026", {
     x: 0.7, y: 4.4, w: 8.6, h: 0.4, fontFace: BODY, fontSize: 14, color: "AAB6C2",
     align: "center", margin: 0, isTextBox: true,
   });
@@ -392,7 +392,35 @@ function content(n) {
   ], 17);
 }
 
-// 17. Takeaway and disclosure
+// 17. Connections: course, beyond it, other physics
+{
+  const s = content(17);
+  title(s, "How this connects: the course, beyond it, and other physics");
+  card(s, { x: 0.5, y: 1.3, w: 2.85, h: 3.8 }, "From the course", [
+    "PCA",
+    "Autoencoders and VAEs",
+    "KL divergence and mutual information",
+    "Regression probes: linear, ridge, kNN, small MLP",
+    "Phase transitions",
+  ], 13);
+  card(s, { x: 3.575, y: 1.3, w: 2.85, h: 3.8 }, "Beyond the course", [
+    "BKT topology and the helicity modulus",
+    "Wolff Monte Carlo and finite-size scaling",
+    "Why linear probes are blind: the O(2) argument",
+    "KSG mutual-information estimator",
+    "Decision rules committed before each run",
+  ], 13);
+  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 3.8 }, "Other physics with defects", [
+    "Superfluid He and superconducting films (BKT)",
+    "Josephson-junction arrays",
+    "2D melting; liquid-crystal disclinations",
+    "Magnetic skyrmions",
+    "Vortices in turbulence; lattice gauge topology",
+  ], 13);
+  source(s, "Shared lesson: squared error and a narrow code smooth away small topological defects.");
+}
+
+// 18. Takeaway and disclosure
 {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("At a 4-dimensional latent, every model keeps the global magnetization and drops the vortices. The KL penalty costs more as the latent widens, and it makes the decoder leave vortices out, not put them in the wrong place.", {
@@ -403,7 +431,7 @@ function content(n) {
     { text: "AI use: ", options: { bold: true } },
     { text: "I used Claude Code (Anthropic) to write and test code, run analyses, and draft the write-ups, paper and this talk. I set the question, the physics, the models and the stage-by-stage protocol, and reviewed each stage. Itemized in AI_USE.md in the project repository." },
   ], { x: 0.8, y: 3.85, w: 8.4, h: 1.2, fontFace: BODY, fontSize: 13, color: "C9D3DD", valign: "top", margin: 0, isTextBox: true });
-  s.addNotes(notes[17]);
+  s.addNotes(notes[18]);
 }
 
 // ---------------------------------------------------------------- backup
