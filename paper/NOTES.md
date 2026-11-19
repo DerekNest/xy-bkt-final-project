@@ -11,7 +11,7 @@ file, `docs/stage_6.md` and `results/stage6/tbkt_systematics.md` (0.80 and
 
     tectonic main.tex          # fetches REVTeX on first run, writes main.pdf
 
-Current build: 8 pages, no errors, no overfull boxes, no undefined references.
+Current build: 11 pages (13 figures), no errors, no overfull boxes, no undefined references.
 Remaining warnings (all cosmetic):
 - one mildly underfull line in the T_BKT paragraph (badness 2573);
 - two underfull lines in the Hasenbusch bibliography entry (long title);
@@ -22,7 +22,7 @@ Overleaf also works (upload this folder, main file `main.tex`).
 
 ## Figures
 
-`make_figures.py` regenerates all seven PNGs in `figures/` from the figure
+`make_figures.py` regenerates all fourteen PNGs in `figures/` from the figure
 functions in `src/` (nothing in `src/` is changed). It strips the figure-level
 suptitle (and the axes title of the single-panel fig25) before saving, so the
 text lives in the captions; panel titles "(a) ..." are kept. Everything comes
@@ -32,7 +32,7 @@ from cached results, trained models and test data; the full run takes about
     .venv/bin/python paper/make_figures.py          # all
     .venv/bin/python paper/make_figures.py fig25    # one
 
-`fig22_probes_L32.png` is regenerated but not used in `main.tex`.
+Every PNG in `figures/` is used in `main.tex` (fig3 and fig6 share one float). Figures fig3, fig6, fig8, fig14, fig15, fig19, fig22 and fig23 were added on 2026-11-19 so the paper is mostly graphs.
 
 ## Changelog (editorial pass, 2026-11-11)
 

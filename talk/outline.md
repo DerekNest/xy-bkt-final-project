@@ -374,9 +374,11 @@ count and energy, which are both sums of local terms, are barely there
 - Probes: linear; quadratic (ridge on z, ‖z‖, z_i², z_i z_j); k-nearest
   neighbours; a small MLP. Fit on train, tuned on validation, scored on test.
 - Targets residualized *within temperature*, so knowing T alone scores zero.
-- Figure: `figures/stage6/fig22_probes_L32.png` (top two panels are enough:
-  ρ_v and |m|).
-- Table (best probe, test R², latent_dim 4, RS §2.3):
+- Figure (left): `figures/stage6/fig22_probes_L32.png`, top two panels
+  (ρ_v and |m| residuals, all four probes, every model at d = 4, L = 32;
+  dashed line at the 0.05 cutoff). Cropped as `talk/slide_figures/s09_probes.png`.
+- Card (right): best-probe R², and a line that targets are within-T residuals.
+- Numbers behind the figure (best probe, test R², latent_dim 4, RS §2.3), for Q&A:
 
 | L | model | ρ_v | \|m\| | energy | T (pooled) |
 |---|---|---|---|---|---|
@@ -792,7 +794,8 @@ through T_BKT, and I(z; |m| | T) rises sharply above T ≈ 1.05). RS §6.
 **B2. T_BKT fit variants.** The eight-row table in RS §0, plus the one-sided
 systematic argument and the 2.3σ alternative (form A only).
 
-**B3. KSG and the pooling artefact.** The 2×2 table from S6 Part C (PCA: 0.187
+**B3. KSG and the pooling artefact.** Figure: `figures/stage6/fig23_ksg_per_temperature_L32.png`
+(I(z; y | T) per temperature bin for ρ_v, |m| and energy). The 2×2 table from S6 Part C (PCA: 0.187
 pooled vs 0.016 within-T, full z; AE: 0.025 vs −0.002), plus the calibration
 row (recovers 100% at d = 1, 78% at d = 4, 51% at d = 8, 30% at d = 16, 15% at
 d = 32, 6% at d = 64).

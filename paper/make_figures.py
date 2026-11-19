@@ -43,6 +43,69 @@ def _save_without_title(figure, path, config):
 plotting.save = _save_without_title
 
 
+def _stage1(config, wanted):
+    """Run the Stage 1 figure set into a scratch dir and keep only `wanted`."""
+    import shutil
+    import tempfile
+    from src import validate_mc
+    data_dir = REPO / config["paths"]["data"]
+    rows = validate_mc.load_all(config, data_dir)
+    grouped = validate_mc.by_size(rows)
+    crossings = {}
+    for size, columns in grouped.items():
+        t_star, t_star_error = validate_mc.crossing_with_error(
+            columns["temperature"], columns["helicity"], columns["helicity_error"], seed=0)
+        crossings[size] = {"t_star": t_star, "t_star_error": t_star_error}
+        columns["_t_star"] = t_star
+    import numpy as np
+    sizes = np.array(sorted(crossings))
+    fit = validate_mc.extrapolate_t_bkt(
+        sizes, np.array([crossings[s]["t_star"] for s in sizes]),
+        np.array([crossings[s]["t_star_error"] for s in sizes]))
+    with tempfile.TemporaryDirectory() as tmp:
+        written = validate_mc.make_figures(grouped, config, rows, crossings, fit, Path(tmp))
+        for path in written:
+            if Path(path).stem == wanted:
+                target = FIGURE_DIR / Path(path).name
+                shutil.copy(path, target)
+                return target
+    raise FileNotFoundError(wanted)
+
+
+def fig3(config):
+    return _stage1(config, "fig3_helicity_modulus")
+
+
+def fig6(config):
+    return _stage1(config, "fig6_heat_magnetisation")
+
+
+def fig8(config):
+    from src import dataset
+    return dataset.plot_sample_configurations(
+        config, 32, [0.60, 0.89, 1.10, 1.40], FIGURE_DIR, REPO / config["paths"]["data"])
+
+
+def fig14(config):
+    from src import analyze
+    return analyze.figure_vortex_scatter(analyze.load_cached(config), config, FIGURE_DIR, 32)
+
+
+def fig15(config):
+    from src import analyze
+    return analyze.figure_error_vs_temperature(analyze.load_cached(config), config, FIGURE_DIR)
+
+
+def fig19(config):
+    from src import analyze
+    return analyze.figure_what_the_latent_encodes(analyze.load_cached(config), config, FIGURE_DIR, 32)
+
+
+def fig23(config):
+    from src import mutual_info
+    return mutual_info.figure_per_temperature(config, FIGURE_DIR, None, 32)
+
+
 def fig16(config):
     from src import analyze
     records = analyze.load_cached(config)
@@ -83,7 +146,8 @@ def fig25(config):
     return tbkt_systematics.figure_extrapolation(result, result["summary"], config, FIGURE_DIR)
 
 
-FIGURES = {"fig16": fig16, "fig18": fig18, "fig20": fig20, "fig21": fig21,
+FIGURES = {"fig3": fig3, "fig6": fig6, "fig8": fig8, "fig14": fig14, "fig15": fig15,
+           "fig19": fig19, "fig23": fig23, "fig16": fig16, "fig18": fig18, "fig20": fig20, "fig21": fig21,
            "fig22": fig22, "fig24": fig24, "fig25": fig25}
 
 

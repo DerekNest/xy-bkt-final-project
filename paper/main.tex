@@ -116,7 +116,19 @@ $\rhov = N^{-1}\sum_p |w_p|$, where the winding number of plaquette $p$ is
         \left[\theta_j-\theta_i\right]_{(-\pi,\pi]} \in\{-1,0,+1\},
 \end{equation}
 with each bond difference wrapped into $(-\pi,\pi]$ before summing. On a torus
-$\sum_p w_p = 0$ exactly.
+$\sum_p w_p = 0$ exactly. Figure~\ref{fig:samples} shows how the defects
+appear: none at low temperature, a few tightly bound pairs near $\Tbkt$, and
+dozens of unbound defects above it.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{figures/fig8_samples_L32.png}
+\caption{\label{fig:samples}One $L=32$ test configuration at each of four
+temperatures, drawn as spin arrows colored by angle. Red circles mark vortices
+($w_p=+1$) and blue squares antivortices ($w_p=-1$). From left to right the
+vortex density is $\rhov=0$, $0.0078$, $0.0410$ and $0.1055$ (0, 8, 42 and 108
+defects): no defects at $T=0.58$, a few bound pairs at $T=0.88$ near $\Tbkt$,
+and many unbound defects at $T=1.10$ and $1.40$.}
+\end{figure*}
 
 The helicity modulus $\Upsilon$, the response of the free energy to a twist in
 the boundary conditions, is used only to locate the transition and validate
@@ -127,7 +139,8 @@ configuration, its latent code and its reconstruction therefore uses $\rhov$,
 $|m|$ and $e$.
 
 On accessible lattices the magnetization is the largest signal in the data,
-even though it vanishes in the thermodynamic limit. There $|m|\to0$ at every
+even though it vanishes in the thermodynamic limit
+[Fig.~\ref{fig:mc}(c)]. There $|m|\to0$ at every
 $T>0$, but below $\Tbkt$ correlations decay as a power law, so
 $|m|\sim L^{-\eta(T)/2}$ with $\eta\le 1/4$: it vanishes only as a small power
 of $L$. Our data are consistent with this. At $T=0.90$, just above $\Tbkt$,
@@ -150,7 +163,7 @@ configurations in all. Errors on $\Upsilon$ come from a blocked jackknife with
 20 blocks per chain.
 
 For each $L$, $\Upsilon(T)$ crosses the line $2T/\pi$ of the universal
-jump~\cite{Nelson1977} at $T^*(L) = 0.9614(23)$, $0.9353(17)$, $0.9263(11)$ and
+jump~\cite{Nelson1977} [Fig.~\ref{fig:mc}(a)] at $T^*(L) = 0.9614(23)$, $0.9353(17)$, $0.9263(11)$ and
 $0.9222(22)$ for $L=8,16,24,32$. Extrapolating with
 $T^*(L)=\Tbkt + a/(\ln L)^2$ gives
 \begin{equation}
@@ -173,6 +186,19 @@ systematic is dominated by the three-parameter form, which four sizes
 constrain poorly; taking it from the two-parameter form alone gives $0.0021$
 and $2.3\sigma$. Either way, the offset has the sign finite-size scaling
 predicts: dropping $L=8$ moves the estimate down toward the literature value.
+
+\begin{figure*}
+\includegraphics[height=0.255\textwidth]{figures/fig3_helicity_modulus.png}\hfill
+\includegraphics[height=0.255\textwidth]{figures/fig6_heat_magnetisation.png}
+\caption{\label{fig:mc}Monte Carlo observables for $L=8$, 16, 24 and 32 (error
+bars from the blocked jackknife). (a) Helicity modulus $\Upsilon$ with the
+universal-jump line $2T/\pi$ (dashed); stars mark the crossings $T^*(L)$, which
+drift down toward $\Tbkt$ as $L$ grows. (b) Specific heat per spin: a broad,
+non-divergent peak near $T\approx1.08$, above the transition. (c) Magnetization
+$|m|$, which falls with $L$ at every temperature but remains large on these
+lattices. The dotted line in each panel is the literature
+$\Tbkt=0.893$~\cite{Hasenbusch2005}.}
+\end{figure*}
 
 \begin{table}
 \caption{\label{tab:tbkt}Fit variants for the extrapolation of $T^*(L)$.
@@ -301,7 +327,10 @@ average $\rhov=0.0352$ (about 36 defects per configuration) while AE
 reconstructions average $0.00027$; only 1237 of 9600 AE reconstructions contain
 even a single defect, against 7594 originals. Figure~\ref{fig:recon} shows the
 typical result: a $T=1.10$ configuration with 18 defects beside six
-reconstructions, each a smooth field with no defects at all.
+reconstructions, each a smooth field with no defects at all, and
+Fig.~\ref{fig:scatter} shows it holds across the whole test split and every
+$\bkl$.
+
 
 \begin{table}
 \caption{\label{tab:slopes}Vortex-density slope of reconstructions at $d=4$
@@ -328,6 +357,16 @@ the AE and the $\beta$-VAE at $\bkl=0.01$, 1, 10 and 100 (training seed 0).
 Arrows show the spin directions, colored by angle; red circles mark vortices
 and blue squares antivortices. Each panel heading gives the number of defects
 and $\rhov$ of that field.}
+\end{figure*}
+
+\begin{figure*}
+\includegraphics[width=0.72\textwidth]{figures/fig14_vortex_scatter_L32.png}
+\caption{\label{fig:scatter}Vortex density of each reconstruction against that
+of its original, $L=32$, $d=4$, training seed 0, every test configuration
+(color: temperature, from blue at low $T$ to red at high $T$). The dotted diagonal is
+perfect preservation. For PCA, the AE and every $\beta$-VAE the points lie
+along the horizontal axis: the fitted slope is about $0.01$ up to $\bkl=10$
+and below $0.005$ from $\bkl=30$.}
 \end{figure*}
 
 A $\beta$-VAE can lose vortices in three distinct ways, and the study meets
@@ -362,7 +401,8 @@ onto one curve.}
 
 \emph{Linear probes are blind here by symmetry.} The codes are dominated by the
 global spin orientation: $(m_x,m_y)$ is linearly decodable at $R^2=0.70$,
-$0.84$ and $0.90$ for $\bkl=0.01$, $1$ and $100$ at $L=32$, and exactly ($R^2=1$)
+$0.84$ and $0.90$ for $\bkl=0.01$, $1$ and $100$ at $L=32$
+(Fig.~\ref{fig:linear}), and exactly ($R^2=1$)
 for PCA, whose leading components are the uniform $\cos$ and $\sin$ modes.
 Orientation is the largest source of variance in the data
 [$\mathrm{var}(m_x)+\mathrm{var}(m_y)=0.337$ against
@@ -380,8 +420,20 @@ its components $m_x$ and $m_y$ determine $|m|$ exactly, yet have Pearson
 correlation $0.009$ with it, while its mutual information with $|m|$, pooled
 over temperature, is $0.79$ nats.
 
-\emph{Nonlinear probes.} Table~\ref{tab:probes} gives the best probe for each
-target. Pooled $T$ rises from linear $R^2\approx0$ to $0.43$--$0.92$ with the
+\begin{figure}
+\includegraphics[width=\columnwidth]{figures/fig19_latent_content_L32.png}
+\caption{\label{fig:linear}Linear $R^2$ for decoding each target from the
+$d=4$ $\beta$-VAE code at $L=32$, pooled over temperature, against $\bkl$
+(mean $\pm$ s.d.\ over three seeds). The orientation $(m_x,m_y)$ is decodable
+at $R^2=0.70$--$0.91$; $|m|$, $T$ and $\rhov$ score near zero up to
+$\bkl=30$, as the $O(2)$ argument requires whatever the code contains. The
+rise to $0.24$--$0.30$ at $\bkl=100$ has wide seed-to-seed error bars and
+reverses at $\bkl=300$; it reflects temperature, not vortices (the
+within-temperature correlation with $\rhov$ is $0.054$).}
+\end{figure}
+
+\emph{Nonlinear probes.} Table~\ref{tab:probes} and Fig.~\ref{fig:probes} give
+the probe results for each target. Pooled $T$ rises from linear $R^2\approx0$ to $0.43$--$0.92$ with the
 MLP, so temperature is in the code nonlinearly. The within-temperature
 fluctuation of $|m|$ is recovered at $R^2=0.17$--$0.38$ by every AE and
 $\beta$-VAE. The two quantities built from sums of local terms, the vortex
@@ -401,6 +453,16 @@ none of the three pre-registered outcomes exactly. The $0.05$ cutoff was our
 operationalization of ``clearly above zero''; under a CI-only criterion all 18
 rows would instead meet the outcome ``encoded but not reconstructed''. Both
 readings use the same numbers.
+
+\begin{figure}
+\includegraphics[width=\columnwidth]{figures/fig22_probes_L32.png}
+\caption{\label{fig:probes}Test $R^2$ of the four probes at $L=32$, $d=4$,
+for PCA, the AE and the $\beta$-VAE at four values of $\bkl$ (error bars: 95\%
+bootstrap CI). Top to bottom: the within-temperature residuals of $\rhov$,
+$|m|$ and the energy, and pooled $T$. The dashed line is the pre-registered
+$R^2=0.05$ threshold for ``recovered''. Nonlinear probes recover $|m|$ and $T$
+but leave $\rhov$ and the energy below the threshold for every model.}
+\end{figure}
 
 \begin{table}
 \caption{\label{tab:probes}Best-probe test $R^2$ at $d=4$ for the
@@ -456,7 +518,8 @@ PCA & $+0.059\rightarrow+0.019$ & $+0.057\rightarrow+0.028$ \\
 
 \emph{Mutual information agrees.} Within a temperature, the full-latent KSG
 estimate of $I(\mathbf{z};\rhov|T)$ is at most $\approx0.03$ nats for every
-$d=4$ code, while $I(\mathbf{z};|m|\,|T)$ is $0.11$--$0.22$ nats at $L=32$; a
+$d=4$ code, while $I(\mathbf{z};|m|\,|T)$ is $0.11$--$0.22$ nats at $L=32$
+(Fig.~\ref{fig:ksg}); a
 within-bin shuffle gives a noise floor of $\pm0.006$. Estimating inside bins
 matters. Subtracting per-temperature means and pooling instead leaves the
 residuals dependent through their temperature-dependent spread, which inflates
@@ -464,6 +527,16 @@ the estimate (PCA: $0.187$ pooled versus $0.016$ binned). A calibration on
 Gaussians with known mutual information shows that the estimator recovers only
 30\% of a true $0.2$ nats at $d=16$ and 6\% at $d=64$ with $n=300$, so we do
 not use it for the wider latents.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{figures/fig23_ksg_per_temperature_L32.png}
+\caption{\label{fig:ksg}Within-temperature mutual information between the full
+$d=4$ latent and $\rhov$, $|m|$ and the energy $e$, estimated with KSG ($k=5$,
+$n=300$ configurations per temperature bin, $L=32$ test split; bars: s.d.\ over
+seeds). $I(\mathbf{z};\rhov|T)$ and $I(\mathbf{z};e|T)$ stay near zero at every
+temperature, with no feature at $\Tbkt$ (dotted). $I(\mathbf{z};|m|\,|T)$ rises
+sharply above $T\approx1.05$.}
+\end{figure*}
 
 \subsection{\label{sec:capacity}How much width do vortices need?}
 
@@ -598,9 +671,21 @@ draws 2, both matched.}
 \subsection{No signature of the transition in the models}
 
 The reconstruction error of every model at $L=32$ rises most steeply near
-$T\approx1.08$, where the specific heat peaks and vortices proliferate fastest,
-not at $\Tbkt\approx0.89$--$0.90$. The within-temperature mutual information
-$I(\mathbf{z};\rhov|T)$ likewise shows no feature near $\Tbkt$. No model, and
+$T\approx1.08$, where the specific heat peaks [Fig.~\ref{fig:mc}(b)] and
+vortices proliferate fastest, not at $\Tbkt\approx0.89$--$0.90$
+(Fig.~\ref{fig:error}). The within-temperature mutual information
+$I(\mathbf{z};\rhov|T)$ likewise shows no feature near $\Tbkt$
+(Fig.~\ref{fig:ksg}).
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{figures/fig15_error_vs_temperature.png}
+\caption{\label{fig:error}Reconstruction error (squared error per site) against
+temperature at $d=4$ for every $\bkl$, the AE (dashed) and PCA (dotted gray), at
+each lattice size. At $L=32$ every curve rises most steeply near
+$T\approx1.08$, above the transition, and none shows a feature at $\Tbkt$
+(dotted vertical line). At $L=8$ the most collapsed codes ($\bkl=100$ and 300) sit
+well above the rest at all temperatures.}
+\end{figure*} No model, and
 no latent measure, located the transition.
 
 % -----------------------------------------------------------------------------

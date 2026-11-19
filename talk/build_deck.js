@@ -259,23 +259,15 @@ function content(n) {
 {
   const s = content(9);
   title(s, "The code keeps the global mode and loses local structure");
-  table(s, [
-    ["L", "model", "ρᵥ", "|m|", "energy", "T (pooled)"],
-    ["16", "PCA", "0.050", "0.264", "0.042", "0.886"],
-    ["16", "AE", "0.018", "0.219", "0.020", "0.504"],
-    ["16", "β-VAE, β_KL = 1", "0.017", "0.215", "0.019", "0.442"],
-    ["32", "PCA", "0.012", "0.232", "0.016", "0.924"],
-    ["32", "AE", "0.006", "0.178", "0.008", "0.544"],
-    ["32", "β-VAE, β_KL = 1", "0.005", "0.196", "0.008", "0.522"],
-  ], { x: 0.5, y: 1.3, w: 5.9, colW: [0.45, 1.75, 0.8, 0.8, 0.85, 1.25], rowH: 0.36 }, { numCols: [2, 3, 4, 5], highlightCol: 2 });
-  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 2.5 }, "Best-probe test R²", [
+  image(s, "s09_probes.png", { x: 0.5, y: 1.15, w: 5.9, h: 3.95 }, "left");
+  card(s, { x: 6.65, y: 1.3, w: 2.85, h: 2.3 }, "Best-probe test R²", [
     [{ text: "Global |m|: ", bold: true }, { text: "0.17–0.38 for every AE and β-VAE" }],
     [{ text: "Local ρᵥ and energy: ", bold: true }, { text: "both below 0.04, up to d = 64" }],
   ]);
-  s.addText("Targets are residuals within each temperature, so knowing T alone scores zero. Probes: linear, quadratic, kNN and a small MLP.", {
-    x: 0.5, y: 4.0, w: 9.0, h: 0.6, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true,
+  s.addText("Targets are residuals within each temperature, so knowing T alone scores zero. Dashed line: the pre-registered 0.05 cutoff.", {
+    x: 6.65, y: 3.8, w: 2.85, h: 1.3, fontFace: BODY, fontSize: 13, color: C.ink, margin: 0, isTextBox: true, valign: "top",
   });
-  source(s, "d = 4 unless stated. Results summary §2.3 (pre-registered rule: commit 1a55802).");
+  source(s, "L = 32, d = 4; top: ρᵥ residual, bottom: |m| residual. Results summary §2.3 (rule: commit 1a55802).");
 }
 
 // 10. Energy and global controls
@@ -470,12 +462,12 @@ function content(n) {
     ["L = 32, d = 4, ρᵥ", "pooled, per-dim max", "pooled, full z", "per-T, per-dim max", "per-T, full z"],
     ["PCA", "0.187", "0.264", "0.020", "0.016"],
     ["AE", "0.025", "0.121", "0.009", "−0.002"],
-  ], { x: 0.5, y: 1.3, w: 9.0, colW: [2.2, 1.9, 1.5, 1.9, 1.5], rowH: 0.4 }, { numCols: [1, 2, 3, 4], highlightCol: 4, fontSize: 13 });
-  bullets(s, [
-    "Removing the per-T mean leaves the per-T spread, which still depends on T",
-    "KSG with n = 300 per bin recovers 78% of a true 0.2 nats at d = 4, 30% at d = 16 and 6% at d = 64",
-  ], { x: 0.5, y: 3.0, w: 9.0, h: 2.0 }, 15);
-  source(s, "KSG, k = 3 (table). Stage 6, Part C.");
+  ], { x: 0.5, y: 1.15, w: 9.0, colW: [2.2, 1.9, 1.5, 1.9, 1.5], rowH: 0.32 }, { numCols: [1, 2, 3, 4], highlightCol: 4, fontSize: 12 });
+  image(s, "b3_ksg_per_T.png", { x: 0.5, y: 2.2, w: 9.0, h: 2.5 });
+  s.addText("Per-T spread still depends on T, so pooling inflates MI. KSG at n = 300 recovers 78% of a true 0.2 nats at d = 4, 30% at d = 16, 6% at d = 64.", {
+    x: 0.5, y: 4.72, w: 9.0, h: 0.45, fontFace: BODY, fontSize: 12, color: C.ink, margin: 0, isTextBox: true,
+  });
+  source(s, "Table: KSG k = 3. Plot: I(z; y | T) per bin, k = 5, L = 32, d = 4. Stage 6, Part C.");
 }
 {
   const s = content(0);
