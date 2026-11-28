@@ -1,11 +1,11 @@
-// Builds talk/bkt_vae_talk.pptx from talk/outline.md (speaker notes) and the
+// Builds talk/bkt_vae_talk.pptx from talk/speaker_notes.md (speaker notes) and the
 // cropped figures in talk/slide_figures/.  Every number on a slide is copied
 // from docs/results_summary.md or docs/stage_6.md; the source line at the
 // bottom of each slide says which section.
 //
 //   node talk/build_deck.js <inputs.json> <out.pptx>
 // inputs.json = { notes: {slideNumber: text}, dims: {figure.png: [w, h]} }
-// (written by the extraction step; see talk/README in the commit message).
+// (written by talk/extract_inputs.py). Backup slides use keys B1..B6.
 
 const path = require("path");
 const fs = require("fs");
@@ -152,16 +152,15 @@ function content(n) {
 {
   const s = content(2);
   title(s, "The BKT transition has no order parameter, only vortices");
-  image(s, "s02_samples.png", { x: 0.5, y: 1.15, w: 9.0, h: 2.35 });
+  // Animated GIF (talk/make_animation.py): one lattice heated through T_BKT.
+  image(s, "s02_heating.gif", { x: 0.5, y: 1.05, w: 4.2, h: 4.1 }, "left");
   bullets(s, [
     [{ text: "H = −J Σ cos(θ_i − θ_j)", bold: true }, { text: " on an L × L periodic lattice of planar spins" }],
     [{ text: "Mermin–Wagner: ", bold: true }, { text: "no spontaneous order in 2D at T > 0, so |m| → 0 as L → ∞" }],
-  ], { x: 0.5, y: 3.7, w: 4.3, h: 1.4 }, 15);
-  bullets(s, [
-    [{ text: "Below T_BKT ", bold: true }, { text: "vortex–antivortex pairs are bound; above it they unbind" }],
-    [{ text: "Vortex: ", bold: true }, { text: "plaquette winding w = ±1;  ρᵥ = (1/N) Σ |w|" }],
-  ], { x: 5.2, y: 3.7, w: 4.3, h: 1.4 }, 15);
-  source(s, "Red circles: vortices; blue squares: antivortices. L = 32 test configurations.");
+    [{ text: "Still a transition at T_BKT: ", bold: true }, { text: "below it vortex–antivortex pairs are bound; above it they unbind" }],
+    [{ text: "Vortex: ", bold: true }, { text: "the spins wind once around a plaquette, w = ±1;  ρᵥ = (1/N) Σ |w|" }],
+  ], { x: 5.0, y: 1.3, w: 4.5, h: 3.8 }, 15);
+  source(s, "Red circles: vortices; blue squares: antivortices. L = 32, Metropolis heating from T = 0.6 to 1.4 (illustration).");
 }
 
 // 3. Prior work and the |m| trap
@@ -270,31 +269,9 @@ function content(n) {
   source(s, "L = 32, d = 4; top: ρᵥ residual, bottom: |m| residual. Results summary §2.3 (rule: commit 1a55802).");
 }
 
-// 10. Energy and global controls
+// 10. Capacity curve
 {
   const s = content(10);
-  title(s, "Given energy and large-scale structure, z adds nothing at L = 16");
-  table(s, [
-    ["model", "L = 16", "L = 32"],
-    ["AE", "+0.020 → +0.000", "+0.026 → +0.012"],
-    ["β-VAE, β_KL = 1", "+0.016 → −0.003", "+0.024 → +0.010"],
-    ["β-VAE, β_KL = 100", "+0.042 → +0.008", "+0.033 → +0.016"],
-    ["PCA", "+0.059 → +0.019", "+0.057 → +0.028"],
-  ], { x: 0.5, y: 1.3, w: 5.6, colW: [1.9, 1.85, 1.85], rowH: 0.4 }, { numCols: [1, 2], highlightCol: 1 });
-  bullets(s, [
-    [{ text: "ΔR² = R²(ρᵥ | z + C) − R²(ρᵥ | C)", bold: true }],
-    [{ text: "Left of the arrow: ", bold: true }, { text: "C = energy. Right: C = energy + |m| + three lowest Fourier shells" }],
-    [{ text: "L = 32 residual ", bold: true }, { text: "(≤ 0.017 for AE and β-VAE): information beyond those modes, not called vortex information" }],
-  ], { x: 6.35, y: 1.3, w: 3.15, h: 3.8 }, 14);
-  s.addText("Within a temperature, energy alone predicts the ρᵥ residual at R² ≈ 0.44–0.46, because vortices cost energy.", {
-    x: 0.5, y: 3.55, w: 5.6, h: 0.8, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true,
-  });
-  source(s, "MLP probe, d = 4. Rules committed before each run (38a86d3, 06a775b). Results summary §2.3.");
-}
-
-// 11. Capacity curve
-{
-  const s = content(11);
   title(s, "Half the vortex density takes a quarter of the full dimensionality");
   image(s, "s11_capacity.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   stat(s, { x: 6.1, y: 1.35, w: 3.4, h: 1.2 }, "25–30%", "of the PCA spectrum to reach a vortex slope of 0.5");
@@ -306,26 +283,38 @@ function content(n) {
   source(s, "PCA reconstructs exactly at k = 2N, so the curve ends at 1. Results summary §2b.");
 }
 
-// 12. Objective indifference
+// 11. Objective indifference
 {
-  const s = content(12);
+  const s = content(11);
   title(s, "The squared-error loss gives no reason to keep vortices");
-  stat(s, { x: 0.5, y: 1.35, w: 4.3, h: 1.3 }, "0.252", "SSE per site to delete 86% of the vortices (10 relaxation steps)", C.green);
-  stat(s, { x: 5.2, y: 1.35, w: 4.3, h: 1.3 }, "0.446", "SSE per site the trained AE already makes (PCA: 0.459)");
+  // Bars drawn as shapes: Google's import replaces chart category labels with 1, 2, 3.
+  const bars = [
+    ["Delete 86% of vortices", 0.252, C.green],
+    ["Trained AE's error", 0.446, C.accent],
+    ["PCA's error", 0.459, C.accent],
+  ];
+  const x0 = 2.55, full = 3.0, max = 0.5;
+  bars.forEach(([label, v, color], i) => {
+    const y = 1.3 + i * 0.85;
+    s.addText(label, { x: 0.5, y, w: 1.95, h: 0.6, fontFace: BODY, fontSize: 14, bold: i === 0, color: C.ink, align: "right", valign: "middle", margin: 0, isTextBox: true });
+    s.addShape(pres.shapes.RECTANGLE, { x: x0, y: y + 0.05, w: full * v / max, h: 0.5, fill: { color }, line: { color } });
+    s.addText(v.toFixed(3), { x: x0 + full * v / max + 0.08, y, w: 0.8, h: 0.6, fontFace: BODY, fontSize: 15, bold: true, color: C.ink, valign: "middle", margin: 0, isTextBox: true });
+  });
+  s.addText("squared error per site (the training loss's own units)", { x: x0, y: 3.8, w: 3.6, h: 0.25, fontFace: BODY, fontSize: 11, color: C.muted, margin: 0, isTextBox: true });
   s.addText("A vortex-free copy of the true configuration scores better than the models' own reconstructions.", {
-    x: 0.5, y: 2.85, w: 9.0, h: 0.45, fontFace: BODY, fontSize: 16, bold: true, color: C.ink, margin: 0, isTextBox: true,
+    x: 6.15, y: 1.35, w: 3.35, h: 2.4, fontFace: HEAD, fontSize: 17, bold: true, color: C.ink, margin: 0, isTextBox: true, valign: "top",
   });
   table(s, [
     ["L = 32", "below T_BKT", "near T_BKT", "above T_BKT"],
     ["ρᵥ", "0.0015", "0.0117", "0.0694"],
     ["SSE per site to remove", "0.139", "0.214", "0.360"],
-  ], { x: 0.5, y: 3.5, w: 7.2, colW: [2.7, 1.5, 1.5, 1.5], rowH: 0.36 }, { numCols: [1, 2, 3] });
-  source(s, "Free vortices above T_BKT cost 2.6× more to remove than bound pairs. Results summary §2c.");
+  ], { x: 0.5, y: 4.1, w: 7.2, colW: [2.7, 1.5, 1.5, 1.5], rowH: 0.3 }, { numCols: [1, 2, 3], fontSize: 13 });
+  source(s, "Deletion = 10 relaxation steps toward T = 0. Free vortices cost 2.6× more to remove than bound pairs. Results summary §2c.");
 }
 
-// 13. Width sweep
+// 12. Width sweep
 {
-  const s = content(13);
+  const s = content(12);
   title(s, "The KL penalty costs more as the latent widens: 40% lower slope at d = 64");
   image(s, "s13_width_sweep.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   bullets(s, [
@@ -337,9 +326,9 @@ function content(n) {
   source(s, "L = 16, β_KL = 1, 3 seeds. Results summary §8b.");
 }
 
-// 14. Location matching
+// 13. Location matching
 {
-  const s = content(14);
+  const s = content(13);
   title(s, "The KL penalty omits vortices; it does not misplace them");
   image(s, "s14_matched.png", { x: 0.5, y: 1.15, w: 9.0, h: 3.0 });
   table(s, [
@@ -350,26 +339,9 @@ function content(n) {
   source(s, "Recall is 46% lower; the density slope is 40% lower. They are different metrics. Stage 6, Part D.");
 }
 
-// 15. Pre-registration and corrections
+// 14. Limits and next steps
 {
-  const s = content(15);
-  title(s, "Decision rules were committed before each run, and review narrowed the claims");
-  card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.6 }, "Committed before the runs", [
-    [{ text: "Probe rule (1a55802): ", bold: true }, { text: "recovered = R² ≥ 0.05 with CI above 0; otherwise a weak trace" }],
-    [{ text: "Control rules ", bold: true }, { text: "(38a86d3, 06a775b), including the wording of a yes" }],
-    [{ text: "Outcome: ", bold: true }, { text: "none of the three pre-registered outcomes matched exactly, and that is how it is reported" }],
-  ], 16);
-  card(s, { x: 5.15, y: 1.35, w: 4.35, h: 3.6 }, "Changed after review", [
-    [{ text: "\"Absent\" → ", bold: true }, { text: "not linearly decodable; a weak trace nonlinearly" }],
-    [{ text: "PCA \"3–6× more\" → ", bold: true }, { text: "artifact of pooling across T (0.187 → 0.016 nats)" }],
-    [{ text: "Bit budget → ", bold: true }, { text: "254 bits, 6.3× short, β-VAE only" }],
-    [{ text: "T_BKT → ", bold: true }, { text: "fit systematics added: 3.2σ → 1.2σ" }],
-  ], 16);
-}
-
-// 16. Limits and next steps
-{
-  const s = content(16);
+  const s = content(14);
   title(s, "Limits and next steps");
   card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.7 }, "Not shown", [
     "Where the slope saturates: still climbing at d = 64, L = 16 only",
@@ -384,9 +356,9 @@ function content(n) {
   ], 17);
 }
 
-// 17. Where this fits
+// 15. Where this fits
 {
-  const s = content(17);
+  const s = content(15);
   title(s, "Where this fits");
   card(s, { x: 0.5, y: 1.4, w: 2.85, h: 2.6 }, "From class", [
     "PCA",
@@ -409,7 +381,7 @@ function content(n) {
   source(s, "Same problem in all of them: MSE plus a small latent smooths out small defects.");
 }
 
-// 18. Takeaway and disclosure
+// 16. Takeaway and disclosure
 {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("At a 4-dimensional latent, every model keeps the global magnetization and drops the vortices. The KL penalty costs more as the latent widens, and it makes the decoder leave vortices out, not put them in the wrong place.", {
@@ -420,7 +392,7 @@ function content(n) {
     { text: "AI use: ", options: { bold: true } },
     { text: "I used Claude Code (Anthropic) to write and test code, run analyses, and draft the write-ups, paper and this talk. I set the question, the physics, the models and the stage-by-stage protocol, and reviewed each stage. Itemized in AI_USE.md in the project repository." },
   ], { x: 0.8, y: 3.85, w: 8.4, h: 1.2, fontFace: BODY, fontSize: 13, color: "C9D3DD", valign: "top", margin: 0, isTextBox: true });
-  s.addNotes(notes[18]);
+  s.addNotes(notes[16]);
 }
 
 // ---------------------------------------------------------------- backup
@@ -428,8 +400,47 @@ function content(n) {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("Backup", { x: 0.7, y: 2.2, w: 8.6, h: 1.0, fontFace: HEAD, fontSize: 36, bold: true, color: C.onDark, align: "center", margin: 0, isTextBox: true });
 }
+// B1. Energy and global controls
 {
-  const s = content(0);
+  const s = content("B1");
+  title(s, "Backup: given energy and large-scale structure, z adds nothing at L = 16");
+  table(s, [
+    ["model", "L = 16", "L = 32"],
+    ["AE", "+0.020 → +0.000", "+0.026 → +0.012"],
+    ["β-VAE, β_KL = 1", "+0.016 → −0.003", "+0.024 → +0.010"],
+    ["β-VAE, β_KL = 100", "+0.042 → +0.008", "+0.033 → +0.016"],
+    ["PCA", "+0.059 → +0.019", "+0.057 → +0.028"],
+  ], { x: 0.5, y: 1.3, w: 5.6, colW: [1.9, 1.85, 1.85], rowH: 0.4 }, { numCols: [1, 2], highlightCol: 1 });
+  bullets(s, [
+    [{ text: "ΔR² = R²(ρᵥ | z + C) − R²(ρᵥ | C)", bold: true }],
+    [{ text: "Left of the arrow: ", bold: true }, { text: "C = energy. Right: C = energy + |m| + three lowest Fourier shells" }],
+    [{ text: "L = 32 residual ", bold: true }, { text: "(≤ 0.017 for AE and β-VAE): information beyond those modes, not called vortex information" }],
+  ], { x: 6.35, y: 1.3, w: 3.15, h: 3.8 }, 14);
+  s.addText("Within a temperature, energy alone predicts the ρᵥ residual at R² ≈ 0.44–0.46, because vortices cost energy.", {
+    x: 0.5, y: 3.55, w: 5.6, h: 0.8, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true,
+  });
+  source(s, "MLP probe, d = 4. Rules committed before each run (38a86d3, 06a775b). Results summary §2.3.");
+}
+
+// B2. Pre-registration and corrections
+{
+  const s = content("B2");
+  title(s, "Backup: rules committed before each run, and what review changed");
+  card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.6 }, "Committed before the runs", [
+    [{ text: "Probe rule (1a55802): ", bold: true }, { text: "recovered = R² ≥ 0.05 with CI above 0; otherwise a weak trace" }],
+    [{ text: "Control rules ", bold: true }, { text: "(38a86d3, 06a775b), including the wording of a yes" }],
+    [{ text: "Outcome: ", bold: true }, { text: "none of the three pre-registered outcomes matched exactly, and that is how it is reported" }],
+  ], 16);
+  card(s, { x: 5.15, y: 1.35, w: 4.35, h: 3.6 }, "Changed after review", [
+    [{ text: "\"Absent\" → ", bold: true }, { text: "not linearly decodable; a weak trace nonlinearly" }],
+    [{ text: "PCA \"3–6× more\" → ", bold: true }, { text: "artifact of pooling across T (0.187 → 0.016 nats)" }],
+    [{ text: "Bit budget → ", bold: true }, { text: "254 bits, 6.3× short, β-VAE only" }],
+    [{ text: "T_BKT → ", bold: true }, { text: "fit systematics added: 3.2σ → 1.2σ" }],
+  ], 16);
+}
+
+{
+  const s = content("B3");
   title(s, "Backup: reconstruction error peaks above T_BKT, not at it");
   image(s, "b1_error_L32.png", { x: 0.5, y: 1.15, w: 4.6, h: 3.95 }, "left");
   bullets(s, [
@@ -440,7 +451,7 @@ function content(n) {
   source(s, "L = 32; one curve per model and β_KL. Results summary §6.");
 }
 {
-  const s = content(0);
+  const s = content("B4");
   title(s, "Backup: the eight T_BKT fit variants");
   table(s, [
     ["form", "sizes", "interp.", "T_BKT", "stat", "χ²/dof"],
@@ -456,7 +467,7 @@ function content(n) {
   source(s, "sys = half the range of variants with ≥ 1 dof; applied downward only. Form A alone gives 2.3σ. Results summary §0.");
 }
 {
-  const s = content(0);
+  const s = content("B5");
   title(s, "Backup: pooling residuals across temperature inflated the old MI numbers");
   table(s, [
     ["L = 32, d = 4, ρᵥ", "pooled, per-dim max", "pooled, full z", "per-T, per-dim max", "per-T, full z"],
@@ -470,7 +481,7 @@ function content(n) {
   source(s, "Table: KSG k = 3. Plot: I(z; y | T) per bin, k = 5, L = 32, d = 4. Stage 6, Part C.");
 }
 {
-  const s = content(0);
+  const s = content("B6");
   title(s, "Backup: the β-VAE's channel is 6.3× too small for the vortices");
   stat(s, { x: 0.5, y: 1.4, w: 4.3, h: 1.3 }, "≈ 254 bits", "to place 36 defects among 1024 plaquettes, with signs (L = 32)");
   stat(s, { x: 5.2, y: 1.4, w: 4.3, h: 1.3 }, "40 bits", "the β_KL = 0.01 latent carries (KL = 28 nats)", C.green);

@@ -1,7 +1,16 @@
 # Talk outline: does a β-VAE keep the vortices of the BKT transition?
 
-PHYSICS 4080 final project talk, December 3, 2026. Target: about 21 minutes
-plus Q&A, 18 main slides and 6 backup slides.
+PHYSICS 4080 final project talk, December 3, 2026.
+
+**Nov 28 update: the talk is now 15 minutes, 16 main slides.** The spoken
+notes in the deck come from `talk/speaker_notes.md`, not from this file. The
+"Speaker notes" blocks below are the older, longer versions, kept as
+reference. The plain-language guide and rehearsal plan are in
+`talk/rehearsal_guide.md`. Slide mapping from this outline to the deck:
+slides 1–9 unchanged; outline 10 (energy control) is backup B1; 11–14 are
+deck 10–13; outline 15 (pre-registration) is backup B2; 16–18 are deck
+14–16; outline backups B1–B4 are deck B3, B4, B5 and B6 (B5 and B6 here are
+Q&A notes only). The timing table below is the old 21-minute plan.
 
 **Sources.** Every number below is taken from `docs/results_summary.md` (cited
 as RS §n) or `docs/stage_6.md` (cited as S6 Part X). The section order follows
