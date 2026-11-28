@@ -280,14 +280,14 @@ Point at: each card as you name it.
 
 ## Slide 16: Takeaway and AI-use disclosure
 
-Time: 0:40 (running 14:55)
+Time: 0:30 (running 14:45)
 
 Say:
-So, one sentence: at a small latent, every model keeps the global magnetization and drops the vortices. The KL penalty only starts costing vortices once the code is wide, and then it makes the decoder leave them out, not put them in the wrong place.
+Small code, 4 dims: every model drops the vortices, even the plain autoencoder and PCA.
 
-Per the course policy: I used Claude Code throughout, for writing code, running analyses and drafting the paper and this talk. I set the question, the physics and the protocol, and reviewed every stage before the next one. It's itemized in AI_USE.md in the repo. Thanks, happy to take questions.
+Wide code, 64 dims: vortices come back, and the KL penalty costs about 40% of them by leaving them out, not misplacing them.
 
-Point at: nothing. Look at the room.
+AI use is itemized in AI_USE.md. Thanks.
 
 ---
 

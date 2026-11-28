@@ -16,12 +16,14 @@ const { notes, dims } = JSON.parse(fs.readFileSync(inputsPath, "utf8"));
 const FIG = path.join(__dirname, "slide_figures");
 
 // ---------------------------------------------------------------- palette
+// White page, near-black type, one brick-red accent for the numbers that
+// matter, greys for everything else. No tinted boxes.
 const C = {
-  bg: "FAFAFA", ink: "1F2328", muted: "5F6B76", accent: "2E5E8C",
-  green: "4F7F5E", tint: "E8EEF4", rule: "D9DEE3", dark: "1B2A38", onDark: "F4F6F8",
+  bg: "FFFFFF", ink: "161616", muted: "6E6E6E", accent: "B03A2E",
+  green: "4A4A4A", tint: "F3F1EE", rule: "D4D4D4", dark: "161616", onDark: "FFFFFF",
 };
-const HEAD = "Merriweather";
-const BODY = "Arial";
+const HEAD = "IBM Plex Sans";
+const BODY = "IBM Plex Sans";
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
@@ -32,12 +34,13 @@ pres.defineSlideMaster({
   title: "CONTENT", background: { color: C.bg },
   slideNumber: { x: 9.2, y: 5.25, w: 0.5, h: 0.25, fontFace: BODY, fontSize: 10, color: C.muted, align: "right" },
 });
-pres.defineSlideMaster({ title: "DARK", background: { color: C.dark } });
+pres.defineSlideMaster({ title: "PLAIN", background: { color: C.bg } });
 
 // ---------------------------------------------------------------- helpers
 function title(slide, text) {
+  slide.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 0.26, w: 0.45, h: 0.05, fill: { color: C.accent }, line: { color: C.accent } });
   slide.addText(text, {
-    x: 0.5, y: 0.28, w: 9.0, h: 0.95, fontFace: HEAD, fontSize: 24, bold: true,
+    x: 0.5, y: 0.4, w: 9.0, h: 0.85, fontFace: HEAD, fontSize: 23, bold: true,
     color: C.ink, valign: "top", margin: 0, isTextBox: true, objectName: "title",
   });
 }
@@ -82,11 +85,11 @@ function bullets(slide, items, box, size = 16) {
     margin: 0, isTextBox: true,
   });
 }
-function card(slide, box, heading, lines, size = 14, fill = C.tint) {
-  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-    ...box, fill: { color: fill }, line: { color: fill }, rectRadius: 0.08,
-  });
-  const runs = [{ text: heading, options: { bold: true, fontSize: size + 1, color: C.accent, breakLine: true, paraSpaceAfter: 6 } }];
+// A labelled column: thin rule on the left, small accent label, plain text.
+// (The fill argument is kept for old call sites and ignored.)
+function card(slide, box, heading, lines, size = 14, fill = null) {
+  slide.addShape(pres.shapes.LINE, { x: box.x, y: box.y + 0.05, w: 0, h: box.h - 0.1, line: { color: C.rule, width: 1.5 } });
+  const runs = [{ text: heading.toUpperCase(), options: { bold: true, fontSize: 11, color: C.accent, charSpacing: 1, breakLine: true, paraSpaceAfter: 8 } }];
   lines.forEach((l, i) => {
     const parts = typeof l === "string" ? [{ text: l }] : l;
     parts.forEach((p, j) => runs.push({
@@ -96,14 +99,14 @@ function card(slide, box, heading, lines, size = 14, fill = C.tint) {
     }));
   });
   slide.addText(runs, {
-    x: box.x + 0.15, y: box.y + 0.12, w: box.w - 0.3, h: box.h - 0.24,
+    x: box.x + 0.2, y: box.y + 0.02, w: box.w - 0.25, h: box.h - 0.04,
     fontFace: BODY, valign: "top", margin: 0, isTextBox: true,
   });
 }
 function stat(slide, box, big, label, color = C.accent) {
   slide.addText([
-    { text: big, options: { fontFace: HEAD, fontSize: 34, bold: true, color, breakLine: true } },
-    { text: label, options: { fontFace: BODY, fontSize: 14, color: C.ink } },
+    { text: big, options: { fontFace: HEAD, fontSize: 32, bold: true, color, breakLine: true } },
+    { text: label, options: { fontFace: BODY, fontSize: 13, color: C.muted } },
   ], { ...box, valign: "top", margin: 0, isTextBox: true });
 }
 // Light table: bold header, no fill, rule lines between rows only, first column bold.
@@ -132,18 +135,24 @@ function content(n) {
 // ================================================================ slides
 // 1. Title
 {
-  const s = pres.addSlide({ masterName: "DARK" });
+  const s = pres.addSlide({ masterName: "PLAIN" });
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 1.05, w: 0.6, h: 0.06, fill: { color: C.accent }, line: { color: C.accent } });
   s.addText("Does β-VAE compression keep the vortices of the BKT transition?", {
-    x: 0.7, y: 1.35, w: 8.6, h: 1.6, fontFace: HEAD, fontSize: 32, bold: true,
-    color: C.onDark, align: "center", valign: "middle", margin: 0, isTextBox: true,
+    x: 0.5, y: 1.25, w: 5.2, h: 1.9, fontFace: HEAD, fontSize: 30, bold: true,
+    color: C.ink, valign: "top", margin: 0, isTextBox: true,
   });
   s.addText("The 2D XY model, a β-VAE, and two baselines: PCA and a plain autoencoder", {
-    x: 0.7, y: 3.05, w: 8.6, h: 0.5, fontFace: BODY, fontSize: 18, color: "C9D3DD",
-    align: "center", margin: 0, isTextBox: true,
+    x: 0.5, y: 3.2, w: 5.0, h: 0.7, fontFace: BODY, fontSize: 15, color: C.muted,
+    valign: "top", margin: 0, isTextBox: true,
   });
-  s.addText("Derek Nester  ·  Physics 4080  ·  Washington University in St. Louis  ·  December 3, 2026", {
-    x: 0.7, y: 4.4, w: 8.6, h: 0.4, fontFace: BODY, fontSize: 14, color: "AAB6C2",
-    align: "center", margin: 0, isTextBox: true,
+  s.addText([
+    { text: "Derek Nester", options: { bold: true, color: C.ink, breakLine: true } },
+    { text: "Physics 4080, Washington University in St. Louis", options: { color: C.muted, breakLine: true } },
+    { text: "December 3, 2026", options: { color: C.muted } },
+  ], { x: 0.5, y: 4.2, w: 5.2, h: 0.85, fontFace: BODY, fontSize: 13, valign: "top", margin: 0, isTextBox: true });
+  image(s, "s01_lattice.png", { x: 6.0, y: 0.75, w: 3.6, h: 3.6 });
+  s.addText("L = 32 at T = 1.05: vortices (red) and antivortices (blue)", {
+    x: 6.0, y: 4.45, w: 3.6, h: 0.3, fontFace: BODY, fontSize: 10, color: C.muted, align: "center", margin: 0, isTextBox: true,
   });
   s.addNotes(notes[1]);
 }
@@ -194,11 +203,11 @@ function content(n) {
 {
   const s = content(5);
   title(s, "Setup: three models, two measurements");
-  const steps = ["(cos θ, sin θ)\n2 × L × L", "Encoder\n3 conv layers", "μ, σ", "z\n(d = 4)", "Decoder", "Reconstruction"];
+  const steps = ["(cos θ, sin θ)\n2 × L × L", "Encoder\n3 conv layers", "μ, σ", "z\n(d = 4)", "Decoder", "Rebuilt\nsnapshot"];
   const w = 1.25, gap = 0.3, y = 1.3, h = 0.8;
   steps.forEach((t, i) => {
     const x = 0.5 + i * (w + gap);
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: i === 3 ? C.accent : C.tint }, line: { color: i === 3 ? C.accent : C.tint }, rectRadius: 0.06 });
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: i === 3 ? C.accent : C.bg }, line: { color: i === 3 ? C.accent : C.rule, width: 1 } });
     s.addText(t, { x, y, w, h, fontFace: BODY, fontSize: 13, bold: i === 3, color: i === 3 ? "FFFFFF" : C.ink, align: "center", valign: "middle", margin: 2, isTextBox: true });
     if (i < steps.length - 1) {
       s.addShape(pres.shapes.LINE, { x: x + w + 0.04, y: y + h / 2, w: gap - 0.08, h: 0, line: { color: C.muted, width: 1.5, endArrowType: "triangle" } });
@@ -289,9 +298,9 @@ function content(n) {
   title(s, "The squared-error loss gives no reason to keep vortices");
   // Bars drawn as shapes: Google's import replaces chart category labels with 1, 2, 3.
   const bars = [
-    ["Delete 86% of vortices", 0.252, C.green],
-    ["Trained AE's error", 0.446, C.accent],
-    ["PCA's error", 0.459, C.accent],
+    ["Delete 86% of vortices", 0.252, C.accent],
+    ["Trained AE's error", 0.446, "8A8A8A"],
+    ["PCA's error", 0.459, "8A8A8A"],
   ];
   const x0 = 2.55, full = 3.0, max = 0.5;
   bars.forEach(([label, v, color], i) => {
@@ -343,13 +352,13 @@ function content(n) {
 {
   const s = content(14);
   title(s, "Limits and next steps");
-  card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.7 }, "Not shown", [
+  card(s, { x: 0.5, y: 1.35, w: 4.35, h: 2.7 }, "Not shown", [
     "Where the slope saturates: still climbing at d = 64, L = 16 only",
     "Anything firm at β_KL ≥ 100 (3 seeds)",
     "What the L = 32 residual is",
     "A feature at T_BKT: error rises fastest near T ≈ 1.08",
   ], 17, "EEF1F4");
-  card(s, { x: 5.15, y: 1.35, w: 4.35, h: 3.7 }, "Next", [
+  card(s, { x: 5.15, y: 1.35, w: 4.35, h: 2.7 }, "Next", [
     "Rotate each configuration so m points along x",
     "Add a loss term on plaquette winding",
     "Sweep past d = 64 and at L = 32; larger L for T_BKT",
@@ -360,19 +369,19 @@ function content(n) {
 {
   const s = content(15);
   title(s, "Where this fits");
-  card(s, { x: 0.5, y: 1.4, w: 2.85, h: 2.6 }, "From class", [
+  card(s, { x: 0.5, y: 1.4, w: 2.85, h: 2.2 }, "From class", [
     "PCA",
     "Autoencoders and VAEs",
     "KL divergence, mutual information",
     "Regression and kNN probes",
   ], 14);
-  card(s, { x: 3.575, y: 1.4, w: 2.85, h: 2.6 }, "Stuff I had to learn", [
+  card(s, { x: 3.575, y: 1.4, w: 2.85, h: 2.2 }, "Stuff I had to learn", [
     "BKT and the helicity modulus",
     "Wolff Monte Carlo, finite-size scaling",
     "The symmetry trick that blinds linear probes",
     "KSG mutual information",
   ], 14);
-  card(s, { x: 6.65, y: 1.4, w: 2.85, h: 2.6 }, "Other places it'd show up", [
+  card(s, { x: 6.65, y: 1.4, w: 2.85, h: 2.2 }, "Other places it'd show up", [
     "Vortices in superfluid and superconducting films",
     "Dislocations in 2D melting",
     "Skyrmions in magnets",
@@ -383,22 +392,23 @@ function content(n) {
 
 // 16. Takeaway and disclosure
 {
-  const s = pres.addSlide({ masterName: "DARK" });
-  s.addText("At a 4-dimensional latent, every model keeps the global magnetization and drops the vortices. The KL penalty costs more as the latent widens, and it makes the decoder leave vortices out, not put them in the wrong place.", {
-    x: 0.8, y: 0.9, w: 8.4, h: 2.6, fontFace: HEAD, fontSize: 24, bold: true, color: C.onDark,
-    valign: "middle", margin: 0, isTextBox: true,
+  const s = content(16);
+  title(s, "Takeaway and AI-use disclosure");
+  card(s, { x: 0.5, y: 1.35, w: 9.0, h: 1.3 }, "Small code (4 dims)",
+    ["Every model drops the vortices, even the plain autoencoder and PCA."], 18);
+  card(s, { x: 0.5, y: 2.85, w: 9.0, h: 1.3 }, "Wide code (64 dims)",
+    ["Vortices come back, and the KL penalty costs about 40% of them by leaving them out, not misplacing them."], 18);
+  s.addText("AI use is itemized in AI_USE.md.", {
+    x: 0.5, y: 4.45, w: 9.0, h: 0.4, fontFace: BODY, fontSize: 14, color: C.muted,
+    margin: 0, isTextBox: true, valign: "middle",
   });
-  s.addText([
-    { text: "AI use: ", options: { bold: true } },
-    { text: "I used Claude Code (Anthropic) to write and test code, run analyses, and draft the write-ups, paper and this talk. I set the question, the physics, the models and the stage-by-stage protocol, and reviewed each stage. Itemized in AI_USE.md in the project repository." },
-  ], { x: 0.8, y: 3.85, w: 8.4, h: 1.2, fontFace: BODY, fontSize: 13, color: "C9D3DD", valign: "top", margin: 0, isTextBox: true });
-  s.addNotes(notes[16]);
 }
 
 // ---------------------------------------------------------------- backup
 {
-  const s = pres.addSlide({ masterName: "DARK" });
-  s.addText("Backup", { x: 0.7, y: 2.2, w: 8.6, h: 1.0, fontFace: HEAD, fontSize: 36, bold: true, color: C.onDark, align: "center", margin: 0, isTextBox: true });
+  const s = pres.addSlide({ masterName: "PLAIN" });
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 2.2, w: 0.6, h: 0.06, fill: { color: C.accent }, line: { color: C.accent } });
+  s.addText("Backup", { x: 0.5, y: 2.4, w: 8.6, h: 0.9, fontFace: HEAD, fontSize: 32, bold: true, color: C.ink, margin: 0, isTextBox: true });
 }
 // B1. Energy and global controls
 {

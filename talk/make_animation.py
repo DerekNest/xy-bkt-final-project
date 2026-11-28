@@ -2,7 +2,8 @@
 
   .venv/bin/python talk/make_animation.py
 
-Writes talk/slide_figures/s02_heating.gif (about 2.8 MB, kept small so the
+Writes talk/slide_figures/s02_heating.gif and s01_lattice.png (a still at
+T = 1.05 for the title slide). The GIF is about 2.8 MB, kept small so the
 deck stays under Drive's upload limit).  It's an illustration, not data: local
 Metropolis sweeps while the temperature ramps up, so the lattice lags
 equilibrium a bit.
@@ -65,6 +66,27 @@ def render(theta, temperature):
     return Image.open(buf).convert("RGB")
 
 
+def still(theta, path):
+    """Plain high-res lattice (no text) for the title slide."""
+    fig = plt.figure(figsize=(4.0, 4.0), dpi=220)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.imshow(theta, cmap="hsv", alpha=0.45, vmin=-np.pi, vmax=np.pi, origin="lower",
+              interpolation="nearest", extent=(-0.5, L - 0.5, -0.5, L - 0.5))
+    rows, cols = np.mgrid[0:L, 0:L]
+    ax.quiver(cols, rows, np.cos(theta), np.sin(theta), pivot="mid",
+              scale=40, width=0.004, headwidth=3, color="0.15")
+    w = ob.vortex_field(theta[None])[0]
+    plus, minus = np.argwhere(w > 0), np.argwhere(w < 0)
+    ax.scatter(plus[:, 1] + 0.5, plus[:, 0] + 0.5, s=110, facecolors="none",
+               edgecolors="#d62728", linewidths=2.2)
+    ax.scatter(minus[:, 1] + 0.5, minus[:, 0] + 0.5, s=95, marker="s",
+               facecolors="none", edgecolors="#1f5fd6", linewidths=2.2)
+    ax.set_xlim(-0.5, L - 0.5); ax.set_ylim(-0.5, L - 0.5)
+    ax.axis("off")
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main():
     xy.seed_numba_rng(7)
     neighbors = xy.make_neighbor_table(L)
@@ -75,6 +97,8 @@ def main():
     for t in temps:
         xy.metropolis_run(theta, neighbors, float(t), SWEEPS_PER_FRAME)
         frames.append(render(theta.reshape(L, L), float(t)))
+        if abs(t - 1.05) < (T_END - T_START) / (2 * (N_FRAMES - 1)):
+            still(theta.reshape(L, L), OUT / "s01_lattice.png")
     for _ in range(HOLD_FRAMES):
         xy.metropolis_run(theta, neighbors, T_END, SWEEPS_PER_FRAME)
         frames.append(render(theta.reshape(L, L), T_END))
