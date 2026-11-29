@@ -29,6 +29,7 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.author = "Derek Nester";
 pres.title = "Does beta-VAE compression keep the vortices of the BKT transition?";
+pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
 pres.defineSlideMaster({
   title: "CONTENT", background: { color: C.bg },
@@ -38,9 +39,8 @@ pres.defineSlideMaster({ title: "PLAIN", background: { color: C.bg } });
 
 // ---------------------------------------------------------------- helpers
 function title(slide, text) {
-  slide.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 0.26, w: 0.45, h: 0.05, fill: { color: C.accent }, line: { color: C.accent } });
   slide.addText(text, {
-    x: 0.5, y: 0.4, w: 9.0, h: 0.85, fontFace: HEAD, fontSize: 23, bold: true,
+    x: 0.5, y: 0.32, w: 9.0, h: 0.85, fontFace: HEAD, fontSize: 25, bold: true,
     color: C.ink, valign: "top", margin: 0, isTextBox: true, objectName: "title",
   });
 }
@@ -85,10 +85,9 @@ function bullets(slide, items, box, size = 16) {
     margin: 0, isTextBox: true,
   });
 }
-// A labelled column: thin rule on the left, small accent label, plain text.
-// (The fill argument is kept for old call sites and ignored.)
+// A labelled column: small accent label over plain text. No box, no edge
+// stripe; whitespace separates columns. (fill is kept for old call sites, ignored.)
 function card(slide, box, heading, lines, size = 14, fill = null) {
-  slide.addShape(pres.shapes.LINE, { x: box.x, y: box.y + 0.05, w: 0, h: box.h - 0.1, line: { color: C.rule, width: 1.5 } });
   const runs = [{ text: heading.toUpperCase(), options: { bold: true, fontSize: 11, color: C.accent, charSpacing: 1, breakLine: true, paraSpaceAfter: 8 } }];
   lines.forEach((l, i) => {
     const parts = typeof l === "string" ? [{ text: l }] : l;
@@ -99,13 +98,13 @@ function card(slide, box, heading, lines, size = 14, fill = null) {
     }));
   });
   slide.addText(runs, {
-    x: box.x + 0.2, y: box.y + 0.02, w: box.w - 0.25, h: box.h - 0.04,
+    x: box.x, y: box.y + 0.02, w: box.w - 0.15, h: box.h - 0.04,
     fontFace: BODY, valign: "top", margin: 0, isTextBox: true,
   });
 }
 function stat(slide, box, big, label, color = C.accent) {
   slide.addText([
-    { text: big, options: { fontFace: HEAD, fontSize: 32, bold: true, color, breakLine: true } },
+    { text: big, options: { fontFace: HEAD, fontSize: 36, bold: true, color, breakLine: true } },
     { text: label, options: { fontFace: BODY, fontSize: 13, color: C.muted } },
   ], { ...box, valign: "top", margin: 0, isTextBox: true });
 }
@@ -136,7 +135,6 @@ function content(n) {
 // 1. Title
 {
   const s = pres.addSlide({ masterName: "PLAIN" });
-  s.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 1.05, w: 0.6, h: 0.06, fill: { color: C.accent }, line: { color: C.accent } });
   s.addText("Does β-VAE compression keep the vortices of the BKT transition?", {
     x: 0.5, y: 1.25, w: 5.2, h: 1.9, fontFace: HEAD, fontSize: 30, bold: true,
     color: C.ink, valign: "top", margin: 0, isTextBox: true,
@@ -160,7 +158,7 @@ function content(n) {
 // 2. BKT
 {
   const s = content(2);
-  title(s, "The BKT transition has no order parameter, only vortices");
+  title(s, "BKT has no order parameter, only vortices");
   // Animated GIF (talk/make_animation.py): one lattice heated through T_BKT.
   image(s, "s02_heating.gif", { x: 0.5, y: 1.05, w: 4.2, h: 4.1 }, "left");
   bullets(s, [
@@ -175,7 +173,7 @@ function content(n) {
 // 3. Prior work and the |m| trap
 {
   const s = content(3);
-  title(s, "On simulable lattices, |m| is the biggest signal in the data");
+  title(s, "On small lattices, |m| is the biggest signal");
   bullets(s, [
     [{ text: "Hu, Singh & Scalettar (PRE 2017): ", bold: true }, { text: "PCA on XY spins (L = 30) finds the magnetization circle; it does not recognize vortices" }],
     [{ text: "Beach, Golubeva & Melko (PRB 2018): ", bold: true }, { text: "a CNN on raw angles classifies the phases using the finite-size magnetization" }],
@@ -229,7 +227,7 @@ function content(n) {
 // 6. No vortices at d = 4
 {
   const s = content(6);
-  title(s, "At a 4-dimensional latent, no model reconstructs vortices");
+  title(s, "At 4 latent dimensions, no model rebuilds vortices");
   image(s, "s06_reconstructions.png", { x: 0.5, y: 1.15, w: 9.0, h: 2.65 });
   stat(s, { x: 0.5, y: 3.95, w: 4.3, h: 1.2 }, "≤ 0.052", "vortex slope for every model, β_KL and L (1 = kept, 0 = lost)");
   stat(s, { x: 5.2, y: 3.95, w: 4.3, h: 1.2 }, "1,237 of 9,600", "AE reconstructions with any defect at L = 32, against 7,594 originals");
@@ -239,7 +237,7 @@ function content(n) {
 // 7. Collapse
 {
   const s = content(7);
-  title(s, "Posterior collapse depends on β_KL/(2L²), not on β_KL alone");
+  title(s, "Collapse depends on β_KL/(2L²), not β_KL alone");
   image(s, "s07_collapse.png", { x: 0.5, y: 1.2, w: 5.9, h: 3.8 }, "left");
   bullets(s, [
     [{ text: "Collapse starts at β_KL = 3 ", bold: true }, { text: "for L = 8 and 100 for L = 32: a factor of 33" }],
@@ -266,7 +264,7 @@ function content(n) {
 // 9. Nonlinear probes
 {
   const s = content(9);
-  title(s, "The code keeps the global mode and loses local structure");
+  title(s, "The code keeps |m| and loses local structure");
   image(s, "s09_probes.png", { x: 0.5, y: 1.15, w: 5.9, h: 3.95 }, "left");
   card(s, { x: 6.65, y: 1.3, w: 2.85, h: 2.3 }, "Best-probe test R²", [
     [{ text: "Global |m|: ", bold: true }, { text: "0.17–0.38 for every AE and β-VAE" }],
@@ -281,7 +279,7 @@ function content(n) {
 // 10. Capacity curve
 {
   const s = content(10);
-  title(s, "Half the vortex density takes a quarter of the full dimensionality");
+  title(s, "Half the vortices need ~25% of all dimensions");
   image(s, "s11_capacity.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   stat(s, { x: 6.1, y: 1.35, w: 3.4, h: 1.2 }, "25–30%", "of the PCA spectrum to reach a vortex slope of 0.5");
   bullets(s, [
@@ -324,7 +322,7 @@ function content(n) {
 // 12. Width sweep
 {
   const s = content(12);
-  title(s, "The KL penalty costs more as the latent widens: 40% lower slope at d = 64");
+  title(s, "At d = 64, the KL penalty costs 40% of the vortices");
   image(s, "s13_width_sweep.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   bullets(s, [
     [{ text: "d = 64: ", bold: true }, { text: "AE 0.341, β-VAE 0.206, PCA 0.271" }],
@@ -338,7 +336,7 @@ function content(n) {
 // 13. Location matching
 {
   const s = content(13);
-  title(s, "The KL penalty omits vortices; it does not misplace them");
+  title(s, "Vortices are left out, not misplaced");
   image(s, "s14_matched.png", { x: 0.5, y: 1.15, w: 9.0, h: 3.0 });
   table(s, [
     ["d = 64, L = 16", "precision", "chance", "one-to-one recall", "defects drawn"],
@@ -407,13 +405,12 @@ function content(n) {
 // ---------------------------------------------------------------- backup
 {
   const s = pres.addSlide({ masterName: "PLAIN" });
-  s.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 2.2, w: 0.6, h: 0.06, fill: { color: C.accent }, line: { color: C.accent } });
   s.addText("Backup", { x: 0.5, y: 2.4, w: 8.6, h: 0.9, fontFace: HEAD, fontSize: 32, bold: true, color: C.ink, margin: 0, isTextBox: true });
 }
 // B1. Energy and global controls
 {
   const s = content("B1");
-  title(s, "Backup: given energy and large-scale structure, z adds nothing at L = 16");
+  title(s, "Backup: z adds little past the energy controls");
   table(s, [
     ["model", "L = 16", "L = 32"],
     ["AE", "+0.020 → +0.000", "+0.026 → +0.012"],
@@ -435,7 +432,7 @@ function content(n) {
 // B2. Pre-registration and corrections
 {
   const s = content("B2");
-  title(s, "Backup: rules committed before each run, and what review changed");
+  title(s, "Backup: pre-registered rules and review changes");
   card(s, { x: 0.5, y: 1.35, w: 4.35, h: 3.6 }, "Committed before the runs", [
     [{ text: "Probe rule (1a55802): ", bold: true }, { text: "recovered = R² ≥ 0.05 with CI above 0; otherwise a weak trace" }],
     [{ text: "Control rules ", bold: true }, { text: "(38a86d3, 06a775b), including the wording of a yes" }],
@@ -451,7 +448,7 @@ function content(n) {
 
 {
   const s = content("B3");
-  title(s, "Backup: reconstruction error peaks above T_BKT, not at it");
+  title(s, "Backup: error rises fastest above T_BKT, not at it");
   image(s, "b1_error_L32.png", { x: 0.5, y: 1.15, w: 4.6, h: 3.95 }, "left");
   bullets(s, [
     "Every model's error rises most steeply near T ≈ 1.08, where the specific heat peaks",
@@ -478,7 +475,7 @@ function content(n) {
 }
 {
   const s = content("B5");
-  title(s, "Backup: pooling residuals across temperature inflated the old MI numbers");
+  title(s, "Backup: pooling across T inflated the old MI numbers");
   table(s, [
     ["L = 32, d = 4, ρᵥ", "pooled, per-dim max", "pooled, full z", "per-T, per-dim max", "per-T, full z"],
     ["PCA", "0.187", "0.264", "0.020", "0.016"],
@@ -492,7 +489,7 @@ function content(n) {
 }
 {
   const s = content("B6");
-  title(s, "Backup: the β-VAE's channel is 6.3× too small for the vortices");
+  title(s, "Backup: the β-VAE's channel is 6.3× too small");
   stat(s, { x: 0.5, y: 1.4, w: 4.3, h: 1.3 }, "≈ 254 bits", "to place 36 defects among 1024 plaquettes, with signs (L = 32)");
   stat(s, { x: 5.2, y: 1.4, w: 4.3, h: 1.3 }, "40 bits", "the β_KL = 0.01 latent carries (KL = 28 nats)", C.green);
   bullets(s, [
@@ -502,4 +499,8 @@ function content(n) {
   source(s, "Results summary §2.5.");
 }
 
-pres.writeFile({ fileName: outPath }).then(f => console.log("wrote", f));
+pres.writeFile({ fileName: outPath }).then(f => {
+  // pptxgenjs writes folder entries into the zip; Drive and OneDrive choke on them.
+  require("child_process").execFileSync("zip", ["-dq", f, "*/"]);
+  console.log("wrote", f);
+});

@@ -39,8 +39,8 @@ $L=8$--$32$ lattices are generated with a Wolff cluster sampler and validated
 by a finite-size extrapolation of the helicity-modulus crossing, which gives
 $\Tbkt = 0.9001^{+0.0023}_{-0.0059}$, consistent with the literature value
 $0.8929$ at $1.2\sigma$. At a four-dimensional latent, reconstructions from
-every model---the $\beta$-VAE at all nine $\bkl$ values, a plain autoencoder,
-and principal component analysis (PCA)---contain almost no vortices
+every model (the $\beta$-VAE at all nine $\bkl$ values, a plain autoencoder,
+and principal component analysis, PCA) contain almost no vortices
 (vortex-density slope $\le 0.052$). Nonlinear probes show that the
 autoencoder and $\beta$-VAE codes keep the global magnetization mode
 (within-temperature $R^2$ of $0.17$--$0.38$) and lose local structure: the
@@ -303,11 +303,11 @@ $[\mathbf{z},\|\mathbf{z}\|, z_i^2, z_iz_j]$; $k$-nearest neighbors; and a
 multilayer perceptron (MLP) with two hidden layers. Targets are residualized
 within temperature by subtracting train-split means at each $(L,T)$, so that a
 code that merely encodes $T$ cannot score. Confidence intervals (CIs) come from
-a block bootstrap within each temperature. The interpretation rules, including
-three possible outcomes---the vortex information is encoded but not
-reconstructed; it is not encoded, which requires the $|m|$ and energy
-references to be recovered; or the test is inconclusive, if both references
-fail---were committed to the project repository before any probe was run.
+a block bootstrap within each temperature. The interpretation rules were committed to the project repository before any
+probe was run. They name three possible outcomes: the vortex information is
+encoded but not reconstructed; it is not encoded, which requires the $|m|$ and
+energy references to be recovered; or the test is inconclusive, if both
+references fail.
 
 \emph{Mutual information.} We estimate the mutual information
 $I(\mathbf{z};y)$ between the full latent and a target $y$ with the
@@ -675,7 +675,7 @@ $T\approx1.08$, where the specific heat peaks [Fig.~\ref{fig:mc}(b)] and
 vortices proliferate fastest, not at $\Tbkt\approx0.89$--$0.90$
 (Fig.~\ref{fig:error}). The within-temperature mutual information
 $I(\mathbf{z};\rhov|T)$ likewise shows no feature near $\Tbkt$
-(Fig.~\ref{fig:ksg}).
+(Fig.~\ref{fig:ksg}). No model, and no latent measure, located the transition.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig15_error_vs_temperature.png}
@@ -685,8 +685,7 @@ each lattice size. At $L=32$ every curve rises most steeply near
 $T\approx1.08$, above the transition, and none shows a feature at $\Tbkt$
 (dotted vertical line). At $L=8$ the most collapsed codes ($\bkl=100$ and 300) sit
 well above the rest at all temperatures.}
-\end{figure*} No model, and
-no latent measure, located the transition.
+\end{figure*}
 
 % -----------------------------------------------------------------------------
 \section{\label{sec:discussion}Discussion}
