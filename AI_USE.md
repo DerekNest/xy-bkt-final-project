@@ -499,3 +499,23 @@ speaker notes, mirrored the same text in `talk/build_deck.js` and
 It also wrote `docs/review_prompt.md`, a prompt for a read-only review of the
 paper and slides.
 
+**Review and talk fixes (2026-12-01).** At Derek's request, the AI did a
+read-only review of the paper, the Drive deck and the talk notes against
+`results/`, and then, when asked, edited the deck and the speaker notes (the
+paper was not changed). Deck, through the Google Slides connector: slide 2 now
+says "no local order parameter" and "a continuous symmetry cannot break";
+slide 6 gives the percentages and says its example is a low-defect one
+(median 50); slide 7 names the curve colors; slide 10's title says "vortex
+density" and 25-30%; slide 11 is relabeled "per component" (the code divides
+by 2L^2), says "nearly vortex-free", and replaces the unsupported "free
+vortices cost 2.6x more" footer with the upper-bound caveat; slide 12's title
+says the slope is 40% lower; slides 14 and 18 no longer call the leftover
+probe signal L = 32 only; slide 16 adds the scope (L = 16, beta_KL = 1) and
+rewords two of the three reasons; slide 19's pooling numbers are like for like
+(0.187 to 0.020). Underscore subscripts (T_BKT, beta_KL) were set as real
+subscripts. `talk/speaker_notes.md` was rewritten to match (a one-line point
+per slide, shorter closing slides, delivery tips taken from Derek's peer-review
+notes on the other groups) and synced into the deck's notes panel;
+`talk/build_deck.js` mirrors the text changes. The review's paper findings
+(claim scope in the abstract and conclusion, the per-site label, missing
+uncertainties in three tables) are not applied yet.

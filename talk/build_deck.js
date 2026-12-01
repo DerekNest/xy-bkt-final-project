@@ -163,12 +163,12 @@ function content(n) {
 // 2. BKT
 {
   const s = content(2);
-  title(s, "BKT has no order parameter, only vortices");
+  title(s, "BKT has no local order parameter; vortices drive it");
   // Animated GIF (talk/make_animation.py): one lattice heated through T_BKT.
   image(s, "s02_heating.gif", { x: 0.5, y: 1.05, w: 4.2, h: 4.1 }, "left");
   bullets(s, [
     [{ text: "H = −J Σ cos(θ_i − θ_j)", bold: true }, { text: " on an L × L periodic lattice of planar spins" }],
-    [{ text: "Mermin–Wagner: ", bold: true }, { text: "no spontaneous order in 2D at T > 0, so |m| → 0 as L → ∞" }],
+    [{ text: "Mermin–Wagner: ", bold: true }, { text: "a continuous symmetry cannot break in 2D at T > 0, so |m| → 0 as L → ∞" }],
     [{ text: "Still a transition at T_BKT: ", bold: true }, { text: "below it vortex–antivortex pairs are bound; above it they unbind" }],
     [{ text: "Vortex: ", bold: true }, { text: "the spins wind once around a plaquette, w = ±1;  ρᵥ = (1/N) Σ |w|" }],
   ], { x: 5.0, y: 1.3, w: 4.5, h: 3.8 }, 15);
@@ -182,7 +182,7 @@ function content(n) {
   bullets(s, [
     [{ text: "Hu, Singh & Scalettar (PRE 2017): ", bold: true }, { text: "PCA on XY spins (L = 30) finds the magnetization circle; it does not recognize vortices" }],
     [{ text: "Beach, Golubeva & Melko (PRB 2018): ", bold: true }, { text: "a CNN on raw angles classifies the phases using the finite-size magnetization" }],
-    [{ text: "Why |m| is there at all: ", bold: true }, { text: "|m| ∼ L^(−η/2) with η ≤ 1/4, so it vanishes only slowly" }],
+    [{ text: "Why |m| is there at all: ", bold: true }, { text: "|m| ∼ L^(−η/2) below T_BKT, with η ≤ 1/4: it vanishes, but slowly" }],
     [{ text: "Check at T = 0.90: ", bold: true }, { text: "|m| = 0.778 (L = 8) → 0.658 (L = 32); ratio 0.846 vs 0.841 predicted" }],
   ], { x: 0.5, y: 1.3, w: 4.9, h: 3.8 }, 15);
   image(s, "s03_magnetisation.png", { x: 5.6, y: 1.2, w: 3.9, h: 3.9 });
@@ -235,8 +235,8 @@ function content(n) {
   title(s, "At 4 latent dimensions, no model rebuilds vortices");
   image(s, "s06_reconstructions.png", { x: 0.5, y: 1.15, w: 9.0, h: 2.65 });
   stat(s, { x: 0.5, y: 3.95, w: 4.3, h: 1.2 }, "≤ 0.052", "vortex slope for every model, β_KL and L (1 = kept, 0 = lost)");
-  stat(s, { x: 5.2, y: 3.95, w: 4.3, h: 1.2 }, "1,237 of 9,600", "AE reconstructions with any defect at L = 32, against 7,594 originals");
-  source(s, "Panels: original (18 defects), AE, β-VAE at β_KL = 1 and 100, all with 0 defects. T = 1.10, L = 32. Results summary §1.");
+  stat(s, { x: 5.2, y: 3.95, w: 4.3, h: 1.2 }, "1,237 of 9,600", "AE reconstructions (13%) with any defect at L = 32, against 7,594 originals (79%)");
+  source(s, "Original (18 defects; median at this T is 50), AE, β-VAE at β_KL = 1 and 100, all 0 defects. T = 1.10, L = 32. Results summary §1.");
 }
 
 // 7. Collapse
@@ -249,7 +249,7 @@ function content(n) {
     [{ text: "The squared error sums 2L² numbers; ", bold: true }, { text: "the KL term is one number" }],
     [{ text: "Against β_KL/(2L²), ", bold: true }, { text: "all four sizes fall on one curve" }],
   ], { x: 6.6, y: 1.4, w: 2.9, h: 3.6 }, 15);
-  source(s, "Active unit: KL > 0.01 nats. Results summary §1, §7.");
+  source(s, "Blue: L = 8; orange: 16; green: 24; pink: 32. Active unit: KL > 0.01 nats. Results summary §1, §7.");
 }
 
 // 8. Linear blindness
@@ -284,7 +284,7 @@ function content(n) {
 // 10. Capacity curve
 {
   const s = content(10);
-  title(s, "Half the vortices need ~25% of all dimensions");
+  title(s, "Half the vortex density takes 25–30% of dims");
   image(s, "s11_capacity.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   stat(s, { x: 6.1, y: 1.35, w: 3.4, h: 1.2 }, "25–30%", "of the PCA spectrum to reach a vortex slope of 0.5");
   bullets(s, [
@@ -312,22 +312,22 @@ function content(n) {
     s.addShape(pres.shapes.RECTANGLE, { x: x0, y: y + 0.05, w: full * v / max, h: 0.5, fill: { color }, line: { color } });
     s.addText(v.toFixed(3), { x: x0 + full * v / max + 0.08, y, w: 0.8, h: 0.6, fontFace: BODY, fontSize: 15, bold: true, color: C.ink, valign: "middle", margin: 0, isTextBox: true });
   });
-  s.addText("squared error per site (the training loss's own units)", { x: x0, y: 3.8, w: 3.6, h: 0.25, fontFace: BODY, fontSize: 11, color: C.muted, margin: 0, isTextBox: true });
-  s.addText("A vortex-free copy of the true configuration scores better than the models' own reconstructions.", {
+  s.addText("squared error per component (the loss's own units)", { x: x0, y: 3.8, w: 3.6, h: 0.25, fontFace: BODY, fontSize: 11, color: C.muted, margin: 0, isTextBox: true });
+  s.addText("A nearly vortex-free copy of the true configuration scores better than the models' own reconstructions.", {
     x: 6.15, y: 1.35, w: 3.35, h: 2.4, fontFace: HEAD, fontSize: 17, bold: true, color: C.ink, margin: 0, isTextBox: true, valign: "top",
   });
   table(s, [
     ["L = 32", "below T_BKT", "near T_BKT", "above T_BKT"],
     ["ρᵥ", "0.0015", "0.0117", "0.0694"],
-    ["SSE per site to remove", "0.139", "0.214", "0.360"],
+    ["squared error of the quench", "0.139", "0.214", "0.360"],
   ], { x: 0.5, y: 4.1, w: 7.2, colW: [2.7, 1.5, 1.5, 1.5], rowH: 0.3 }, { numCols: [1, 2, 3], fontSize: 13 });
-  source(s, "Deletion = 10 relaxation steps toward T = 0. Free vortices cost 2.6× more to remove than bound pairs. Results summary §2c.");
+  source(s, "Deletion = 10 relaxation steps toward T = 0. They also smooth spin waves, so 0.252 is an upper bound. Results summary §2c.");
 }
 
 // 12. Width sweep
 {
   const s = content(12);
-  title(s, "At d = 64, the KL penalty costs 40% of the vortices");
+  title(s, "At d = 64, the KL term lowers the vortex slope 40%");
   image(s, "s13_width_sweep.png", { x: 0.5, y: 1.15, w: 5.4, h: 3.95 }, "left");
   bullets(s, [
     [{ text: "d = 64: ", bold: true }, { text: "AE 0.341, β-VAE 0.206, PCA 0.271" }],
@@ -358,7 +358,7 @@ function content(n) {
   card(s, { x: 0.5, y: 1.35, w: 4.35, h: 2.7 }, "Not shown", [
     "Where the slope saturates: still climbing at d = 64, L = 16 only",
     "Anything firm at β_KL ≥ 100 (3 seeds)",
-    "What the L = 32 residual is",
+    "What the small leftover probe signal is (mostly L = 32)",
     "A feature at T_BKT: error rises fastest near T ≈ 1.08",
   ], 17, "EEF1F4");
   card(s, { x: 5.15, y: 1.35, w: 4.35, h: 2.7 }, "Next", [
@@ -408,14 +408,14 @@ function content(n) {
   head("Small code (4 dims)", 0.5, 1.75, 4.2);
   stat(s, { x: 0.5, y: 2.02, w: 4.2, h: 1.25 }, "≤ 0.052",
     "vortex slope for every model: β-VAE at any β_KL, plain AE and PCA alike (1 = all kept)");
-  head("Wide code (64 dims)", 5.15, 1.75, 4.35);
+  head("Wide code (64 dims, L = 16, β_KL = 1)", 5.15, 1.75, 4.35);
   stat(s, { x: 5.15, y: 2.02, w: 4.35, h: 1.25 }, "−40%",
-    "vortex slope, β-VAE vs the same network without KL (0.206 vs 0.341); 9 in 10 drawn vortices sit in the right place");
+    "lower vortex slope than the same network without KL (0.206 vs 0.341); 9 in 10 vortices it draws are correctly placed");
   head("Why the small code loses them", 0.5, 3.5, 9.0);
   const why = [
-    ["Too narrow. ", "Half the vortex density takes ~25% of all dims; 4 dims is under 1%."],
-    ["Wrong target. ", "Deleting 86% of the vortices costs less squared error than the models make."],
-    ["Spent on |m|. ", "The code keeps the global magnetization and loses local structure."],
+    ["Too narrow. ", "Half the vortex density takes 25–30% of all dims; 4 dims is under 1%."],
+    ["Loss doesn't care. ", "Deleting 86% of the vortices costs less squared error than the models make."],
+    ["Spent on global modes. ", "The code holds the magnetization's direction and size, and loses local structure."],
   ];
   why.forEach(([lead, rest], i) => s.addText([
     { text: lead, options: { bold: true } }, { text: rest },
@@ -445,7 +445,7 @@ function content(n) {
   bullets(s, [
     [{ text: "ΔR² = R²(ρᵥ | z + C) − R²(ρᵥ | C)", bold: true }],
     [{ text: "Left of the arrow: ", bold: true }, { text: "C = energy. Right: C = energy + |m| + three lowest Fourier shells" }],
-    [{ text: "L = 32 residual ", bold: true }, { text: "(≤ 0.017 for AE and β-VAE): information beyond those modes, not called vortex information" }],
+    [{ text: "Leftover at L = 32, and at L = 16 for β_KL = 100 ", bold: true }, { text: "(≤ 0.017 for AE and β-VAE): information beyond those modes, not called vortex information" }],
   ], { x: 6.35, y: 1.3, w: 3.15, h: 3.8 }, 14);
   s.addText("Within a temperature, energy alone predicts the ρᵥ residual at R² ≈ 0.44–0.46, because vortices cost energy.", {
     x: 0.5, y: 3.55, w: 5.6, h: 0.8, fontFace: BODY, fontSize: 14, color: C.ink, margin: 0, isTextBox: true,
@@ -464,7 +464,7 @@ function content(n) {
   ], 16);
   card(s, { x: 5.15, y: 1.35, w: 4.35, h: 3.6 }, "Changed after review", [
     [{ text: "\"Absent\" → ", bold: true }, { text: "not linearly decodable; a weak trace nonlinearly" }],
-    [{ text: "PCA \"3–6× more\" → ", bold: true }, { text: "artifact of pooling across T (0.187 → 0.016 nats)" }],
+    [{ text: "PCA \"3–6× more\" → ", bold: true }, { text: "artifact of pooling across T (0.187 → 0.020 nats)" }],
     [{ text: "Bit budget → ", bold: true }, { text: "254 bits, 6.3× short, β-VAE only" }],
     [{ text: "T_BKT → ", bold: true }, { text: "fit systematics added: 3.2σ → 1.2σ" }],
   ], 16);
