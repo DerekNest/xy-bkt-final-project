@@ -278,16 +278,22 @@ Point at: each card as you name it.
 
 ---
 
-## Slide 16: Takeaway and AI-use disclosure
+## Slide 16: Takeaway
 
-Time: 0:30 (running 14:45)
+Time: 0:45 (running 15:00)
 
 Say:
-Small code, 4 dims: every model drops the vortices, even the plain autoencoder and PCA.
+So, does β-VAE compression keep the vortices? The width of the code decides first, and the KL penalty only trims what a wide code keeps.
 
-Wide code, 64 dims: vortices come back, and the KL penalty costs about 40% of them by leaving them out, not misplacing them.
+Small code, 4 dims: every model drops the vortices. The best vortex slope anywhere is 0.052, and that includes the plain autoencoder and PCA, so the KL term isn't the reason.
 
-AI use is itemized in AI_USE.md. Thanks.
+Wide code, 64 dims: vortices come back, and the KL penalty costs about 40% of them. It leaves them out rather than misplacing them: about nine in ten vortices it draws are in the right place.
+
+Why the small code loses them, in three words each: too narrow, wrong target, spent on |m|. Half the vortex density takes about a quarter of all dimensions; squared error doesn't reward keeping them; and the code spends itself on the global magnetization.
+
+AI use is itemized in AI_USE.md. Thanks, happy to take questions.
+
+Point at: the two big numbers, then the three-part row.
 
 ---
 

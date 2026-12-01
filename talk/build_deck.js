@@ -31,16 +31,21 @@ pres.author = "Derek Nester";
 pres.title = "Does beta-VAE compression keep the vortices of the BKT transition?";
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
+// WashU shield in the top-right corner of every slide (on both layouts).
+// washu_shield.png is 448 x 512 px; keep that aspect ratio.
+const SHIELD = { image: { path: path.join(FIG, "washu_shield.png"), x: 9.2, y: 0.3, w: 0.36, h: 0.41 } };
 pres.defineSlideMaster({
-  title: "CONTENT", background: { color: C.bg },
+  title: "CONTENT", background: { color: C.bg }, objects: [SHIELD],
   slideNumber: { x: 9.2, y: 5.25, w: 0.5, h: 0.25, fontFace: BODY, fontSize: 10, color: C.muted, align: "right" },
 });
-pres.defineSlideMaster({ title: "PLAIN", background: { color: C.bg } });
+pres.defineSlideMaster({ title: "PLAIN", background: { color: C.bg }, objects: [{ image: { ...SHIELD.image } }] });
 
 // ---------------------------------------------------------------- helpers
-function title(slide, text) {
+// The title box stops short of the WashU shield in the top-right corner; the
+// few titles too long for one line at 25pt pass size 23 instead of wrapping.
+function title(slide, text, size = 25) {
   slide.addText(text, {
-    x: 0.5, y: 0.32, w: 9.0, h: 0.85, fontFace: HEAD, fontSize: 25, bold: true,
+    x: 0.5, y: 0.32, w: 8.45, h: 0.85, fontFace: HEAD, fontSize: size, bold: true,
     color: C.ink, valign: "top", margin: 0, isTextBox: true, objectName: "title",
   });
 }
@@ -187,7 +192,7 @@ function content(n) {
 // 4. Monte Carlo validation
 {
   const s = content(4);
-  title(s, "The Monte Carlo data reproduce T_BKT to within 1.2σ");
+  title(s, "The Monte Carlo data reproduce T_BKT to within 1.2σ", 23);
   image(s, "s04_helicity.png", { x: 0.5, y: 1.15, w: 4.35, h: 3.3 });
   image(s, "s04_tbkt.png", { x: 5.15, y: 1.15, w: 4.35, h: 3.3 });
   s.addText([
@@ -250,7 +255,7 @@ function content(n) {
 // 8. Linear blindness
 {
   const s = content(8);
-  title(s, "A linear probe cannot see |m|, T or ρᵥ, by symmetry");
+  title(s, "A linear probe cannot see |m|, T or ρᵥ, by symmetry", 23);
   image(s, "s08_linear_probe.png", { x: 0.5, y: 1.2, w: 5.2, h: 3.8 }, "left");
   bullets(s, [
     [{ text: "The code is mostly the magnetization direction: ", bold: true }, { text: "z ≈ A |m| (cos φ, sin φ)" }],
@@ -293,7 +298,7 @@ function content(n) {
 // 11. Objective indifference
 {
   const s = content(11);
-  title(s, "The squared-error loss gives no reason to keep vortices");
+  title(s, "The squared-error loss gives no reason to keep vortices", 23);
   // Bars drawn as shapes: Google's import replaces chart category labels with 1, 2, 3.
   const bars = [
     ["Delete 86% of vortices", 0.252, C.accent],
@@ -388,18 +393,37 @@ function content(n) {
   source(s, "Same problem in all of them: MSE plus a small latent smooths out small defects.");
 }
 
-// 16. Takeaway and disclosure
+// 16. Takeaway: the answer, the two numbers behind it, and why.
 {
   const s = content(16);
-  title(s, "Takeaway and AI-use disclosure");
-  card(s, { x: 0.5, y: 1.35, w: 9.0, h: 1.3 }, "Small code (4 dims)",
-    ["Every model drops the vortices, even the plain autoencoder and PCA."], 18);
-  card(s, { x: 0.5, y: 2.85, w: 9.0, h: 1.3 }, "Wide code (64 dims)",
-    ["Vortices come back, and the KL penalty costs about 40% of them by leaving them out, not misplacing them."], 18);
-  s.addText("AI use is itemized in AI_USE.md.", {
-    x: 0.5, y: 4.45, w: 9.0, h: 0.4, fontFace: BODY, fontSize: 14, color: C.muted,
-    margin: 0, isTextBox: true, valign: "middle",
+  title(s, "Takeaway");
+  s.addText("Width decides first. The KL penalty only trims what a wide code keeps.", {
+    x: 0.5, y: 1.05, w: 8.45, h: 0.65, fontFace: BODY, fontSize: 19, bold: true, color: C.ink,
+    margin: 0, isTextBox: true, valign: "top",
   });
+  const head = (text, x, y, w) => s.addText(text.toUpperCase(), {
+    x, y, w, h: 0.25, fontFace: BODY, fontSize: 11, bold: true, color: C.accent, charSpacing: 1,
+    margin: 0, isTextBox: true, valign: "top",
+  });
+  head("Small code (4 dims)", 0.5, 1.75, 4.2);
+  stat(s, { x: 0.5, y: 2.02, w: 4.2, h: 1.25 }, "≤ 0.052",
+    "vortex slope for every model: β-VAE at any β_KL, plain AE and PCA alike (1 = all kept)");
+  head("Wide code (64 dims)", 5.15, 1.75, 4.35);
+  stat(s, { x: 5.15, y: 2.02, w: 4.35, h: 1.25 }, "−40%",
+    "vortex slope of the β-VAE vs the same network without KL (0.206 vs 0.341); about 9 in 10 drawn vortices are in the right place");
+  head("Why the small code loses them", 0.5, 3.5, 9.0);
+  const why = [
+    ["Too narrow. ", "Half the vortex density takes ~25% of all dimensions; 4 dims is under 1%."],
+    ["Wrong target. ", "Deleting 86% of the vortices costs less squared error than the models already make."],
+    ["Spent on |m|. ", "The code keeps the global magnetization and loses local structure."],
+  ];
+  why.forEach(([lead, rest], i) => s.addText([
+    { text: lead, options: { bold: true } }, { text: rest },
+  ], {
+    x: 0.5 + i * 3.05, y: 3.8, w: 2.85, h: 1.2, fontFace: BODY, fontSize: 13, color: C.ink,
+    margin: 0, isTextBox: true, valign: "top",
+  }));
+  source(s, "AI use (Claude Code) is itemized in AI_USE.md. Results summary §1, §2b, §2c, §8b.");
 }
 
 // ---------------------------------------------------------------- backup
@@ -475,7 +499,7 @@ function content(n) {
 }
 {
   const s = content("B5");
-  title(s, "Backup: pooling across T inflated the old MI numbers");
+  title(s, "Backup: pooling across T inflated the old MI numbers", 23);
   table(s, [
     ["L = 32, d = 4, ρᵥ", "pooled, per-dim max", "pooled, full z", "per-T, per-dim max", "per-T, full z"],
     ["PCA", "0.187", "0.264", "0.020", "0.016"],

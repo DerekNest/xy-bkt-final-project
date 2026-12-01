@@ -97,7 +97,7 @@ The handoff is the sentence that gets you to the next slide. Practicing these is
 | 13 | Right place, about 90% of the time. The KL makes it leave them out. | precision ≈ 0.9 | "Some limits." |
 | 14 | What isn't shown, what changed after review, next steps. | (none) | "Where this fits." |
 | 15 | Course topics, what you learned, other physics. | (none) | "So, one sentence." |
-| 16 | Takeaway and AI disclosure. | (none) | "Happy to take questions." |
+| 16 | Takeaway: width first, KL trims; two numbers and three reasons. | (none) | "Happy to take questions." |
 
 ---
 
