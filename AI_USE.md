@@ -489,3 +489,13 @@ the introduction, added the ELBO sentence and the quench caveat, and wrote the
 acknowledgments and data-availability statement. The same corrections went
 into `docs/results_summary.md`, `talk/outline.md`, `talk/qa_prep.md` and the
 deck (slides 11, 13, 17 and the slide 15 note). Details in `paper/NOTES.md`.
+
+**Takeaway slide (2026-12-01).** At Derek's request, the AI rebuilt slide 16 of
+the Google Slides deck in place through the Google Slides connector: an answer
+line, the two key numbers (slope <= 0.052 at 4 dims; -40% at 64 dims) and three
+reasons, with the AI-use line restored as a footer. It updated the slide's
+speaker notes, mirrored the same text in `talk/build_deck.js` and
+`talk/speaker_notes.md`, and checked the rendered slide in Google's PDF export.
+It also wrote `docs/review_prompt.md`, a prompt for a read-only review of the
+paper and slides.
+

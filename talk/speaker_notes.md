@@ -283,17 +283,17 @@ Point at: each card as you name it.
 Time: 0:45 (running 15:00)
 
 Say:
-So, does β-VAE compression keep the vortices? The width of the code decides first, and the KL penalty only trims what a wide code keeps.
+So, does beta-VAE compression keep the vortices? The width of the code decides first, and the KL penalty only trims what a wide code keeps.
 
 Small code, 4 dims: every model drops the vortices. The best vortex slope anywhere is 0.052, and that includes the plain autoencoder and PCA, so the KL term isn't the reason.
 
 Wide code, 64 dims: vortices come back, and the KL penalty costs about 40% of them. It leaves them out rather than misplacing them: about nine in ten vortices it draws are in the right place.
 
-Why the small code loses them, in three words each: too narrow, wrong target, spent on |m|. Half the vortex density takes about a quarter of all dimensions; squared error doesn't reward keeping them; and the code spends itself on the global magnetization.
+Why the small code loses them: too narrow, wrong target, spent on |m|. Half the vortex density takes about a quarter of all dimensions, squared error doesn't reward keeping vortices, and the code spends itself on the global magnetization.
 
 AI use is itemized in AI_USE.md. Thanks, happy to take questions.
 
-Point at: the two big numbers, then the three-part row.
+Point at: the two big numbers, then the bottom row.
 
 ---
 

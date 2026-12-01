@@ -397,7 +397,7 @@ function content(n) {
 {
   const s = content(16);
   title(s, "Takeaway");
-  s.addText("Width decides first. The KL penalty only trims what a wide code keeps.", {
+  s.addText("Width decides first. KL then trims what a wide code keeps.", {
     x: 0.5, y: 1.05, w: 8.45, h: 0.65, fontFace: BODY, fontSize: 19, bold: true, color: C.ink,
     margin: 0, isTextBox: true, valign: "top",
   });
@@ -410,11 +410,11 @@ function content(n) {
     "vortex slope for every model: β-VAE at any β_KL, plain AE and PCA alike (1 = all kept)");
   head("Wide code (64 dims)", 5.15, 1.75, 4.35);
   stat(s, { x: 5.15, y: 2.02, w: 4.35, h: 1.25 }, "−40%",
-    "vortex slope of the β-VAE vs the same network without KL (0.206 vs 0.341); about 9 in 10 drawn vortices are in the right place");
+    "vortex slope, β-VAE vs the same network without KL (0.206 vs 0.341); 9 in 10 drawn vortices sit in the right place");
   head("Why the small code loses them", 0.5, 3.5, 9.0);
   const why = [
-    ["Too narrow. ", "Half the vortex density takes ~25% of all dimensions; 4 dims is under 1%."],
-    ["Wrong target. ", "Deleting 86% of the vortices costs less squared error than the models already make."],
+    ["Too narrow. ", "Half the vortex density takes ~25% of all dims; 4 dims is under 1%."],
+    ["Wrong target. ", "Deleting 86% of the vortices costs less squared error than the models make."],
     ["Spent on |m|. ", "The code keeps the global magnetization and loses local structure."],
   ];
   why.forEach(([lead, rest], i) => s.addText([
