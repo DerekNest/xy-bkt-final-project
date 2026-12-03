@@ -2,6 +2,8 @@
 
 Note (Dec 3): in the live Google deck, each talk slide's notes were cut down to the Time line and the Say text, because Derek reads from them. This file keeps the full version (One line, Point at, Know, If asked).
 
+Note (Dec 3, later): right before the talk the live deck was stretched to about 17 to 18 minutes. Wording was added on slides 2 to 8, 12, 13 and 16, backup B1 moved into the talk after slide 9, and a new animation slide ("Smoothing a snapshot erases its vortices", talk/slide_figures/s11_smoothing.gif from talk/make_animation_smoothing.py) was added before slide 11. The live deck notes are the current script; the sections below are the earlier version.
+
 These go into the deck's notes panel. `talk/extract_inputs.py` reads every
 `## Slide N` and `## Backup BN` section below. Plain text only: `**` is
 stripped, and the lines stay as written.
