@@ -181,11 +181,11 @@ Time: 1:10 (running 7:35)
 One line: Linear probes score zero by symmetry, even when the information is there.
 
 Say:
-So what is in the 4-number code? My first try used linear regression. It said the code holds the direction of the magnetization and nothing else. |m|, temperature and vortex count all came out near zero. My first write-up said those were absent from the code. That was wrong, and here's why.
+What's actually in those 4 numbers? I started with linear regression. It finds the direction the spins point, and that's it. |m|, temperature and vortex count all score about zero.
 
-The code is mostly the overall direction the spins point. Call that angle phi. By symmetry every direction is equally likely. Now take anything that doesn't care about direction, like |m| or the vortex count. For every snapshot pointing one way, there's an equally likely one pointing the opposite way with the same |m|. Average over them and the covariance cancels to zero. So a straight line scores zero whether the information is there or not.
+That doesn't mean they're not in there. The code is basically an angle, the direction of the magnetization, and every angle is equally likely. |m| doesn't depend on the angle, so when you fit it with a straight line, snapshots pointing one way cancel out the ones pointing the other way. You get zero even when the information is there.
 
-PCA is the cleanest example. Its top two components are literally m_x and m_y, which give you |m| exactly. But the correlation with |m| is 0.009. The information is in the radius, and a straight line can't read a radius off a circle. So I needed nonlinear probes.
+PCA shows it best. Its top two components are just m_x and m_y, so |m| is right there, it's the radius. A straight-line fit still gets a correlation of 0.009. You can't read a radius off a circle with a line. So I switched to nonlinear probes.
 
 Point at: the gray line up high (orientation), then the lines along the bottom (|m|, T and rho_v). Then the Cov = 0 line.
 
@@ -207,8 +207,6 @@ So I trained four kinds of probes, from linear up to a small neural net. To stop
 The probes do work. The wobble in |m| comes out at R² between 0.17 and 0.38. But vortex count and energy both come out under 0.04 for every autoencoder and beta-VAE, even at 64 latent dimensions.
 
 The pattern: |m| is one global number for the whole lattice. Energy and vortex count are sums of little local pieces. The code keeps the global mode and drops the local stuff, and vortices are a casualty of that.
-
-So "absent" was wrong. It's "not linearly readable, and only a weak trace nonlinearly."
 
 Point at: top panel (rho_v): every point under the dashed 0.05 line. Bottom panel (|m|): points well above it. The y-axes have different scales, so say that. The axis labels are small, so say what the six groups are: PCA, the autoencoder, then four beta values.
 
@@ -290,12 +288,12 @@ Know: precision 0.915 (AE) and 0.939 (beta-VAE) vs chance 0.34 to 0.38. Recall 0
 
 Time: 0:40 (running 12:35)
 
-One line: What I can't claim, what changed after review, and what I'd do next.
+One line: What I can't claim, and what I'd do next.
 
 Say:
 A few things I can't claim. The width sweep was still climbing at 64, and I only ran it at L = 16 with one beta. And none of the models found the transition itself. The error rises fastest near T = 1.08, where vortices multiply, not at T_BKT.
 
-This also changed along the way. Reviews caught two claims that were stronger than the evidence: the "absent" claim you saw, and a PCA number that was an artifact of pooling across temperatures. For the follow-up tests I committed the decision rules before running anything.
+For the follow-up tests I wrote down the decision rules before running anything.
 
 Next steps come straight from the results: rotate each snapshot so the code stops spending itself on direction, and add a loss term that cares about winding numbers.
 
