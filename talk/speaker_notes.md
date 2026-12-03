@@ -339,7 +339,7 @@ I used Claude Code for the code and the drafts, and it's itemized in AI_USE.md. 
 
 Point at: the two big numbers, then the bottom row.
 
-Know: the 40% is at L = 16, beta = 1. "Correctly placed" means the same sign within one square (chance is about 1 in 3). The slide's three reasons are width, the loss and what the code is spent on; collapse (slide 7) is the separate third way, and it only bites at large beta. If asked what's next: rotate each snapshot so the magnetization always points the same way, so the code stops spending numbers on direction, and add a loss term that counts winding. The limits slide is now a backup after the end.
+Know: the 40% is at L = 16, beta = 1. "Correctly placed" means the same sign within one square (chance is about 1 in 3). The slide's three reasons are width, the loss and what the code is spent on; collapse (slide 7) is the separate third way, and it only bites at large beta.
 
 ---
 
