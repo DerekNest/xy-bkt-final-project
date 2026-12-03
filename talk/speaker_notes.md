@@ -199,14 +199,14 @@ If you want to draw it: a circle of dots in the (z1, z2) plane. Distance from th
 
 Time: 1:05 (running 8:40)
 
-One line: The code keeps the global magnetization and loses local things like vortices and energy.
+One line: The code keeps the big picture (how lined up the spins are) and loses the small details, like vortices and energy.
 
 Say:
 So I trained four kinds of probes, from linear up to a small neural net. To stop a probe cheating by just knowing the temperature, I subtracted the average at each temperature first. The probe has to predict how this snapshot differs from a typical one at the same T.
 
 The probes do work. The wobble in |m| comes out at R² between 0.17 and 0.38. But vortex count and energy both come out under 0.04 for every autoencoder and beta-VAE, even at 64 latent dimensions.
 
-The pattern: |m| is one global number for the whole lattice. Energy and vortex count are sums of little local pieces. The code keeps the global mode and drops the local stuff, and vortices are a casualty of that.
+The pattern here is that |m| is about the whole lattice at once: how lined up the spins are overall. Energy and vortex count depend on the small details, what's happening in each little square. The code holds onto the big picture and drops the small details, and vortices are one of those details.
 
 Point at: top panel (rho_v): every point under the dashed 0.05 line. Bottom panel (|m|): points well above it. The y-axes have different scales, so say that. The axis labels are small, so say what the six groups are: PCA, the autoencoder, then four beta values.
 
@@ -331,7 +331,7 @@ Small code, 4 dimensions: every model drops the vortices, including the plain au
 
 Wide code, 64 dimensions: vortices come back, and the KL penalty lowers the vortex slope by 40 percent. It leaves vortices out rather than misplacing them.
 
-Why the small code loses them: it's too narrow, the squared-error loss doesn't care, and the code spends itself on the global magnetization.
+Why the small code loses them: it's too narrow, the squared-error loss doesn't care, and the few numbers it has go to how lined up the spins are overall, not the small details.
 
 I used Claude Code for the code and the drafts, and it's itemized in AI_USE.md. Thanks, happy to take questions.
 
