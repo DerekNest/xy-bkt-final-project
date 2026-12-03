@@ -259,7 +259,7 @@ So if width is the problem, give it width. Slow down here too, this is the answe
 
 And this is where my original question finally gets an answer. At 4 and 8 dimensions the beta-VAE and the autoencoder are the same. At 16 the beta-VAE is 7 percent lower, at 32 it's 17 percent lower, and at 64 it's 0.21 against 0.34.
 
-So the answer is yes: compressing harder does throw vortices away. With the KL penalty, the vortex slope is 40 percent lower, which means it redraws a lot fewer of the real vortices than the same network without the penalty. That's not the experiment failing, that's the answer to the question. It just only shows up once the code is big enough to hold vortices in the first place.
+So the answer is yes: compressing harder does throw vortices away. With the KL penalty, the vortex slope is 40 percent lower, which means it redraws a lot fewer of the real vortices than the same network without the penalty. It just only shows up once the code is big enough to hold vortices in the first place.
 
 Short version: "With more width the vortices come back, and that's when the KL penalty starts costing them: a 40 percent lower slope at 64 dimensions."
 
@@ -331,7 +331,7 @@ So, does beta-VAE compression keep the vortices? The width of the code decides f
 
 Small code, 4 dimensions: every model drops the vortices, including the plain autoencoder and PCA.
 
-Wide code, 64 dimensions: vortices come back, and the KL penalty lowers the vortex slope by 40 percent. It leaves vortices out rather than misplacing them.
+Wide code, 64 dimensions: vortices come back, and the KL penalty lowers the vortex slope by 40 percent. The vortices it does draw are in the right places.
 
 Why the small code loses them: it's too narrow, the squared-error loss doesn't care, and the few numbers it has go to how lined up the spins are overall, not the small details.
 
