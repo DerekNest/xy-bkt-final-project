@@ -122,7 +122,7 @@ One line: Same network with and without the KL term, plus PCA. Two measurements.
 Say:
 Here's the setup. Each snapshot goes in as two images, the cosine and the sine of each angle. At L = 32 that's 2048 numbers. The encoder squeezes that down to just 4 numbers, z, and the decoder tries to rebuild the whole snapshot from those 4. [optional: draw the bottleneck on the board here]
 
-The loss is the squared error of the rebuild, plus beta times a KL term that pushes the code toward a plain Gaussian. Turning up beta means harsher compression.
+The loss is the squared error of the rebuild, plus beta times a KL term that pushes the code toward a plain Gaussian. Turning up beta means harsher compression. People add the KL term because it makes the code smooth enough to generate new snapshots from, and it tends to make each number in the code mean one thing. My question is what that costs.
 
 The autoencoder is the exact same network with the KL term removed, so any difference between the two is the KL penalty and nothing else. PCA is the linear baseline.
 
