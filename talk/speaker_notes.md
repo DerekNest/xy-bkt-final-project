@@ -82,9 +82,9 @@ Time: 0:55 (running 2:55)
 One line: On a finite lattice the magnetization is the biggest signal, and that's what ML tends to learn.
 
 Say:
-Two papers set this up. Hu, Singh and Scalettar ran PCA on XY snapshots. The top two components just give you the direction of the magnetization, and PCA couldn't see vortices. Beach, Golubeva and Melko trained CNNs to classify the phases, and the CNN on raw angles mostly used the magnetization too.
+People have tried ML on this model before. When they ran PCA or trained neural nets on XY snapshots, the models mostly picked up the overall magnetization, not the vortices.
 
-But if Mermin-Wagner says the magnetization is zero, why is it there? Because our lattices are finite. Below the transition, |m| shrinks like L to a tiny power, so it does go to zero, just really slowly. In my data at T = 0.90 it only drops from 0.78 to 0.66 going from L = 8 to 32, which matches the prediction. So on any lattice you can simulate, |m| is the biggest, easiest signal in the data. That's what a model can learn instead of vortices.
+But if Mermin-Wagner says the magnetization is zero, why is it there at all? Because real lattices are finite. It does go to zero as the lattice grows, just really slowly. In my data it only drops from 0.78 to 0.66 going from L = 8 to 32. So on any lattice you can simulate, |m| is the biggest, easiest signal, and that's what a model learns instead of vortices.
 
 Point at: the |m| vs T plot. It stays well above zero below T_BKT.
 
