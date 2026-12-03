@@ -257,7 +257,9 @@ One line: With more width the vortices come back, and then the KL penalty lowers
 Say:
 So if width is the problem, give it width. Slow down here too, this is the answer. I reran at L = 16 with 8, 16, 32 and 64 latent dimensions, and the vortices come back. The autoencoder's slope goes up 15 times from 4 to 64 and is still climbing.
 
-And this is where my original question finally gets an answer. At 4 and 8 dimensions the beta-VAE and the autoencoder are the same. At 16 the beta-VAE is 7 percent lower, at 32 it's 17 percent lower, and at 64 it's 0.21 against 0.34. So the KL penalty lowers the vortex slope by 40 percent compared with the same network without it. The question only makes sense once the code is big enough to hold vortices in the first place.
+And this is where my original question finally gets an answer. At 4 and 8 dimensions the beta-VAE and the autoencoder are the same. At 16 the beta-VAE is 7 percent lower, at 32 it's 17 percent lower, and at 64 it's 0.21 against 0.34.
+
+So the answer is yes: compressing harder does throw vortices away. With the KL penalty, the vortex slope is 40 percent lower, which means it redraws a lot fewer of the real vortices than the same network without the penalty. That's not the experiment failing, that's the answer to the question. It just only shows up once the code is big enough to hold vortices in the first place.
 
 Short version: "With more width the vortices come back, and that's when the KL penalty starts costing them: a 40 percent lower slope at 64 dimensions."
 
