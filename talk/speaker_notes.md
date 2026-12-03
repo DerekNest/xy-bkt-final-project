@@ -162,7 +162,7 @@ Time: 0:25 (running 6:10)
 One line: Collapse depends on beta over 2L-squared, not on beta alone.
 
 Say:
-Quick side point. If you turn beta up far enough, the KL penalty wins and parts of the code just switch off. Where that happens depends on the lattice size, because the squared error adds up over every spin and the KL term is one number. Once I divide beta by the number of inputs, all four sizes fall on one curve. So a beta value doesn't mean much unless you also say the system size.
+Quick side point. If you turn beta up far enough, the KL penalty wins and parts of the code just switch off. Where that happens depends on the lattice size, because the squared error adds up over every spin and the KL term is one number. Once I scale beta by the lattice size, all four sizes fall on one curve. So a beta value doesn't mean much unless you also say the system size.
 
 Short version: "Collapse depends on beta over 2L-squared, not beta alone. Details in the paper."
 
