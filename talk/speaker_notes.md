@@ -229,7 +229,7 @@ Know: 25 to 30% of full dimensionality to reach slope 0.5 (29% at L = 16, 27% at
 
 ## Slide 11: The loss function doesn't care about vortices
 
-Time: 0:40 (running 9:15)
+Time: 0:40 (running 9:55)
 
 One line: Deleting the vortices costs less squared error than the models already make.
 
@@ -246,7 +246,7 @@ Know: 0.252 (delete 86% of vortices) vs 0.446 (AE) and 0.459 (PCA). These are pe
 
 ## Slide 12: Widen the latent, where beta starts to matter
 
-Time: 1:05 (running 10:20)
+Time: 1:05 (running 11:00)
 
 One line: With more width the vortices come back, and then the KL penalty lowers the vortex slope by 40%.
 
@@ -267,7 +267,7 @@ Know: d = 64: AE 0.341, beta-VAE 0.206, PCA 0.271. AE passes PCA from d = 16 on.
 
 ## Slide 13: Omitted, not misplaced
 
-Time: 0:45 (running 11:05)
+Time: 0:45 (running 11:45)
 
 One line: The vortices that come back are in the right places. The KL penalty makes the decoder leave some out.
 
@@ -303,7 +303,7 @@ Know: pooling artifact: PCA's per-dimension estimate went from 0.187 nats pooled
 
 ## Slide 15: Where this fits
 
-Time: 0:35 (running 11:40)
+Time: 0:35 (running 13:00)
 
 One line: Course topics, what I had to learn, and where else the same problem shows up.
 
@@ -318,7 +318,7 @@ Point at: each column as you name it.
 
 ## Slide 16: Takeaway
 
-Time: 0:55 (running 12:35)
+Time: 1:05 (running 14:05)
 
 One line: Width decides first. The KL penalty then trims what a wide code keeps.
 
@@ -332,6 +332,8 @@ Wide code, 64 dimensions: vortices come back, and the KL penalty lowers the vort
 Why the small code loses them: it's too narrow, the squared-error loss doesn't care, and the few numbers it has go to how lined up the spins are overall, not the small details.
 
 The bigger point: a model trained on squared error keeps whatever is biggest in the picture. Here the physics that matters is small in the picture, so it's the first thing to go. If you want a model to keep it, the loss has to care about it.
+
+What I'd try next: rotate each snapshot so the code stops spending numbers on direction, and add a loss term that counts vortices.
 
 I used Claude Code for the code and the drafts, and it's itemized in AI_USE.md. Thanks, happy to take questions.
 
@@ -353,9 +355,20 @@ Use if someone asks how you avoided fitting the story to the results.
 
 The probe rule (recovered means R² of at least 0.05 with the CI above zero) and both control rules were committed to git before each run. None of the three pre-registered outcomes matched exactly, and that's how it's reported. After review: "absent" became "not linearly decodable," the PCA "3 to 6 times more" claim was a pooling artifact, the bit budget shrank to 254 bits (beta-VAE only), and T_BKT got fit systematics (3.2 sigma became 1.2 sigma).
 
-## Backup B3: No signature of the transition
+## Backup B3: No signature of the transition (in the main talk since Dec 3, after slide 13)
 
-Every model's error rises most steeply near T = 1.08, where the specific heat peaks and vortices multiply, not at T_BKT of about 0.89.
+Time: 0:40 (running 12:25)
+
+One line: No model finds the transition. The error rises fastest near T = 1.08.
+
+Say:
+One last result. Did any model find the transition on its own? No. This is each model's rebuild error against temperature. If a model had learned the transition, you'd expect something to happen at T_BKT, around 0.89. Nothing does. The error climbs fastest up near 1.08, which is where the vortices really start multiplying.
+
+So the models notice when the snapshots get messy, and they miss the transition itself. That fits everything else: the transition is about vortex pairs coming apart, and at 4 dimensions the code doesn't hold vortices.
+
+Point at: the steepest part of the curves near T = 1.08, then further left around 0.89, where the curves are smooth.
+
+Know: L = 32, one curve per model and beta. T = 1.08 is also where the specific heat peaks.
 
 ## Backup B4: The eight T_BKT fit variants
 
@@ -365,6 +378,17 @@ The systematic is half the range of the variants with at least one degree of fre
 
 The spread of the data changes with temperature, so pooling the residuals fakes a dependence. Inside each temperature bin, PCA's per-dimension estimate drops from 0.187 to 0.020 nats, and the full-latent estimate from 0.264 to 0.016.
 
-## Backup B6: The beta-VAE's channel is 6.3 times too small
+## Backup B6: The beta-VAE's channel is 6.3 times too small (in the main talk since Dec 3, after slide 10)
 
-Placing 36 defects among 1024 plaquettes, with signs, takes about 254 bits. The beta = 0.01 latent carries about 40 bits. This only applies to the beta-VAE. The AE and PCA have no channel limit.
+Time: 0:40 (running 9:15)
+
+One line: Just writing down where the vortices are takes about 6 times more bits than the beta-VAE's code carries.
+
+Say:
+Here's another way to see how much room vortices need. Take a snapshot with 36 defects on the 32 by 32 lattice. Just to write down where they are and which way each one winds, you need about 254 bits. The beta-VAE's code carries about 40 bits, and that's at the weakest penalty I ran. So it's about 6 times too small to store the vortex positions, before it stores anything else.
+
+The autoencoder and PCA don't have a bit limit like this. For them it's the width from the last slide, and the loss, which is next.
+
+Point at: the two big numbers, 254 against 40.
+
+Know: 254 bits is for 36 defects among 1024 plaquettes, with signs. 40 bits is the beta = 0.01 latent (28 nats). 6.3 times is an upper bound, because paired vortices take fewer bits to describe.
