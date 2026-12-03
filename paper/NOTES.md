@@ -83,6 +83,14 @@ Checked against `results/latent_dim_sweep.json` and `results_summary.md`.
 - Acknowledgments and a data-availability statement filled in; DRAFT removed.
 - The same corrections were made in `docs/results_summary.md`, `talk/`.
 
+## Changelog (review fixes, 2026-12-03)
+
+Details in `AI_USE.md` (same date). Claim scope narrowed in the abstract,
+Sec. IV B/E and the conclusion; "per site" is now "per spin component";
+Tables III, IV and VI have CIs or seed s.d.; Table IV is now one row per
+(L, model); Kosterlitz 1974 added. `docs/results_summary.md` still has the
+older wording for the per-site label and the 0.187 to 0.016 MI pair.
+
 ## Still for Derek
 
 - Read the XY sections of Hu et al. (2017) and Beach et al. (2018) yourself;

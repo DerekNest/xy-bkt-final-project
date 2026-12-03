@@ -516,6 +516,22 @@ rewords two of the three reasons; slide 19's pooling numbers are like for like
 subscripts. `talk/speaker_notes.md` was rewritten to match (a one-line point
 per slide, shorter closing slides, delivery tips taken from Derek's peer-review
 notes on the other groups) and synced into the deck's notes panel;
-`talk/build_deck.js` mirrors the text changes. The review's paper findings
-(claim scope in the abstract and conclusion, the per-site label, missing
-uncertainties in three tables) are not applied yet.
+`talk/build_deck.js` mirrors the text changes. The review's paper findings were applied on 2026-12-03 (next entry).
+
+**Paper fixes from the review (2026-12-03).** At Derek's request, the AI
+applied the review's findings to `paper/main.tex` and rebuilt `main.pdf`
+(11 pages, no overfull boxes). Scope: the "no further information at L = 16"
+claim is limited to d = 4 and beta_KL <= 10 in the abstract, results and
+conclusion, with the passing L = 16 rows named; the "KL matters only from
+d = 16" claim is limited to L = 16 and beta_KL = 1, and the L = 8 exception
+in Table II is stated. Units: the quench and error numbers are labeled per
+spin component (the code divides by 2L^2). The temperature-band reading
+"cheap bound pairs, costly free vortices" is replaced by the upper-bound
+caveat. Tables III, IV and VI now carry confidence intervals or seed s.d.
+from `results/stage6/*.md`. The pooled-versus-binned MI pair is like for like
+(0.264 to 0.016). The Fig. 4 caption says how the example was picked and that
+it is the lowest-defect one at its temperature. One reference was added
+(Kosterlitz 1974, checked against the DOI record) with a sentence deriving the
+extrapolation form. `docs/results_summary.md` was not changed, so its
+"per site" wording and "0.187 to 0.016" pair still differ from the paper.
+

@@ -44,13 +44,14 @@ and principal component analysis, PCA) contain almost no vortices
 (vortex-density slope $\le 0.052$). Nonlinear probes show that the
 autoencoder and $\beta$-VAE codes keep the global magnetization mode
 (within-temperature $R^2$ of $0.17$--$0.38$) and lose local structure: the
-vortex count and the energy are both recovered at $R^2<0.04$. Once the energy
-and the lowest Fourier modes are also supplied, these latents add no further
-information about the vortex count at $L=16$; at $L=32$ a residual of
-$\Delta R^2 \le 0.017$ survives for the autoencoder and $\beta$-VAE. A PCA
+vortex count and the energy are both recovered at $R^2<0.04$. Once the energy,
+$|m|$ and the lowest Fourier modes are also supplied, the four-dimensional
+latents with $\bkl\le10$ add no further information about the vortex count at
+$L=16$; a residual of $\Delta R^2 \le 0.017$ survives for the autoencoder and
+$\beta$-VAE at $L=32$ and in some high-$\bkl$ or wider codes at $L=16$. A PCA
 capacity curve shows that recovering half of the vortex density takes
-25--30\% of the full dimensionality. Widening the latent to 64 dimensions
-restores part of the vortex content, and there the KL penalty matters: relative to an unregularized
+25--30\% of the full dimensionality. Widening the latent to 64 dimensions at
+$L=16$ restores part of the vortex content, and there the KL penalty matters: relative to an unregularized
 autoencoder, the $\beta$-VAE at $\bkl=1$ has a 40\% lower vortex-density slope
 and a 46\% lower location-matched recall, while placing the vortices it keeps
 at least as accurately.
@@ -164,8 +165,9 @@ configurations in all. Errors on $\Upsilon$ come from a blocked jackknife with
 
 For each $L$, $\Upsilon(T)$ crosses the line $2T/\pi$ of the universal
 jump~\cite{Nelson1977} [Fig.~\ref{fig:mc}(a)] at $T^*(L) = 0.9614(23)$, $0.9353(17)$, $0.9263(11)$ and
-$0.9222(22)$ for $L=8,16,24,32$. Extrapolating with
-$T^*(L)=\Tbkt + a/(\ln L)^2$ gives
+$0.9222(22)$ for $L=8,16,24,32$. Setting the correlation length
+$\xi\sim\exp\!\big(b/\sqrt{T-\Tbkt}\big)$~\cite{Kosterlitz1974} equal to $L$
+gives the extrapolation form $T^*(L)=\Tbkt + a/(\ln L)^2$, and with it
 \begin{equation}
   \Tbkt = 0.9001^{+0.0023}_{-0.0059},
   \label{eq:tbkt}
@@ -319,7 +321,7 @@ giving $I(\mathbf{z};y|T)$.
 \section{\label{sec:results}Results}
 % -----------------------------------------------------------------------------
 
-\subsection{\texorpdfstring{Reconstructions contain no vortices at $d=4$}{Reconstructions contain no vortices at d=4}}
+\subsection{\texorpdfstring{Reconstructions contain almost no vortices at $d=4$}{Reconstructions contain almost no vortices at d=4}}
 
 At $d=4$ no model exceeds a vortex-density slope of $0.052$, and the slope falls
 with $L$ for every model (Table~\ref{tab:slopes}). At $L=32$ the originals
@@ -329,7 +331,10 @@ even a single defect, against 7594 originals. Figure~\ref{fig:recon} shows the
 typical result: a $T=1.10$ configuration with 18 defects beside six
 reconstructions, each a smooth field with no defects at all, and
 Fig.~\ref{fig:scatter} shows it holds across the whole test split and every
-$\bkl$.
+$\bkl$. The KL weight already matters at $d=4$ where its effective strength is
+largest: at $L=8$ the slope falls from $0.039$ for the AE to $0.017$ at
+$\bkl=1$ and to zero at $\bkl=10$, although every value in
+Table~\ref{tab:slopes} is small.
 
 
 \begin{table}
@@ -356,7 +361,9 @@ a test configuration at $T=1.10$, $L=32$. Right: its reconstructions by PCA,
 the AE and the $\beta$-VAE at $\bkl=0.01$, 1, 10 and 100 (training seed 0).
 Arrows show the spin directions, colored by angle; red circles mark vortices
 and blue squares antivortices. Each panel heading gives the number of defects
-and $\rhov$ of that field.}
+and $\rhov$ of that field. The configuration is the middle one in test-set
+order at this temperature, not chosen by its content; with 18 defects it has
+the fewest of the 300 there (median 50).}
 \end{figure*}
 
 \begin{figure*}
@@ -439,7 +446,7 @@ fluctuation of $|m|$ is recovered at $R^2=0.17$--$0.38$ by every AE and
 $\beta$-VAE. The two quantities built from sums of local terms, the vortex
 count and the energy, are both recovered by these models at $R^2<0.04$ (below
 $0.025$ at $d=4$,
-$\bkl\le10$). The pattern holds up to $d=64$, where $|m|$ reaches $R^2\ge0.30$
+$\bkl\le10$). The pattern holds up to $d=64$, where $|m|$ reaches $R^2\approx0.30$
 while $\rhov\le0.024$ and $e\le0.034$. The codes keep the global mode and lose
 local structure; vortices are one casualty.
 
@@ -466,17 +473,19 @@ but leave $\rhov$ and the energy below the threshold for every model.}
 
 \begin{table}
 \caption{\label{tab:probes}Best-probe test $R^2$ at $d=4$ for the
-within-temperature residuals of $\rhov$, $|m|$ and $e$, and for pooled $T$.}
+within-temperature residuals of $\rhov$, $|m|$ and $e$, and for pooled $T$.
+Brackets give the 95\% block-bootstrap CI for $\rhov$; in the other columns
+the CI half-width is at most $0.02$.}
 \begin{ruledtabular}
 \begin{tabular}{llllll}
 $L$ & model & $\rhov$ & $|m|$ & $e$ & $T$ \\
 \hline
-16 & PCA & 0.050 & 0.264 & 0.042 & 0.886 \\
-16 & AE & 0.018 & 0.219 & 0.020 & 0.504 \\
-16 & $\bkl=1$ & 0.017 & 0.215 & 0.019 & 0.442 \\
-32 & PCA & 0.012 & 0.232 & 0.016 & 0.924 \\
-32 & AE & 0.006 & 0.178 & 0.008 & 0.544 \\
-32 & $\bkl=1$ & 0.005 & 0.196 & 0.008 & 0.522 \\
+16 & PCA & 0.050 [0.039, 0.061] & 0.264 & 0.042 & 0.886 \\
+16 & AE & 0.018 [0.010, 0.024] & 0.219 & 0.020 & 0.504 \\
+16 & $\bkl=1$ & 0.017 [0.010, 0.023] & 0.215 & 0.019 & 0.442 \\
+32 & PCA & 0.012 [0.006, 0.018] & 0.232 & 0.016 & 0.924 \\
+32 & AE & 0.006 [0.003, 0.009] & 0.178 & 0.008 & 0.544 \\
+32 & $\bkl=1$ & 0.005 [0.001, 0.008] & 0.196 & 0.008 & 0.522 \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -491,9 +500,11 @@ $\mathbf{z}$ helps in every row ($\Delta R^2=+0.009$ to $+0.059$), but only
 through the MLP; the quadratic probe adds almost nothing. With $C$ also
 containing $|m|$ and the spin power spectrum
 $P(\mathbf{k})=\sum_a|\hat{s}_a(\mathbf{k})|^2$ at the three lowest wavevector
-shells, the gain vanishes for the AE and $\beta$-VAE at $L=16$
-(Table~\ref{tab:control}). At $L=32$, and for PCA and $\bkl=100$, a residual
-survives (14 of 24 rows pass the rule). As fixed in advance, we call this
+shells, the gain vanishes at $L=16$ for the $d=4$ codes of the AE and of the
+$\beta$-VAE with $\bkl\le10$ (Table~\ref{tab:control}). A residual survives at
+$L=32$, for PCA, at $\bkl=100$, and in some wider codes at $L=16$ (the
+$\beta$-VAE at $d=8$, both networks at $d=16$ and the AE at $d=32$, each with
+$\Delta R^2\le0.012$); in all, 14 of 24 rows pass the rule. As fixed in advance, we call this
 information beyond energy and the three lowest modes, not vortex information.
 Two untested candidates for it are modes beyond the third shell, which cover
 less of the long-wavelength range at $L=32$, and the decomposition of
@@ -502,16 +513,22 @@ the power spectrum does not capture.
 
 \begin{table}
 \caption{\label{tab:control}MLP $\Delta R^2$ for the $\rhov$ residual at
-$d=4$ when $\mathbf{z}$ is added to the energy alone $\rightarrow$ when it is
-added to the energy, $|m|$ and the three lowest Fourier shells.}
+$d=4$ when $\mathbf{z}$ is added to the energy alone, and when it is added to
+the energy, $|m|$ and the three lowest Fourier shells (with the paired
+block-bootstrap 95\% CI). For $\bkl=100$ at $L=32$ the quadratic probe gives
+$+0.017$.}
 \begin{ruledtabular}
-\begin{tabular}{lll}
-model & $L=16$ & $L=32$ \\
+\begin{tabular}{llll}
+$L$ & model & energy & all controls [95\% CI] \\
 \hline
-AE & $+0.020\rightarrow+0.000$ & $+0.026\rightarrow+0.012$ \\
-$\bkl=1$ & $+0.016\rightarrow-0.003$ & $+0.024\rightarrow+0.010$ \\
-$\bkl=100$ & $+0.042\rightarrow+0.008$ & $+0.033\rightarrow+0.016$ \\
-PCA & $+0.059\rightarrow+0.019$ & $+0.057\rightarrow+0.028$ \\
+16 & AE & $+0.020$ & $+0.000$ [$-0.003$, $+0.003$] \\
+16 & $\bkl=1$ & $+0.016$ & $-0.003$ [$-0.007$, $+0.001$] \\
+16 & $\bkl=100$ & $+0.042$ & $+0.008$ [$+0.004$, $+0.011$] \\
+16 & PCA & $+0.059$ & $+0.019$ [$+0.014$, $+0.024$] \\
+32 & AE & $+0.026$ & $+0.012$ [$+0.009$, $+0.016$] \\
+32 & $\bkl=1$ & $+0.024$ & $+0.010$ [$+0.005$, $+0.014$] \\
+32 & $\bkl=100$ & $+0.033$ & $+0.016$ [$+0.011$, $+0.022$] \\
+32 & PCA & $+0.057$ & $+0.028$ [$+0.022$, $+0.035$] \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -523,7 +540,7 @@ $d=4$ code, while $I(\mathbf{z};|m|\,|T)$ is $0.11$--$0.22$ nats at $L=32$
 within-bin shuffle gives a noise floor of $\pm0.006$. Estimating inside bins
 matters. Subtracting per-temperature means and pooling instead leaves the
 residuals dependent through their temperature-dependent spread, which inflates
-the estimate (PCA: $0.187$ pooled versus $0.016$ binned). A calibration on
+the estimate (PCA, full latent: $0.264$ pooled versus $0.016$ binned). A calibration on
 Gaussians with known mutual information shows that the estimator recovers only
 30\% of a true $0.2$ nats at $d=16$ and 6\% at $d=64$ with $n=300$, so we do
 not use it for the wider latents.
@@ -571,19 +588,21 @@ whose deterministic codes have no such channel limit.
 \subsection{\label{sec:indifferent}The objective is indifferent to vortices}
 
 Deleting the vortices from a configuration costs less, in the training
-objective's own units, than the error the models already make. We quenched the $L=32$
+objective's own units, than the error the models already make. We quenched a random sample of 4000 $L=32$
 test configurations toward zero temperature, aligning each spin with the sum of
 its neighbors. Ten relaxation steps remove 86\% of the vortices at a squared
-error of $0.252$ per site, while the trained AE already incurs $0.446$ and PCA
-$0.459$. A nearly vortex-free version of the true configuration therefore scores
+error of $0.252$ per spin component (the summed squared error divided by
+$2L^2$, so per-site values are twice as large), while the trained AE already
+incurs $0.446$ and PCA $0.459$. A nearly vortex-free version of the true configuration therefore scores
 better than what the models produce. This is a statement about the objective,
 not about what a narrow code could output: the quenched field is not something
 a four-dimensional latent can represent, but the comparison shows that the
 models' error is dominated by smooth spin-wave structure, so removing it is
-where gradient descent gains most. The cost of removal rises through the
-transition, $0.139$, $0.214$ and $0.360$ per site below, near and above
-$\Tbkt$ at $L=32$, consistent with cheap bound pairs and costly free vortices,
-but even the most expensive band is below the models' reconstruction error.
+where gradient descent gains most. Because the quench also smooths spin waves,
+$0.252$ is an upper bound on the cost of removing the vortices alone. The cost
+is $0.139$, $0.214$ and $0.360$ below, near and above $\Tbkt$; the first is
+almost entirely spin-wave smoothing, since $\rhov=0.0015$ there, and even the
+largest is below the models' reconstruction error.
 
 \subsection{\texorpdfstring{Latent width and the effect of $\bkl$}{Latent width and the effect of the KL weight}}
 
@@ -593,7 +612,7 @@ without saturating. The AE trails PCA at $d=4$--8 and overtakes it from
 $d=16$, so nonlinearity helps only once there is room. The PCA capacity curve
 predicted the separately trained PCA to within 3\% for $d\ge8$ ($0.269$
 predicted and $0.271$ measured at $d=64$); at $d=4$, where the slope is
-smallest, the two differ ($0.020$ against $0.029$). The KL penalty has no
+smallest, the two differ ($0.020$ against $0.029$). At this lattice size and $\bkl=1$ the KL penalty has no
 resolvable effect at $d\le8$. Its cost then grows with width: the
 $\beta$-VAE at $\bkl=1$ sits 7\% below the AE at $d=16$, 17\% below at
 $d=32$, and 40\% below at $d=64$ ($0.206$ against $0.341$). From $d=32$ the
@@ -641,15 +660,16 @@ on the original's across configurations, while recall counts matched defects.
 
 \begin{table}
 \caption{\label{tab:match}Location-matched vortices at $L=16$ on the full test
-split. Recall in parentheses is the one-to-one bound.}
+split (mean $\pm$ s.d.\ over three seeds). ``1-to-1'' is the one-to-one recall
+bound and ``chance'' the chance-level precision.}
 \begin{ruledtabular}
-\begin{tabular}{llllll}
-$d$ & model & slope & precision & recall & chance prec. \\
+\begin{tabular}{lllllll}
+$d$ & model & slope & prec. & recall & 1-to-1 & chance \\
 \hline
-32 & AE & 0.184 & 0.857 & 0.181 (0.149) & 0.360 \\
-32 & $\bkl=1$ & 0.152 & 0.867 & 0.146 (0.119) & 0.379 \\
-64 & AE & 0.337 & 0.915 & 0.369 (0.309) & 0.342 \\
-64 & $\bkl=1$ & 0.200 & 0.939 & 0.208 (0.168) & 0.377 \\
+32 & AE & 0.184(6) & 0.857(2) & 0.181(7) & 0.149(5) & 0.360(3) \\
+32 & $\bkl=1$ & 0.152(1) & 0.867(3) & 0.146(1) & 0.119(1) & 0.379(5) \\
+64 & AE & 0.337(7) & 0.915(3) & 0.369(7) & 0.309(5) & 0.342(4) \\
+64 & $\bkl=1$ & 0.200(6) & 0.939(4) & 0.208(7) & 0.168(5) & 0.377(1) \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -679,7 +699,8 @@ $I(\mathbf{z};\rhov|T)$ likewise shows no feature near $\Tbkt$
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig15_error_vs_temperature.png}
-\caption{\label{fig:error}Reconstruction error (squared error per site) against
+\caption{\label{fig:error}Reconstruction error (squared error per spin component, that is divided by
+$2L^2$; the axis label calls this per site) against
 temperature at $d=4$ for every $\bkl$, the AE (dashed) and PCA (dotted gray), at
 each lattice size. At $L=32$ every curve rises most steeply near
 $T\approx1.08$, above the transition, and none shows a feature at $\Tbkt$
@@ -716,7 +737,7 @@ does not carry over directly, but it is consistent with what we find.
 \emph{Limitations.} Three seeds are too few to characterize $\bkl\ge100$, where
 seed-to-seed variance is large. The latent-width sweep was run at $L=16$ only, at
 the single value $\bkl=1$, and had not saturated at $d=64$. The probe conclusion depends on the
-pre-registered $0.05$ threshold, as discussed above, and the $L=32$ residual
+pre-registered $0.05$ threshold, as discussed above, and the residual
 in Table~\ref{tab:control} is unexplained. The finite-size extrapolation of
 $\Tbkt$ is limited by the range $L\le32$, over which $1/(\ln L)^2$ spans only
 $0.08$--$0.23$.
@@ -737,11 +758,14 @@ vortices of the BKT transition, but so do an unregularized autoencoder and PCA:
 the binding constraint is the width of the latent, not $\bkl$. The codes keep
 the global magnetization mode and lose local structure. The vortex count and
 the energy are both recovered only at $R^2<0.04$, and for the autoencoder and
-$\beta$-VAE at $L=16$ no vortex information is detected in the latent beyond
-what the energy and large-scale structure supply. With PCA, recovering half of the vortex density takes a
-quarter or more of the full dimensionality. The KL weight has a resolvable
-cost only from $d=16$, growing to 40\% of the vortex-density slope at $d=64$,
-and it acts by omitting vortices rather than misplacing them.
+the $\beta$-VAE with $\bkl\le10$ at $L=16$ no vortex information is detected
+in the four-dimensional latent beyond what the energy and large-scale
+structure supply. With PCA, recovering half of the vortex density takes a
+quarter or more of the full dimensionality. At $L=16$ and $\bkl=1$ the KL penalty has a
+resolvable cost only from $d=16$, growing to a 40\% lower vortex-density slope
+at $d=64$, and it acts by omitting vortices rather than misplacing them. On
+the smallest lattice, where the effective $\bkl$ is four times larger, it
+already lowers the slope at $d=4$.
 
 \begin{acknowledgments}
 This work was the final project for Physics 4080 at Washington University in
