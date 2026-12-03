@@ -236,7 +236,9 @@ Time: 0:40 (running 9:55)
 One line: Deleting the vortices costs less squared error than the models already make.
 
 Say:
-Reason two is the loss. I took real test snapshots and cooled them toward zero temperature for ten steps, which wipes out 86 percent of the vortices. Then I measured how much squared error that costs, in the same units the models train on. It costs 0.25. The trained autoencoder already makes an error of 0.45. So a nearly vortex-free copy of the true snapshot would score better than what the model actually produces. The model has bigger errors to fix first and no reason to spend effort on vortices.
+Reason two is the loss. Here's a test. I took real snapshots and smoothed them just enough to erase 86 percent of the vortices. Then I graded that smoothed copy the same way the models get graded. Its error is 0.25. The trained autoencoder's error is 0.45.
+
+So a copy of the real snapshot with almost no vortices gets a better score than the model does. The loss barely notices the vortices are gone, so the model has very little pressure to keep them.
 
 The table shows the same thing in every temperature range.
 
