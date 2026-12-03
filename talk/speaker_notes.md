@@ -29,7 +29,7 @@ What worked for the other groups, from the peer-review notes:
 
 ## Slide 1: The question
 
-Time: 0:35 (running 0:35)
+Time: 0:40 (running 0:40)
 
 One line: Does compressing harder throw away the vortices?
 
@@ -38,7 +38,7 @@ Hi, I'm Derek. My project asks one question. If you train a beta-VAE on snapshot
 
 I compare it against two baselines: PCA, and a plain autoencoder that's the same network without the KL term.
 
-Short answer: at the code size I started with, every model throws the vortices away. The interesting part is why, and what it takes to get them back.
+Everyone knows compressing loses information. What I wanted to know is which information goes first. Short answer: the vortices do, the one thing that actually drives the transition, and it happens in every model I tried. The interesting part is why, and what it takes to get them back.
 
 Point at: the title. Nothing else on this slide.
 
@@ -48,7 +48,7 @@ Know: three models, beta-VAE, AE, PCA. Main latent size 4.
 
 ## Slide 2: BKT, a transition with no local order parameter
 
-Time: 1:25 (running 2:00)
+Time: 1:25 (running 2:05)
 
 One line: The transition is about vortex pairs coming apart, not about magnetization.
 
@@ -77,7 +77,7 @@ If asked "isn't the helicity modulus an order parameter?": it does tell the phas
 
 ## Slide 3: What earlier ML work found, and the finite-size trap
 
-Time: 0:55 (running 2:55)
+Time: 0:55 (running 3:00)
 
 One line: On a finite lattice the magnetization is the biggest signal, and that's what ML tends to learn.
 
@@ -96,14 +96,12 @@ If asked "isn't |m| zero by Mermin-Wagner?": only in the infinite system. It goe
 
 ## Slide 4: The Monte Carlo data check out
 
-Time: 0:35 (running 3:30)
+Time: 0:15 (running 3:15)
 
 One line: The simulation reproduces the known T_BKT.
 
 Say:
-Before training anything I made sure the data were right. I generated snapshots with the Wolff cluster algorithm at four lattice sizes. The standard check is the helicity modulus, which is how stiff the spins are against a twist. You find where it crosses 2T over pi at each size and extrapolate. I get T_BKT = 0.900, and the accepted value is 0.893. Counting the uncertainty from the fit choices, that's 1.2 sigma off, and it's off in the direction finite-size scaling predicts.
-
-Short version: "The Monte Carlo data reproduce the known T_BKT to within 1.2 sigma."
+Before training anything, I checked that my simulation gets the known transition temperature. I get 0.900 and the accepted value is 0.893, so the data are good.
 
 Point at: left plot, where the curves cross the straight line. Right plot, the extrapolated point at the left edge next to the dotted literature line. (The legend is too small to read from the back, so point, don't refer to it.)
 
@@ -115,7 +113,7 @@ If asked why the helicity modulus isn't used later: it's a property of the whole
 
 ## Slide 5: Setup, three models and what I measure
 
-Time: 1:10 (running 4:40)
+Time: 1:20 (running 4:35)
 
 One line: Same network with and without the KL term, plus PCA. Two measurements.
 
@@ -138,7 +136,7 @@ Know: beta_KL from 0.01 to 300. 9,600 test snapshots per lattice size. Reconstru
 
 ## Slide 6: Result 1, no vortices at latent size 4
 
-Time: 1:10 (running 5:50)
+Time: 1:10 (running 5:45)
 
 One line: At 4 dimensions no model rebuilds vortices, not even the plain autoencoder or PCA.
 
@@ -159,12 +157,12 @@ If asked "does KL really do nothing at 4 dimensions?": on the smallest lattice i
 
 ## Slide 7: Posterior collapse is set by the effective beta
 
-Time: 0:35 (running 6:25)
+Time: 0:25 (running 6:10)
 
 One line: Collapse depends on beta over 2L-squared, not on beta alone.
 
 Say:
-Posterior collapse is when the KL penalty wins and a latent dimension stops carrying anything. At L = 8 it starts at beta = 3. At L = 32 it doesn't start until 100. That looks like the lattice size matters, but it's just bookkeeping. The squared error is summed over 2L-squared numbers, and the KL term is one number. So divide beta by 2L-squared, and all four sizes fall on one curve. A beta value doesn't mean anything unless you say the system size.
+Quick side point. If you turn beta up far enough, the KL penalty wins and parts of the code just switch off. Where that happens depends on the lattice size, because the squared error adds up over every spin and the KL term is one number. Once I divide beta by the number of inputs, all four sizes fall on one curve. So a beta value doesn't mean much unless you also say the system size.
 
 Short version: "Collapse depends on beta over 2L-squared, not beta alone. Details in the paper."
 
@@ -176,16 +174,14 @@ Know: collapse onset beta = 3 (L = 8), 30 (L = 16, 24), 100 (L = 32), a factor o
 
 ## Slide 8: Why a straight-line probe can't read the code
 
-Time: 1:10 (running 7:35)
+Time: 0:40 (running 6:50)
 
 One line: Linear probes score zero by symmetry, even when the information is there.
 
 Say:
-What's actually in those 4 numbers? I started with linear regression. It finds the direction the spins point, and that's it. |m|, temperature and vortex count all score about zero.
+What's actually in those 4 numbers? I started with linear regression, and it only finds which way the spins point. |m|, temperature and vortex count all score about zero.
 
-That doesn't mean they're not in there. The code is basically an angle, the direction of the magnetization, and every angle is equally likely. |m| doesn't depend on the angle, so when you fit it with a straight line, snapshots pointing one way cancel out the ones pointing the other way. You get zero even when the information is there.
-
-PCA shows it best. Its top two components are just m_x and m_y, so |m| is right there, it's the radius. A straight-line fit still gets a correlation of 0.009. You can't read a radius off a circle with a line. So I switched to nonlinear probes.
+But a straight-line fit has a blind spot here. Picture the code as a point on a circle. Which way it points is the angle, and |m| is how far out it is. A straight line can't measure distance from the center. So I switched to nonlinear probes.
 
 Point at: the gray line up high (orientation), then the lines along the bottom (|m|, T and rho_v). Then the Cov = 0 line.
 
@@ -197,14 +193,14 @@ If you want to draw it: a circle of dots in the (z1, z2) plane. Distance from th
 
 ## Slide 9: Nonlinear probes, global kept and local lost
 
-Time: 1:05 (running 8:40)
+Time: 1:00 (running 7:50)
 
 One line: The code keeps the big picture (how lined up the spins are) and loses the small details, like vortices and energy.
 
 Say:
 So I trained four kinds of probes, from linear up to a small neural net. To stop a probe cheating by just knowing the temperature, I subtracted the average at each temperature first. The probe has to predict how this snapshot differs from a typical one at the same T.
 
-The probes do work. The wobble in |m| comes out at R² between 0.17 and 0.38. But vortex count and energy both come out under 0.04 for every autoencoder and beta-VAE, even at 64 latent dimensions.
+The probes do work: they get a good chunk of |m| back. But they get basically nothing for vortex count or energy, in every model, even at 64 dimensions.
 
 The pattern here is that |m| is about the whole lattice at once: how lined up the spins are overall. Energy and vortex count depend on the small details, what's happening in each little square. The code holds onto the big picture and drops the small details, and vortices are one of those details.
 
@@ -218,7 +214,7 @@ If asked whether the weak vortex trace is just energy: energy alone doesn't expl
 
 ## Slide 10: How much width do vortices need?
 
-Time: 0:45 (running 9:25)
+Time: 0:45 (running 8:35)
 
 One line: Half the vortex density takes over a quarter of all the dimensions.
 
@@ -233,14 +229,14 @@ Know: 25 to 30% of full dimensionality to reach slope 0.5 (29% at L = 16, 27% at
 
 ## Slide 11: The loss function doesn't care about vortices
 
-Time: 0:45 (running 10:10)
+Time: 0:40 (running 9:15)
 
 One line: Deleting the vortices costs less squared error than the models already make.
 
 Say:
 Reason two is the loss. I took real test snapshots and cooled them toward zero temperature for ten steps, which wipes out 86 percent of the vortices. Then I measured how much squared error that costs, in the same units the models train on. It costs 0.25. The trained autoencoder already makes an error of 0.45. So a nearly vortex-free copy of the true snapshot would score better than what the model actually produces. The model has bigger errors to fix first and no reason to spend effort on vortices.
 
-And 0.25 is an overestimate, because cooling smooths out the spin waves too, not just the vortices. The table shows it holds in every temperature range.
+The table shows the same thing in every temperature range.
 
 Point at: the bar chart. Red bar (delete vortices) shorter than the two gray model bars.
 
@@ -250,7 +246,7 @@ Know: 0.252 (delete 86% of vortices) vs 0.446 (AE) and 0.459 (PCA). These are pe
 
 ## Slide 12: Widen the latent, where beta starts to matter
 
-Time: 1:00 (running 11:10)
+Time: 1:05 (running 10:20)
 
 One line: With more width the vortices come back, and then the KL penalty lowers the vortex slope by 40%.
 
@@ -271,7 +267,7 @@ Know: d = 64: AE 0.341, beta-VAE 0.206, PCA 0.271. AE passes PCA from d = 16 on.
 
 ## Slide 13: Omitted, not misplaced
 
-Time: 0:45 (running 11:55)
+Time: 0:45 (running 11:05)
 
 One line: The vortices that come back are in the right places. The KL penalty makes the decoder leave some out.
 
@@ -307,7 +303,7 @@ Know: pooling artifact: PCA's per-dimension estimate went from 0.187 nats pooled
 
 ## Slide 15: Where this fits
 
-Time: 0:35 (running 12:30)
+Time: 0:35 (running 11:40)
 
 One line: Course topics, what I had to learn, and where else the same problem shows up.
 
@@ -322,7 +318,7 @@ Point at: each column as you name it.
 
 ## Slide 16: Takeaway
 
-Time: 0:45 (running 13:15)
+Time: 0:55 (running 12:35)
 
 One line: Width decides first. The KL penalty then trims what a wide code keeps.
 
@@ -334,6 +330,8 @@ Small code, 4 dimensions: every model drops the vortices, including the plain au
 Wide code, 64 dimensions: vortices come back, and the KL penalty lowers the vortex slope by 40 percent. The vortices it does draw are in the right places.
 
 Why the small code loses them: it's too narrow, the squared-error loss doesn't care, and the few numbers it has go to how lined up the spins are overall, not the small details.
+
+The bigger point: a model trained on squared error keeps whatever is biggest in the picture. Here the physics that matters is small in the picture, so it's the first thing to go. If you want a model to keep it, the loss has to care about it.
 
 I used Claude Code for the code and the drafts, and it's itemized in AI_USE.md. Thanks, happy to take questions.
 
