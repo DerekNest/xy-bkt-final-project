@@ -1,5 +1,7 @@
 # Speaker notes (15-minute version)
 
+Note (Dec 3): in the live Google deck, each talk slide's notes were cut down to the Time line and the Say text, because Derek reads from them. This file keeps the full version (One line, Point at, Know, If asked).
+
 These go into the deck's notes panel. `talk/extract_inputs.py` reads every
 `## Slide N` and `## Backup BN` section below. Plain text only: `**` is
 stripped, and the lines stay as written.
