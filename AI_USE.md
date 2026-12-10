@@ -535,3 +535,9 @@ it is the lowest-defect one at its temperature. One reference was added
 extrapolation form. `docs/results_summary.md` was not changed, so its
 "per site" wording and "0.187 to 0.016" pair still differ from the paper.
 
+
+**Reproduction instructions (2026-12-10).** At Derek's request, the AI added the
+"Reproducing the results" section to `README.md` (commands for the tests, the
+figures, the paper build, the Stage 5 and 6 analyses and retraining, each
+checked against the scripts' own `--help`), and built zip archives of the
+repository for submission. No results, code or paper text changed.
