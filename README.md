@@ -45,6 +45,62 @@ Regenerate the Stage 1 dataset and validation (about 30 s on 8 cores, 432 MB):
 .venv/bin/python -m src.dataset --build       # consolidate + assign splits
 ```
 
+## Reproducing the results
+
+Everything below runs from the repository root. The Monte Carlo data are not
+stored (see above for regenerating them); the trained models and every
+analysis output are stored under `results/`, so each step can be checked
+without rerunning the ones before it.
+
+**Quickest check (under a minute, no data needed):**
+
+```bash
+.venv/bin/python -m pytest tests/ -q          # 262 tests
+```
+
+**Check the paper's numbers and figures from the stored results** (needs the
+Stage 1 data from the commands above, but no training):
+
+```bash
+.venv/bin/python -m src.analyze --figures     # figures from results/analysis/
+.venv/bin/python paper/make_figures.py        # the 14 figures used in the paper
+cd paper && tectonic main.tex                 # rebuild main.pdf
+```
+
+The tables the paper quotes are plain text: `results/stage6/*.md`,
+`results/latent_dim_sweep.json` and `docs/results_summary.md`.
+
+**Rerun the analysis on the stored models** (each prints a time estimate
+first where `--estimate` is listed):
+
+```bash
+.venv/bin/python -m src.analyze --estimate
+.venv/bin/python -m src.analyze --run             # Stage 5: all 124 runs, test split
+.venv/bin/python -m src.probes --run              # Stage 6B: nonlinear probes
+.venv/bin/python -m src.probes --summarise
+.venv/bin/python -m src.energy_control --run      # 6B2: z beyond energy
+.venv/bin/python -m src.energy_control --summarise
+.venv/bin/python -m src.global_control --run      # 6B3: z beyond energy, |m|, low modes
+.venv/bin/python -m src.global_control --summarise
+.venv/bin/python -m src.mutual_info --calibrate   # 6C: KSG bias check
+.venv/bin/python -m src.mutual_info --run
+.venv/bin/python -m src.mutual_info --summarise
+.venv/bin/python -m src.vortex_match --run        # 6D: location-matched vortices
+.venv/bin/python -m src.tbkt_systematics --run    # 6E: T_BKT fit variants
+```
+
+**Retrain from scratch** (the main sweep took 8.83 hours on the original
+machine; add `--overwrite` to replace the stored checkpoints):
+
+```bash
+.venv/bin/python -m src.train --estimate                  # cost the sweep first
+.venv/bin/python -m src.train --sizes 8 16 24 32          # 124 runs at latent_dim 4
+.venv/bin/python -m src.train --sizes 16 --beta-kl 1 --latent-dims 8 16 32 64   # width sweep
+```
+
+Every command takes `--help`, and every output file records the config, its
+hash, the seed and the git commit it came from.
+
 ## Layout
 
 ```
