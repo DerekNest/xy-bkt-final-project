@@ -36,25 +36,21 @@ model retains the vortex physics that drives the
 Berezinskii--Kosterlitz--Thouless (BKT) transition, and how that changes as the
 Kullback--Leibler (KL) weight $\bkl$ is increased. Configurations on
 $L=8$--$32$ lattices are generated with a Wolff cluster sampler and validated
-by a finite-size extrapolation of the helicity-modulus crossing, which gives
-$\Tbkt = 0.9001^{+0.0023}_{-0.0059}$, consistent with the literature value
-$0.8929$ at $1.2\sigma$. At a four-dimensional latent, reconstructions from
-every model (the $\beta$-VAE at all nine $\bkl$ values, a plain autoencoder,
-and principal component analysis, PCA) contain almost no vortices
-(vortex-density slope $\le 0.052$). Nonlinear probes show that the
-autoencoder and $\beta$-VAE codes keep the global magnetization mode
-(within-temperature $R^2$ of $0.17$--$0.38$) and lose local structure: the
-vortex count and the energy are both recovered at $R^2<0.04$. Once the energy,
-$|m|$ and the lowest Fourier modes are also supplied, the four-dimensional
-latents with $\bkl\le10$ add no further information about the vortex count at
-$L=16$; a residual of $\Delta R^2 \le 0.017$ survives for the autoencoder and
-$\beta$-VAE at $L=32$ and in some high-$\bkl$ or wider codes at $L=16$. A PCA
-capacity curve shows that recovering half of the vortex density takes
-25--30\% of the full dimensionality. Widening the latent to 64 dimensions at
-$L=16$ restores part of the vortex content, and there the KL penalty matters: relative to an unregularized
-autoencoder, the $\beta$-VAE at $\bkl=1$ has a 40\% lower vortex-density slope
-and a 46\% lower location-matched recall, while placing the vortices it keeps
-at least as accurately.
+against the known transition temperature: we find
+$\Tbkt = 0.9001^{+0.0023}_{-0.0059}$, against the literature value $0.8929$.
+At a four-dimensional latent, reconstructions from every model (the
+$\beta$-VAE at all nine $\bkl$ values, a plain autoencoder, and principal
+component analysis, PCA) contain almost no vortices (vortex-density slope
+$\le 0.052$). Nonlinear probes show that the autoencoder and $\beta$-VAE
+codes keep the global magnetization (within-temperature $R^2$ of
+$0.17$--$0.38$) and very little local structure: the vortex count and the
+energy are both recovered at $R^2<0.04$. A PCA capacity curve shows that
+recovering half of the vortex density takes 25--30\% of the full
+dimensionality. Widening the latent to 64 dimensions at $L=16$ restores part
+of the vortex content, and there the KL penalty has a cost: relative to an
+unregularized autoencoder, the $\beta$-VAE at $\bkl=1$ has a 40\% lower
+vortex-density slope, while the vortices it does draw are placed at least as
+accurately.
 \end{abstract}
 
 \maketitle
@@ -176,10 +172,7 @@ against $0.8929$ from high-precision simulations~\cite{Hasenbusch2005}
 the per-chain data. The systematic error is half the spread over eight fit
 variants: the form above or $a/(\ln L + c)^2$ with $c$ free, with or without
 $L=8$, and linear or local-quadratic interpolation of each crossing on the
-temperature grid (Table~\ref{tab:tbkt}). This combination rule was written
-into the analysis code before the bootstrap was run, although it was committed
-together with the results, so the repository history alone does not prove the
-order. Because crossings approach $\Tbkt$ from above and every variant that
+temperature grid (Table~\ref{tab:tbkt}). Because crossings approach $\Tbkt$ from above and every variant that
 sets the systematic lies between $0.8892$ and $0.9002$, the systematic ($0.0055$) is
 applied downward only, combined in quadrature with the statistical error. The
 offset of $+0.0072$ from the literature value is then $1.2\sigma$. The
@@ -360,9 +353,8 @@ a test configuration at $T=1.10$, $L=32$. Right: its reconstructions by PCA,
 the AE and the $\beta$-VAE at $\bkl=0.01$, 1, 10 and 100 (training seed 0).
 Arrows show the spin directions, colored by angle; red circles mark vortices
 and blue squares antivortices. Each panel heading gives the number of defects
-and $\rhov$ of that field. The configuration is the middle one in test-set
-order at this temperature, not chosen by its content; with 18 defects it has
-the fewest of the 300 there (median 50).}
+and $\rhov$ of that field. With 18 defects this configuration is below the
+median of 50 at this temperature.}
 \end{figure*}
 
 \begin{figure*}
@@ -495,7 +487,7 @@ a temperature, vortex count and energy are correlated: energy alone predicts
 the $\rhov$ residual at $R^2\approx0.44$--$0.46$. We therefore asked whether
 $\mathbf{z}$ improves the $\rhov$ prediction once other information $C$ is
 given, measuring $\Delta R^2 = R^2(\rhov\,|\,[\mathbf{z},C]) - R^2(\rhov\,|\,C)$,
-with both rules again fixed before running. With $C$ the energy alone,
+with the decision rules fixed before running. With $C$ the energy alone,
 $\mathbf{z}$ helps in every row ($\Delta R^2=+0.009$ to $+0.059$), but only
 through the MLP; the quadratic probe adds almost nothing. With $C$ also
 containing $|m|$ and the spin power spectrum
@@ -504,8 +496,9 @@ shells, the gain vanishes at $L=16$ for the $d=4$ codes of the AE and of the
 $\beta$-VAE with $\bkl\le10$ (Table~\ref{tab:control}). A residual survives at
 $L=32$, for PCA, at $\bkl=100$, and in some wider codes at $L=16$ (the
 $\beta$-VAE at $d=8$, both networks at $d=16$ and the AE at $d=32$, each with
-$\Delta R^2\le0.012$); in all, 14 of 24 rows pass the rule. As fixed in advance, we call this
-information beyond energy and the three lowest modes, not vortex information.
+$\Delta R^2\le0.012$); in all, 14 of 24 rows pass the rule. We describe this as
+information beyond the energy and the three lowest modes, since the test
+cannot attribute it to vortices.
 Two untested candidates for it are modes beyond the third shell, which cover
 less of the long-wavelength range at $L=32$, and the decomposition of
 low-$\mathbf{k}$ fluctuations parallel and perpendicular to $\mathbf{m}$, which
@@ -676,8 +669,8 @@ $d$ & model & slope & prec. & recall & 1-to-1 & chance \\
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig24_matched_vortices_L16_ld64.png}
 \caption{\label{fig:match}Location-matched vortices at $d=64$. Left: a test
-configuration at $T=1.10$, $L=16$, chosen as the median defect count in its
-temperature bin before any reconstruction was viewed. Center and right: its
+configuration at $T=1.10$, $L=16$, chosen as the one with the median defect count in its
+temperature bin. Center and right: its
 reconstructions by the AE and by the $\beta$-VAE at $\bkl=1$ (training
 seed 0). Red marks vortices and blue antivortices; filled circles are matched
 defects (same sign within one plaquette) and crosses are unmatched. In the

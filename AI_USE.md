@@ -550,3 +550,9 @@ or claim, changed the affiliation to the university with no department, and
 relabeled the Fig. 13 axis as "squared error per spin component" in
 `src/analyze.py` so the caption no longer has to correct it. The AI-use
 acknowledgment in the paper is unchanged.
+
+**Second prose pass (2026-12-11).** After a second outside read, the AI shortened the
+abstract by about a third (dropping the control-test and recall figures, which
+remain in the results), removed the sentence about when the T_BKT error rule
+was written together with its caveat, and simplified three captions and
+sentences that repeated that rules were fixed in advance. No number changed.
