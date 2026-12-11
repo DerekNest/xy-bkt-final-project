@@ -541,3 +541,12 @@ extrapolation form. `docs/results_summary.md` was not changed, so its
 figures, the paper build, the Stage 5 and 6 analyses and retraining, each
 checked against the scripts' own `--help`), and built zip archives of the
 repository for submission. No results, code or paper text changed.
+
+**Prose pass (2026-12-11).** At Derek's request, after he flagged a dense paragraph and
+an outside read called the prose over-polished, the AI reworded about ten
+sentences in `paper/main.tex` (the finite-size magnetization paragraph and
+several short closing or "not X but Y" sentences) without changing any number
+or claim, changed the affiliation to the university with no department, and
+relabeled the Fig. 13 axis as "squared error per spin component" in
+`src/analyze.py` so the caption no longer has to correct it. The AI-use
+acknowledgment in the paper is unchanged.

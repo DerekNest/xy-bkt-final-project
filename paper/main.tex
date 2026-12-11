@@ -139,18 +139,17 @@ configuration has no helicity modulus. Every comparison between a
 configuration, its latent code and its reconstruction therefore uses $\rhov$,
 $|m|$ and $e$.
 
-On accessible lattices the magnetization is the largest signal in the data,
-even though it vanishes in the thermodynamic limit
-[Fig.~\ref{fig:mc}(c)]. There $|m|\to0$ at every
-$T>0$, but below $\Tbkt$ correlations decay as a power law, so
-$|m|\sim L^{-\eta(T)/2}$ with $\eta\le 1/4$: it vanishes only as a small power
-of $L$. Our data are consistent with this. At $T=0.90$, just above $\Tbkt$,
-$|m|$ falls from $0.778$ at $L=8$ to $0.658$ at $L=32$, a ratio of $0.846$,
-against $(32/8)^{-1/8}=0.841$ for the critical $\eta=1/4$. (Below $\Tbkt$,
-$\eta(T)<1/4$ varies with $T$, so this check relies on $T=0.90$ being near
-$\Tbkt$.) The finite-size magnetization is therefore the easiest signal for an
-unsupervised model to learn without learning anything about vortices, and we
-track it deliberately.
+On the lattices studied here the magnetization is the largest signal in the
+data, even though it vanishes in an infinite system [Fig.~\ref{fig:mc}(c)].
+Below $\Tbkt$ the spin correlations decay as a power law, so $|m|$ shrinks
+with system size only as $|m|\sim L^{-\eta(T)/2}$, where the exponent $\eta$
+is at most $1/4$. Our data are consistent with this. At $T=0.90$, close to
+$\Tbkt$, $|m|$ falls from $0.778$ at $L=8$ to $0.658$ at $L=32$. That is a
+ratio of $0.846$, against $(32/8)^{-1/8}=0.841$ predicted for $\eta=1/4$. (The
+exponent is smaller than $1/4$ and varies with $T$ below $\Tbkt$, so this
+check relies on $T=0.90$ being near $\Tbkt$.) An unsupervised model can
+therefore learn the finite-size magnetization without learning anything about
+vortices, so we track it throughout.
 
 \subsection{Sampling and validation}
 
@@ -447,8 +446,9 @@ $\beta$-VAE. The two quantities built from sums of local terms, the vortex
 count and the energy, are both recovered by these models at $R^2<0.04$ (below
 $0.025$ at $d=4$,
 $\bkl\le10$). The pattern holds up to $d=64$, where $|m|$ reaches $R^2\approx0.30$
-while $\rhov\le0.024$ and $e\le0.034$. The codes keep the global mode and lose
-local structure; vortices are one casualty.
+while $\rhov\le0.024$ and $e\le0.034$. Together these results indicate that
+the codes retain the global magnetization mode and very little local
+structure, vortices included.
 
 The pre-registered rule called a target \emph{recovered} if $R^2\ge0.05$ with a
 95\% CI excluding zero, and a \emph{weak trace} if the CI excludes zero with
@@ -458,8 +458,8 @@ in none; $|m|$ is recovered in all 18 and the energy in none. Because the
 energy reference failed while the $|m|$ reference succeeded, the result matches
 none of the three pre-registered outcomes exactly. The $0.05$ cutoff was our
 operationalization of ``clearly above zero''; under a CI-only criterion all 18
-rows would instead meet the outcome ``encoded but not reconstructed''. Both
-readings use the same numbers.
+rows would instead meet the outcome ``encoded but not reconstructed''. The
+measured values are identical under either criterion.
 
 \begin{figure}
 \includegraphics[width=\columnwidth]{figures/fig22_probes_L32.png}
@@ -537,8 +537,8 @@ $L$ & model & energy & all controls [95\% CI] \\
 estimate of $I(\mathbf{z};\rhov|T)$ is at most $\approx0.03$ nats for every
 $d=4$ code, while $I(\mathbf{z};|m|\,|T)$ is $0.11$--$0.22$ nats at $L=32$
 (Fig.~\ref{fig:ksg}); a
-within-bin shuffle gives a noise floor of $\pm0.006$. Estimating inside bins
-matters. Subtracting per-temperature means and pooling instead leaves the
+within-bin shuffle gives a noise floor of $\pm0.006$. The estimate has to be
+made inside temperature bins, because subtracting per-temperature means and pooling leaves the
 residuals dependent through their temperature-dependent spread, which inflates
 the estimate (PCA, full latent: $0.264$ pooled versus $0.016$ binned). A calibration on
 Gaussians with known mutual information shows that the estimator recovers only
@@ -594,11 +594,10 @@ its neighbors. Ten relaxation steps remove 86\% of the vortices at a squared
 error of $0.252$ per spin component (the summed squared error divided by
 $2L^2$, so per-site values are twice as large), while the trained AE already
 incurs $0.446$ and PCA $0.459$. A nearly vortex-free version of the true configuration therefore scores
-better than what the models produce. This is a statement about the objective,
-not about what a narrow code could output: the quenched field is not something
-a four-dimensional latent can represent, but the comparison shows that the
-models' error is dominated by smooth spin-wave structure, so removing it is
-where gradient descent gains most. Because the quench also smooths spin waves,
+better than what the models produce. A four-dimensional latent could not
+represent the quenched field, so this comparison concerns the objective only.
+It shows that the models' error is dominated by smooth spin-wave structure,
+which is therefore where gradient descent gains most. Because the quench also smooths spin waves,
 $0.252$ is an upper bound on the cost of removing the vortices alone. The cost
 is $0.139$, $0.214$ and $0.360$ below, near and above $\Tbkt$; the first is
 almost entirely spin-wave smoothing, since $\rhov=0.0015$ there, and even the
@@ -649,10 +648,10 @@ $\pm$ s.d.\ over three seeds, on the test subsample of Table~\ref{tab:sweep}).
 Location matching on the full test split (Table~\ref{tab:match},
 Fig.~\ref{fig:match}) shows that the restored vortices are in the right
 places. Precision is $0.86$--$0.94$, against a chance level of about $0.36$:
-the vortices the decoders draw sit where the original's are. What is lost is
-recall. The decoders reproduce 12--31\% of the original defects (one-to-one
-bound), so they omit vortices rather than invent them. The KL penalty costs
-recall, not precision. At $d=64$ the $\beta$-VAE draws 47\% fewer defects than
+the vortices the decoders draw sit where the original's are. Recall is much
+lower. The decoders reproduce 12--31\% of the original defects (one-to-one
+bound), so they omit vortices far more often than they invent them. The KL
+penalty lowers recall and leaves precision unchanged or slightly higher. At $d=64$ the $\beta$-VAE draws 47\% fewer defects than
 the AE ($14{,}960$ against $28{,}346$) at equal or better precision, so its
 one-to-one recall is 46\% lower. These two figures and the 40\% lower density
 slope are different metrics: the slope regresses the reconstruction's density
@@ -695,12 +694,13 @@ $T\approx1.08$, where the specific heat peaks [Fig.~\ref{fig:mc}(b)] and
 vortices proliferate fastest, not at $\Tbkt\approx0.89$--$0.90$
 (Fig.~\ref{fig:error}). The within-temperature mutual information
 $I(\mathbf{z};\rhov|T)$ likewise shows no feature near $\Tbkt$
-(Fig.~\ref{fig:ksg}). No model, and no latent measure, located the transition.
+(Fig.~\ref{fig:ksg}). None of the models or latent measures we examined
+shows a feature at the transition.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{figures/fig15_error_vs_temperature.png}
-\caption{\label{fig:error}Reconstruction error (squared error per spin component, that is divided by
-$2L^2$; the axis label calls this per site) against
+\caption{\label{fig:error}Reconstruction error (squared error per spin component, the summed squared
+error divided by $2L^2$) against
 temperature at $d=4$ for every $\bkl$, the AE (dashed) and PCA (dotted gray), at
 each lattice size. At $L=32$ every curve rises most steeply near
 $T\approx1.08$, above the transition, and none shows a feature at $\Tbkt$
@@ -754,16 +754,18 @@ Sec.~\ref{sec:indifferent} shows the squared error alone does not.
 % -----------------------------------------------------------------------------
 
 At the four-dimensional latent studied, $\beta$-VAE compression discards the
-vortices of the BKT transition, but so do an unregularized autoencoder and PCA:
-the binding constraint is the width of the latent, not $\bkl$. The codes keep
-the global magnetization mode and lose local structure. The vortex count and
+vortices of the BKT transition, and so do an unregularized autoencoder and
+PCA, which indicates that the width of the latent is the binding constraint at
+this size. The codes keep the global magnetization mode and very little local
+structure. The vortex count and
 the energy are both recovered only at $R^2<0.04$, and for the autoencoder and
 the $\beta$-VAE with $\bkl\le10$ at $L=16$ no vortex information is detected
 in the four-dimensional latent beyond what the energy and large-scale
 structure supply. With PCA, recovering half of the vortex density takes a
 quarter or more of the full dimensionality. At $L=16$ and $\bkl=1$ the KL penalty has a
 resolvable cost only from $d=16$, growing to a 40\% lower vortex-density slope
-at $d=64$, and it acts by omitting vortices rather than misplacing them. On
+at $d=64$. Placement precision is unchanged there, so the loss is in how many
+vortices the decoder draws. On
 the smallest lattice, where the effective $\bkl$ is four times larger, it
 already lowers the slope at $d=4$.
 
